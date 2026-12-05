@@ -1,33 +1,56 @@
 # Claude Animated Shorts
 
-The free Claude skill from the video **"How to Make Viral Animated Shorts Using Claude (Full Workflow)"**.
+Skill and production templates for making **55–78 second 2K vertical (`1440×2560`, 30 fps) animated story shorts** in Three.js + Remotion: flat 2D bean-head cartoon characters inside modular hand-painted 3D sets with world ink outlines, depth-aware bokeh, gliding cameras, **ElevenLabs `eleven_v4`** narration (English or Tagalog), and **BS.1770-4** mastered original music and frame-locked foley.
 
-It makes 55-70 s vertical animated story shorts: 2D characters in a colourful 3D world, with ink outlines, a painted town, lens blur, gliding cameras, a march score and sound effects. Everything is rendered with three.js inside Remotion on your own PC, with no AI video generator.
+## Proven Productions
+Originally proven on **The Bridge That Fell for a Song** (`templates/bridge/`), and upgraded across 8 standalone 2K vertical masters:
+- *The Man Who Survived Two Atomic Bombs*
+- *The War That Lasted 38 Minutes*
+- *The Great Emu War*
+- *The Man Who Sold the Eiffel Tower*
+- *Saan Nagsimula Ang Kwentong Biringan City* (Tagalog)
+- *Sino Ba Talaga si Kuya (PBB)?* (Tagalog)
+- *Sino Ba Talaga ang Nag-imbento ng Adobong Manok?* (Tagalog)
+- *Sa Kabilang Oras (Part 1)* (Tagalog serialized mystery-romance)
 
-Proven on **The Bridge That Fell for a Song**, a 67 s short about the 1831 Broughton bridge.
-
-## What's inside
+## What's Inside
 | Path | What it is |
 |---|---|
-| `SKILL.md` | The skill: the full pipeline, every rule, every fix, and the final look values |
-| `templates/bridge/` | The full source of the bridge short: world, characters, ink, lens blur, grade, story/camera |
-| `templates/audio/` | The synthesized sound: SFX, march music, the mix with ducking and loudness |
-| `templates/scripts/` | Stills, side-by-side sheets, shot merge and frame-by-frame QA helpers |
-| `references/STYLE_BIBLE.md` | The script and visual formula measured from 20 reference shorts |
-| `references/reports/` | Seven measured reports: motion, depth, textures, characters, lighting, outlines, grade |
-| `references/frames/` | 38 full-size reference frames (540x960) to compare your frames against |
-| `references/sheets/` | 20 contact sheets, one per reference short, 60 frames each (1,200 frames) |
+| `SKILL.md` | Complete 10-stage production skill, rules, calibrated 5-mode look values, gotchas, and QA gates |
+| `templates/starter/` | **Modern modular starter project** (`package.json` pinned to `@react-three/postprocessing@3.0.4`, `remotion.config.ts`, `SetId`/`buildAllSets`, 5-mode `lights.ts`/`grade.ts`, half-res `ink.ts`/`lensblur.ts`, `StarterShort.tsx`) |
+| `templates/scripts/` | `gen_voice_v4.py` (`eleven_v4` TTS + RMS pause tightening), `export_timeline.mjs` (`tsc` -> `timeline.json` & `shots_qa.json`), `render.mjs` (`.remotion-bundle/` per-shot resumable), `stitch_2k.py` (frame-exact Lanczos 2K stitcher), `make_review_grid.py`, `short_qa.py`, `sbs_sheet.py` |
+| `templates/audio/` | `timeline.json`-driven BS.1770-4 mixer (`mix.py`), procedural score (`music.py`), frame-locked SFX (`sfx.py`), DSP & instruments (`dsp.py`, `instruments.py`) |
+| `templates/bridge/` | Original Oct 2026 *Bridge* source reference (`Bridge.tsx` + Kenney kit example) |
+| `references/` | `STYLE_BIBLE.md`, 7 quantitative look-match reports, 38 reference frames, and 20 contact sheets (1,200 frames) |
+| `env-setup.sh` | Automated Linux setup (`ffmpeg`, `git-lfs`, Chrome/Chromium check, Python `numpy`, `scipy`, `pillow`) |
 
-## Install
-1. Copy this folder to `~/.claude/skills/cartoon-3d-short/` (clone it there, or download the ZIP).
-2. You need [Remotion](https://www.remotion.dev/) with `@remotion/three`, plus Node, Python 3 and ffmpeg.
-3. In Claude Code, say: *"Use the cartoon short skill and make a short about …"*.
+## Quick Start
+```bash
+# 1. Setup system & Python audio/QA tools
+bash env-setup.sh
 
-Claude then follows `SKILL.md`: topic and facts, then script, then voice, then the shot plan in `story.ts`, then stills, then renders. Agents check your frames against the reports and the frames, and you get the final 2K render and sound mix.
+# 2. Scaffold a new short from templates/starter/, templates/scripts/, templates/audio/
+npm install && npm run typecheck
+
+# 3. Generate ElevenLabs eleven_v4 voice + word timings (requires ELEVENLABS_API_KEY & ELEVENLABS_VOICE_ID)
+python3 scripts/gen_voice_v4.py --script SCRIPT.md --out-dir voice --model eleven_v4 --speed 1.18
+
+# 4. Export master timeline & run stills visual gate
+node scripts/export_timeline.mjs
+node scripts/render.mjs bundle --rebundle
+node scripts/render.mjs stills --scale 0.5
+python3 scripts/make_review_grid.py out/<slug>/stills out/<slug>/stills_grid.jpg
+
+# 5. Synthesize BS.1770-4 audio, render shots, stitch 2K master, and run QA
+python3 audio/mix.py
+node scripts/render.mjs render-shots --audio audio/mix.wav --scale 2/3
+python3 scripts/short_qa.py out/<slug>/<slug>-2k.mp4 out/<slug>/qa out/<slug>/shots_qa.json
+```
 
 ## Notes
-- Set `REMOTION_TMP` to a folder on a big drive. Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder.
-- Story, characters and voice should always be your own. Use the references for the look, not the content.
+- `@react-three/postprocessing` is intentionally pinned to exact `3.0.4` (`>=3.1` renders blank frames on single-advance Remotion passes).
+- Use `templates/scripts/render.mjs` + `stitch_2k.py` instead of raw `npx remotion render` to avoid `/tmp` bundle bloat and FFmpeg nested `xfade` PTS drift.
+- Story, characters, and voice are always original. `references/` is for look calibration only.
 
 ## License
-The code and docs are MIT (see `LICENSE`). The reference frames are included for style study only.
+Code and docs are MIT (`LICENSE`). Reference frames/sheets are included for private style study only.
