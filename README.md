@@ -22,7 +22,7 @@ Originally proven on **The Bridge That Fell for a Song** (`templates/bridge/`), 
 | `templates/audio/` | `timeline.json`-driven BS.1770-4 mixer (`mix.py`), procedural score (`music.py`), frame-locked SFX (`sfx.py`), DSP & instruments (`dsp.py`, `instruments.py`) |
 | `templates/bridge/` | Original Oct 2026 *Bridge* source reference (`Bridge.tsx` + Kenney kit example) |
 | `references/` | `STYLE_BIBLE.md`, 7 quantitative look-match reports, 38 reference frames, and 20 contact sheets (1,200 frames) |
-| `env-setup.sh` | Automated Linux setup (`ffmpeg`, `git-lfs`, Chrome/Chromium check, Python `numpy`, `scipy`, `pillow`) |
+| `env-setup.sh` | Automated Linux setup (`ffmpeg`, Blender 5.2.5 LTS, `git-lfs`, Chrome/Chromium check, Python `numpy`, `scipy`, `pillow`) |
 
 ## Quick Start
 ```bash

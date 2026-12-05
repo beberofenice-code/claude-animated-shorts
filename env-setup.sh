@@ -66,8 +66,8 @@ if ! python3 -c "import numpy, scipy, PIL" >/dev/null 2>&1; then
     python3 -m pip install --quiet --break-system-packages numpy scipy pillow
 fi
 
-# 5. Optional Blender install (only when INSTALL_BLENDER=1; Three.js + Remotion pipeline does not require it)
-if [ "${INSTALL_BLENDER:-0}" = "1" ]; then
+# 5. Install Blender 5.2.5 LTS by default (matches commit 32af71a; set INSTALL_BLENDER=0 to skip)
+if [ "${INSTALL_BLENDER:-1}" = "1" ]; then
   BLENDER_VERSION="5.2.5"
   BLENDER_URL="https://download.blender.org/release/Blender5.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
   BLENDER_DIR="/opt/blender"
@@ -89,12 +89,19 @@ if [ "${INSTALL_BLENDER:-0}" = "1" ]; then
     trap - EXIT
   fi
   $SUDO ln -sfn "${BLENDER_DIR}/blender" /usr/local/bin/blender
+  if [[ ":$PATH:" != *":/usr/local/bin:"* ]] && [ -f "$HOME/.bashrc" ]; then
+    grep -qxF 'export PATH="/usr/local/bin:$PATH"' "$HOME/.bashrc" || echo 'export PATH="/usr/local/bin:$PATH"' >> "$HOME/.bashrc"
+    export PATH="/usr/local/bin:$PATH"
+  fi
 fi
 
 # 6. Verify all required tools and Python packages
 python3 --version
 node --version
 ffmpeg -version | head -n 1
+if command -v blender >/dev/null 2>&1; then
+  blender --version | head -n 1
+fi
 if [ -n "$CHROME_BIN" ]; then
   "$CHROME_BIN" --version
 else
