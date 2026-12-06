@@ -5,7 +5,7 @@ Mix standard:
   - Voice unchanged (ElevenLabs eleven_v4 48 kHz mono narration, gain only)
   - Music +3 dB standard (~ -10.2 to -10.8 LU relative to voice after -3.0 dB speech ducking)
   - SFX -6 dB supportive under speech, un-ducked on story flash/kick impact moments
-  - Master normalized to -15.0 LUFS integrated, 4x-oversampled look-ahead true-peak limit <= -1.2 dBTP
+  - Master normalized to -14.0 LUFS integrated, 4x-oversampled look-ahead true-peak limit <= -1.2 dBTP
   - Outputs: audio/mix.wav (48 kHz stereo 24-bit), stems, and audio/cues.md
 """
 import argparse
@@ -26,7 +26,7 @@ from dsp import SR, ns, st, dbg, read_wav, write_wav, integrated, lra, true_peak
 import music as M
 import sfx as S
 
-TARGET_LUFS = -15.0
+TARGET_LUFS = -14.0
 CEIL_DBTP = -1.2
 DUCK_DB = -3.0
 

@@ -4,20 +4,16 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
 SUDO=""
-if [ "$(id -u)" -ne 0 ]; then
+if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
   SUDO="sudo"
 fi
 
-# Allow non-interactive shells that source ~/.bashrc to read appended exports.
-if [ -f "$HOME/.bashrc" ]; then
-  sed -i '/case \$- in/,/esac/d' "$HOME/.bashrc" 2>/dev/null || true
-fi
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# 1. Verify Python 3.10+ and Node.js 18+
+# 1. Verify Python 3.10+
 python3 -c 'import sys; assert sys.version_info >= (3, 10), f"Python 3.10+ required, got {sys.version}"'
-node -e 'const major = parseInt(process.versions.node.split(".")[0], 10); if (major < 18) { throw new Error(`Node.js 18+ required, got ${process.versions.node}`); }'
 
-# 2. Install ffmpeg, git-lfs, xz-utils, curl if needed
+# 2. Install ffmpeg, git-lfs, xz-utils, curl if missing
 need_apt=0
 for cmd in ffmpeg curl xz git-lfs; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -25,86 +21,30 @@ for cmd in ffmpeg curl xz git-lfs; do
     break
   fi
 done
-
-if [ "$need_apt" -eq 1 ]; then
+if [ "$need_apt" -eq 1 ] && command -v apt-get >/dev/null 2>&1; then
   $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq
   $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg curl xz-utils git-lfs
 fi
-
 if command -v git-lfs >/dev/null 2>&1; then
   git lfs install --skip-repo >/dev/null 2>&1 || true
 fi
 
-# 3. Verify headless Chrome / Chromium for Remotion WebGL (swangle/angle)
-CHROME_BIN=""
-for cand in "${CHROME_EXECUTABLE:-}" "${BROWSER_EXECUTABLE:-}" /usr/bin/google-chrome /usr/bin/chromium-browser /usr/bin/chromium; do
-  if [ -n "$cand" ] && [ -x "$cand" ]; then
-    CHROME_BIN="$cand"
-    break
-  fi
-done
-if [ -z "$CHROME_BIN" ] && command -v google-chrome >/dev/null 2>&1; then
-  CHROME_BIN="$(command -v google-chrome)"
-elif [ -z "$CHROME_BIN" ] && command -v chromium >/dev/null 2>&1; then
-  CHROME_BIN="$(command -v chromium)"
-fi
-if [ -z "$CHROME_BIN" ]; then
-  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq
-  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq chromium-browser || \
-    $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq chromium || true
-  for cand in /usr/bin/chromium-browser /usr/bin/chromium /usr/bin/google-chrome; do
-    if [ -x "$cand" ]; then
-      CHROME_BIN="$cand"
-      break
-    fi
-  done
-fi
-
-# 4. Install Python audio, stitching, and QA dependencies (numpy, scipy, pillow)
+# 3. Install Python audio, caption/HUD overlay, and QA dependencies (numpy, scipy, pillow)
 if ! python3 -c "import numpy, scipy, PIL" >/dev/null 2>&1; then
   python3 -m pip install --quiet numpy scipy pillow 2>/dev/null || \
     python3 -m pip install --quiet --break-system-packages numpy scipy pillow
 fi
 
-# 5. Install Blender 5.2.5 LTS by default (matches commit 32af71a; set INSTALL_BLENDER=0 to skip)
-if [ "${INSTALL_BLENDER:-1}" = "1" ]; then
-  BLENDER_VERSION="5.2.5"
-  BLENDER_URL="https://download.blender.org/release/Blender5.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-  BLENDER_DIR="/opt/blender"
-  install_blender=1
-  if [ -x "${BLENDER_DIR}/blender" ]; then
-    current_ver=$("${BLENDER_DIR}/blender" --version 2>/dev/null | head -n 1 || true)
-    if [[ "$current_ver" == *"${BLENDER_VERSION}"* ]]; then
-      install_blender=0
-    fi
-  fi
-  if [ "$install_blender" -eq 1 ]; then
-    tmp_tar=$(mktemp /tmp/blender-XXXXXX.tar.xz)
-    trap 'rm -f "$tmp_tar"' EXIT
-    curl -fsSL --retry 3 "$BLENDER_URL" -o "$tmp_tar"
-    $SUDO rm -rf "$BLENDER_DIR"
-    $SUDO mkdir -p "$BLENDER_DIR"
-    $SUDO tar -xf "$tmp_tar" -C "$BLENDER_DIR" --strip-components=1
-    rm -f "$tmp_tar"
-    trap - EXIT
-  fi
-  $SUDO ln -sfn "${BLENDER_DIR}/blender" /usr/local/bin/blender
-  if [[ ":$PATH:" != *":/usr/local/bin:"* ]] && [ -f "$HOME/.bashrc" ]; then
-    grep -qxF 'export PATH="/usr/local/bin:$PATH"' "$HOME/.bashrc" || echo 'export PATH="/usr/local/bin:$PATH"' >> "$HOME/.bashrc"
-    export PATH="/usr/local/bin:$PATH"
-  fi
+# 4. Install & verify headless Blender 4.2+ EEVEE Next in ./tools/blender/
+bash "${SCRIPT_DIR}/tools/setup_blender.sh"
+
+# 5. Pre-cache starter CC0 HDRIs, PBR textures, and 3D models into .asset_cache/
+if [ "${FETCH_STARTER_ASSETS:-1}" = "1" ]; then
+  python3 "${SCRIPT_DIR}/tools/fetch_assets.py" --starter-pack
 fi
 
-# 6. Verify all required tools and Python packages
+# 6. Verify toolchain
 python3 --version
-node --version
 ffmpeg -version | head -n 1
-if command -v blender >/dev/null 2>&1; then
-  blender --version | head -n 1
-fi
-if [ -n "$CHROME_BIN" ]; then
-  "$CHROME_BIN" --version
-else
-  echo "WARNING: No Chrome/Chromium binary found on PATH; set BROWSER_EXECUTABLE before rendering." >&2
-fi
+"${SCRIPT_DIR}/tools/blender/blender" -b --version | head -n 1
 python3 -c "import numpy, scipy, PIL; print(f'Python deps OK: numpy={numpy.__version__}, scipy={scipy.__version__}, pillow={PIL.__version__}')"
