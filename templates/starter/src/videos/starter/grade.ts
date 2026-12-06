@@ -1,7 +1,8 @@
-// Display-referred 7-knot monotone Hermite tone curve + 3-zone saturation + BT.709 split-tone + elliptical vignette.
+// Display-referred 7-knot monotone Hermite tone curve + 3-zone saturation + BT.709 split-tone + vignette.
+// Tuned for punchy AgX / ACES_FILMIC output across the 4 named Hybrid 2.5D lighting & weather presets.
 import { Effect, BlendFunction } from "postprocessing";
 import { Uniform, Vector3, Vector2 } from "three";
-import type { LightMode } from "./lights";
+import { LightMode, PresetId, resolveLightMode } from "./lights";
 
 const frag = /* glsl */ `
 uniform float gradeKy[7];
@@ -73,45 +74,74 @@ export function monoTangents(ky: number[]): number[] {
 export type GradeParams = {
   ky: number[];
   sat: [number, number, number];
-  tintS: [number, number]; tintM: [number, number]; tintH: [number, number];
+  tintS: [number, number];
+  tintM: [number, number];
+  tintH: [number, number];
   vig: [number, number];
 };
 
-export const GRADES: Record<LightMode, GradeParams> = {
-  day: {
-    ky: [0.02, 0.10, 0.28, 0.60, 0.835, 0.945, 1.0],
-    sat: [1.0, 1.06, 1.02],
-    tintS: [0.01, 0.003], tintM: [0, 0], tintH: [0.005, 0],
-    vig: [0.12, 0.45],
+const PRESET_GRADES: Record<PresetId, GradeParams> = {
+  daylight_vivid: {
+    // Punchy, clean contrast paired with AgX: bright crisp whites, vivid cobalt sky, cool shadows
+    ky: [0.012, 0.095, 0.275, 0.585, 0.845, 0.955, 1.0],
+    sat: [1.14, 1.24, 1.10],
+    tintS: [0.012, 0.0],
+    tintM: [0.002, 0.001],
+    tintH: [-0.002, 0.003],
+    vig: [0.14, 0.48],
   },
-  golden: {
-    ky: [0.02, 0.09, 0.245, 0.54, 0.80, 0.93, 1.0],
-    sat: [1.0, 1.12, 1.15],
-    tintS: [0.022, 0.002], tintM: [0, 0], tintH: [-0.012, 0.008],
-    vig: [0.20, 0.40],
+  dusk_purple_gold: {
+    // Rich blue-violet road shadows + glowing warm coral/gold highlights
+    ky: [0.012, 0.088, 0.250, 0.555, 0.825, 0.948, 1.0],
+    sat: [1.20, 1.28, 1.22],
+    tintS: [0.032, 0.006],
+    tintM: [0.008, 0.008],
+    tintH: [-0.014, 0.014],
+    vig: [0.22, 0.40],
   },
-  interior: {
-    ky: [0.025, 0.11, 0.27, 0.56, 0.82, 0.94, 1.0],
-    sat: [1.02, 1.08, 1.04],
-    tintS: [0.014, 0.006], tintM: [-0.004, 0.005], tintH: [-0.008, 0.006],
-    vig: [0.20, 0.42],
+  night_warm_spill: {
+    // Deep navy moonlit exterior shadows balanced against warm tungsten interior highlights
+    ky: [0.010, 0.082, 0.235, 0.525, 0.815, 0.948, 1.0],
+    sat: [1.16, 1.20, 1.18],
+    tintS: [0.026, -0.004],
+    tintM: [0.004, 0.002],
+    tintH: [-0.016, 0.016],
+    vig: [0.30, 0.36],
   },
-  dusk: {
-    ky: [0.02, 0.09, 0.24, 0.52, 0.78, 0.92, 1.0],
-    sat: [1.06, 1.14, 1.12],
-    tintS: [0.026, 0.002], tintM: [0.006, 0.004], tintH: [-0.010, 0.010],
-    vig: [0.24, 0.38],
-  },
-  storm: {
-    ky: [0.02, 0.095, 0.25, 0.52, 0.79, 0.93, 1.0],
-    sat: [1.08, 1.12, 1.04],
-    tintS: [0.024, -0.004], tintM: [0.012, -0.002], tintH: [0.004, 0.0],
+  rain_overcast: {
+    // Cinematic desaturated slate-blue shadows while letting red/amber wet reflections pop
+    ky: [0.014, 0.092, 0.258, 0.545, 0.818, 0.945, 1.0],
+    sat: [0.98, 1.04, 1.24],
+    tintS: [0.022, -0.006],
+    tintM: [0.010, -0.004],
+    tintH: [0.0, 0.004],
     vig: [0.26, 0.38],
   },
 };
 
+export const GRADES: Record<LightMode, GradeParams> = {
+  ...PRESET_GRADES,
+  day: PRESET_GRADES.daylight_vivid,
+  golden: PRESET_GRADES.dusk_purple_gold,
+  dusk: PRESET_GRADES.dusk_purple_gold,
+  interior: PRESET_GRADES.night_warm_spill,
+  night: PRESET_GRADES.night_warm_spill,
+  storm: PRESET_GRADES.rain_overcast,
+  rain: PRESET_GRADES.rain_overcast,
+};
+
 export const GRADE_STRENGTH: Record<LightMode, number> = {
-  day: 1.0, golden: 1.0, interior: 1.0, dusk: 1.0, storm: 1.0,
+  daylight_vivid: 1.0,
+  dusk_purple_gold: 1.0,
+  night_warm_spill: 1.0,
+  rain_overcast: 1.0,
+  day: 1.0,
+  golden: 1.0,
+  dusk: 1.0,
+  interior: 1.0,
+  night: 1.0,
+  storm: 1.0,
+  rain: 1.0,
 };
 
 export class GradeEffect extends Effect {
@@ -145,7 +175,11 @@ export class GradeEffect extends Effect {
 }
 
 export function gradeFor(fx: GradeEffect, light: LightMode) {
+  const id = resolveLightMode(light);
   const tag = fx as unknown as { _light?: string };
-  if (tag._light !== light) { fx.set(GRADES[light]); tag._light = light; }
-  fx.amount = GRADE_STRENGTH[light];
+  if (tag._light !== id) {
+    fx.set(PRESET_GRADES[id]);
+    tag._light = id;
+  }
+  fx.amount = GRADE_STRENGTH[id];
 }

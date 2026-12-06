@@ -47,15 +47,15 @@ const bundleDir = path.resolve(getArg("--bundle-dir", ".remotion-bundle"));
 const timelinePath = getArg("--timeline", detectDefaultTimeline());
 const slugDir = path.dirname(timelinePath);
 const audioPath = getArg("--audio", fs.existsSync("audio/mix.wav") ? "audio/mix.wav" : "");
-const outPath = getArg("--out", path.join(slugDir, `${path.basename(slugDir)}-2k.mp4`));
-const rawScale = getArg("--scale", mode === "stills" ? "0.5" : "2/3");
+const outPath = getArg("--out", path.join(slugDir, `${path.basename(slugDir)}-720p.mp4`));
+const rawScale = getArg("--scale", "1");
 const scale = rawScale === "4/3" || Math.abs(Number(rawScale) - 4 / 3) < 0.001
   ? 4 / 3
   : rawScale === "2/3" || Math.abs(Number(rawScale) - 2 / 3) < 0.001
   ? 2 / 3
   : Number(rawScale);
-const outWidth = Number(getArg("--out-width", "1440"));
-const outHeight = Number(getArg("--out-height", "2560"));
+const outWidth = Number(getArg("--out-width", "720"));
+const outHeight = Number(getArg("--out-height", "1280"));
 const framesArg = getArg("--frames", "");
 const shotsArg = getArg("--shots", "");
 const stitcherMode = getArg("--stitcher", "auto"); // auto | python | ffmpeg
@@ -106,7 +106,10 @@ async function run() {
   const serveUrl = await ensureBundle(mode === "bundle" || args.includes("--rebundle"));
   if (mode === "bundle") return;
 
-  const tl = JSON.parse(fs.readFileSync(timelinePath, "utf8"));
+  const tl = fs.existsSync(timelinePath) ? JSON.parse(fs.readFileSync(timelinePath, "utf8")) : null;
+  if (!tl && !(mode === "stills" && framesArg)) {
+    throw new Error(`Timeline not found at ${timelinePath}. Run export_timeline.mjs first (or pass --frames in stills mode).`);
+  }
   const chromiumOptions = { gl: env.gl };
   const composition = await selectComposition({
     serveUrl,
@@ -122,27 +125,32 @@ async function run() {
     const list = framesArg
       ? framesArg.split(",").map((s) => {
           const f = Number(s.trim());
-          const sh = tl.shots.find((x) => f >= x.a && f < x.b) || tl.shots[tl.shots.length - 1];
-          return { id: sh.id, f };
+          const sh = tl ? (tl.shots.find((x) => f >= x.a && f < x.b) || tl.shots[tl.shots.length - 1]) : null;
+          return { id: sh ? sh.id : 0, f, hasShot: Boolean(sh) };
         })
-      : tl.shots.map((s) => ({ id: s.id, f: Math.floor((s.a + s.b) / 2) }));
+      : tl.shots.map((s) => ({ id: s.id, f: Math.floor((s.a + s.b) / 2), hasShot: true }));
 
     for (const item of list) {
-      const file = path.join(stillsOut, `shot_${String(item.id).padStart(2, "0")}_f${String(item.f).padStart(4, "0")}.jpg`);
+      const file = path.join(
+        stillsOut,
+        item.hasShot
+          ? `shot_${String(item.id).padStart(2, "0")}_f${String(item.f).padStart(4, "0")}.jpg`
+          : `frame_${String(item.f).padStart(4, "0")}.jpg`
+      );
       await renderStill({
         composition,
         serveUrl,
         frame: item.f,
         scale,
         imageFormat: "jpeg",
-        jpegQuality: 90,
+        jpegQuality: 92,
         output: file,
-        inputProps: { shotId: item.id },
+        inputProps: item.hasShot ? { shotId: item.id } : {},
         browserExecutable: env.browserExecutable,
         chromiumOptions,
         timeoutInMilliseconds: 180000,
       });
-      console.log(`[stills] Shot ${item.id} f=${item.f} -> ${file}`);
+      console.log(`[stills] ${item.hasShot ? `Shot ${item.id} ` : ""}f=${item.f} -> ${file}`);
     }
     return;
   }
@@ -262,6 +270,7 @@ function stitchChunksFfmpeg(chunks, fps, audioFile, finalOut, totalFrames) {
     "-frames:v", String(frames),
     "-t", (frames / fps).toFixed(6),
     "-r", String(fps),
+    "-fps_mode", "cfr",
     "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
     finalOut
   );
