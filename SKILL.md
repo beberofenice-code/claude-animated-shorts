@@ -1,19 +1,34 @@
 ---
 name: cartoon-3d-short
-description: Make a ~35 s (33-37 s, ~85-95 words) vertical 720x1280 @ 30fps CFR cartoon story short in the viral Hybrid 2.5D-character-in-detailed-3D-world style (oversized crisp white oval heads with uniform black inverted-hull outlines, compact pill torsos & thin dark tube limbs inside glossy clearcoat vehicles, reusable 3D car cockpits, PBR asphalt/wet roads, instanced 3D grass & painterly tree canopies, 4 named lighting/weather presets, HDR Bloom + AgX tone mapping, dynamic camera grammar, ElevenLabs eleven_v4 voiceover, BS.1770-4 procedural score + SFX, optional diegetic HUD & centered lower-third 1-3 word captions), rendered per-shot with Three.js + Remotion. Use when the user asks for a cartoon 3D short, history/science/folklore animated short, or says "use the cartoon short skill".
+description: Make a ~35 s (33-37 s, ~85-95 words) vertical 720x1280 @ 30fps CFR cartoon story short in the viral Hybrid 2.5D-character-in-detailed-3D-world style (oversized crisp white oval heads with uniform black inverted-hull outlines, compact pill torsos & thin dark tube limbs inside glossy clearcoat vehicles, reusable 3D car cockpits, PBR asphalt/wet roads, instanced 3D grass & painterly tree canopies, 4 named lighting/weather presets, HDR Bloom + AgX tone mapping, dynamic camera grammar, ElevenLabs eleven_v4 voiceover, BS.1770-4 procedural score + SFX, optional diegetic HUD & centered lower-third 1-3 word captions), rendered per-shot with Three.js + Remotion. Includes automated env-setup.sh & .agents/environment.json for all required tools: Python 3.10+ (numpy, scipy, pillow), Node.js 18+, ffmpeg, Blender 4.2+ (5.2.5 LTS installed by default), git-lfs, and Chrome/Chromium. Use when the user asks for a cartoon 3D short, history/science/folklore animated short, or says "use the cartoon short skill".
 ---
 
-# Cartoon 3D Story Short — Hybrid 2.5D Pipeline (Three.js + Remotion)
+# Cartoon 3D Story Short — Hybrid 2.5D Pipeline (Three.js + Remotion + Blender Toolchain)
 
 Upgraded from **The Bridge That Fell for a Song** (`templates/bridge/`) and 8 standalone production shorts into the **Hybrid 2.5D Cinematic Look** (oversized crisp white outlined 2.5D cartoon characters inside detailed, reflective 3D stylized-realism worlds).
 
+- **Environment setup (`env-setup.sh`, `.agents/environment.json`):** Verifies **Python 3.10+** and **Node.js 18+**, installs **`ffmpeg`**, **`Blender 5.2.5 LTS`** (satisfies **Blender 4.2+** with `BLENDER_EEVEE`), **`git-lfs`**, `curl`, `xz-utils`, **Chrome/Chromium**, and Python **`numpy`**, **`scipy`**, **`pillow`**.
 - **Modern project starter (`templates/starter/`):** `rig25d.ts` (Hybrid 2.5D inverted-hull character rig), `vehicles.ts` (clearcoat cars + reusable 3D cockpit), `env_props.ts` (granular PBR highways with `wet_road`, instanced 3D grass, painterly tree canopies, stylized 3D clouds, diagonal rain, readable micro-props), `envmap.ts` (procedural PMREM reflections), `lights.ts` & `grade.ts` (4 named presets + legacy aliases), `ink.ts` (world ink, `1.0x` at 720p), `lensblur.ts` (0.5x bokeh), `OverlayLayer.tsx` (`<PopCaptions>` + `<CameraHUD>`), `StarterShort.tsx`, and `LookShowcase.tsx` (4-frame preset verification comp). Legacy 2D card modules (`toon.ts`, `cast.ts`, `cardshade.ts`) remain intact for background crowds or flat-card projects.
 - **Production scripts (`templates/scripts/`):** `gen_voice_v4.py`, `export_timeline.mjs`, `render.mjs`, `stitch_2k.py`, `make_review_grid.py`, `short_qa.py`, `sbs_sheet.py`.
 - **Procedural audio (`templates/audio/`):** `mix.py`, `music.py`, `sfx.py`, `dsp.py`, `instruments.py`.
+- **Verification stills (`test_renders/`):** 3 rendered `720x1280` reference look checks (`look_daylight_cockpit.jpg`, `look_dusk_highway.jpg`, `look_rain_wetroad.jpg`).
 - **Reference study & legacy Bridge example:** `references/` (`STYLE_BIBLE.md`, `reports/*.md`, `frames/`, `sheets/`) and `templates/bridge/`.
 
 Style-reference rule:
 - `references/` holds private study material. Never upload, publish, or send it, never copy scripts/characters/shots verbatim, and never mention the reference channel name.
+
+## Required System Tools & Environment Setup (`env-setup.sh`)
+Before rendering or authoring a short on a fresh machine/VM, run **`bash env-setup.sh`** (also wired automatically via `.agents/environment.json` -> `{"install": "bash env-setup.sh"}`). It guarantees all 4 core tools (skipping anything already installed):
+1. **Python 3.10+** — verified (`python3`); installs `numpy`, `scipy`, and `pillow` for voice alignment, procedural BS.1770-4 audio, frame-exact stitching, and QA contact sheets.
+2. **Node.js 18+** — verified (`node` + `npm`) for TypeScript timeline export (`export_timeline.mjs`) and Remotion + Three.js rendering (`render.mjs`).
+3. **`ffmpeg` (and `ffprobe`)** — installed via `apt-get` if missing, alongside `curl`, `xz-utils`, and `git-lfs` (`*.mp4` tracking).
+4. **Blender 4.2+ (`5.2.5 LTS` default)** — downloaded & installed to `/opt/blender` and symlinked at `/usr/local/bin/blender` by default (`INSTALL_BLENDER=1`, matching commit `32af71a`; supports `BLENDER_EEVEE` for Blender asset prep, `.glb` export, or Blender-based scenes; pass `INSTALL_BLENDER=0 bash env-setup.sh` only when explicitly skipping Blender).
+5. **Headless Chrome / Chromium** — auto-detected (`/usr/bin/google-chrome`, `chromium-browser`, or `chromium`, override via `BROWSER_EXECUTABLE` / `CHROME_EXECUTABLE`) for Remotion WebGL (`swangle` on Linux, `angle` on macOS/Windows).
+
+Quick verify:
+```bash
+python3 --version && node --version && ffmpeg -version | head -n 1 && blender --version | head -n 1
+```
 
 ## Default Delivery Spec & Production Rules
 - **Default export:** **`720x1280` (720p vertical, 9:16), `35s` duration (`1050` frames, target `~33–37 s`, `~85–95` spoken words), `30 fps` constant frame rate (`CFR`, `-fps_mode cfr`), H.264 `yuv420p`, CRF 16, `+faststart`**. *(Optional 2K override: pass `--out-width 1440 --out-height 2560` to `render.mjs` / `stitch_2k.py`.)*
@@ -66,6 +81,7 @@ Legacy aliases (`day`, `golden`, `dusk`, `interior`, `night`, `storm`, `rain`) m
 - Keep continuous creeping `pushK` (`>= 0.0018–0.0032/f`) on every hold so zero frames freeze; use smootherstep `glide` (`18–36 f`), 7-frame sign-flipping `KICKS` on impacts, and subtle `0.8–2.4°` Dutch rolls.
 
 ## 10-Stage Production Pipeline
+0. **Tools check / setup (fresh VM):** Run `bash env-setup.sh` (verifies Python 3.10+ & Node.js 18+, installs `ffmpeg`, Blender 5.2.5 LTS, `git-lfs`, Chrome/Chromium, and Python `numpy`, `scipy`, `pillow`).
 1. **Topic & script (`SCRIPT.md`):** Target **85–95 spoken words** (`~33–37 s`). Hook -> Setting -> 2–3 Escalating beats -> Pivot/Twist -> Sharp payoff.
 2. **Voice & word alignment (`voice/`):** `python3 scripts/gen_voice_v4.py --script SCRIPT.md --out-dir voice --model eleven_v4 --speed 1.15`.
 3. **Scaffold project:** Copy `templates/starter/`, `templates/scripts/`, and `templates/audio/`. Run `npm install && npm run typecheck`.

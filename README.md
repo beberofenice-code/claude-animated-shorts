@@ -22,7 +22,7 @@ Skill and production templates for making **~35-second vertical (`720×1280`, 30
 | `templates/audio/` | `timeline.json`-driven BS.1770-4 mixer (`mix.py`), procedural score (`music.py`), frame-locked SFX (`sfx.py`), DSP & instruments (`dsp.py`, `instruments.py`) |
 | `templates/bridge/` | Original Oct 2026 *Bridge* source reference (`Bridge.tsx` + Kenney kit example) |
 | `references/` | `STYLE_BIBLE.md`, quantitative look-match reports, reference frames & contact sheets (private style study only) |
-| `env-setup.sh` | Automated Linux setup (`ffmpeg`, Blender 5.2.5 LTS, `git-lfs`, Chrome/Chromium check, Python `numpy`, `scipy`, `pillow`) |
+| `env-setup.sh`, `.agents/environment.json` | Automated Linux setup verifying **Python 3.10+** & **Node.js 18+**, installing **`ffmpeg`**, **Blender 5.2.5 LTS** (satisfies **Blender 4.2+**), `git-lfs`, Chrome/Chromium check, and Python `numpy`, `scipy`, `pillow` |
 
 ## Quick Start
 ```bash
