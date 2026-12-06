@@ -19,11 +19,18 @@ os.makedirs(out, exist_ok=True)
 run = lambda *a: subprocess.run(a, capture_output=True, text=True)
 R = []
 
-pr = json.loads(run("ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,sample_rate,channels:format=duration", "-of", "json", vid).stdout)
+pr = json.loads(run("ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,nb_frames,sample_rate,channels:format=duration", "-of", "json", vid).stdout)
 v = next(s for s in pr["streams"] if s["codec_type"] == "video")
 au = [s for s in pr["streams"] if s["codec_type"] == "audio"]
-R.append(f"SPECS {v['width']}x{v['height']} {v['r_frame_rate']} fps, {v.get('nb_frames')} frames, {float(pr['format']['duration']):.3f} s; audio: "
-         + ", ".join(f"{s['codec_name']} {s['sample_rate']} Hz {s['channels']}ch" for s in au) if au else "NONE")
+dur_s = float(pr["format"]["duration"])
+is_cfr = v.get("r_frame_rate") == v.get("avg_frame_rate")
+spec_ok = (v["width"], v["height"]) == (720, 1280) and is_cfr and v["r_frame_rate"] in ("30/1", "30") and 33.0 <= dur_s <= 37.0
+audio_str = ", ".join(f"{s['codec_name']} {s['sample_rate']} Hz {s['channels']}ch" for s in au) if au else "NONE"
+R.append(
+    f"SPECS {v['width']}x{v['height']} r={v['r_frame_rate']} avg={v.get('avg_frame_rate')} "
+    f"({'CFR' if is_cfr else 'VFR!'}), {v.get('nb_frames')} frames, {dur_s:.3f} s "
+    f"[default 720x1280 30fps CFR 33-37s: {'OK' if spec_ok else 'CUSTOM'}]; audio: {audio_str}"
+)
 if au:
     e = run("ffmpeg", "-i", vid, "-map", "0:a:0", "-af", "ebur128=peak=true", "-f", "null", "-").stderr
     tail = e[e.rfind("Summary:"):]

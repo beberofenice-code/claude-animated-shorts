@@ -35,7 +35,7 @@ try {
   fs.mkdirSync(tmpDir, { recursive: true });
   execFileSync(
     "npx",
-    ["tsc", storyPath, "--module", "esnext", "--target", "es2022", "--moduleResolution", "bundler", "--outDir", tmpDir, "--skipLibCheck"],
+    ["tsc", storyPath, "--module", "esnext", "--target", "es2022", "--moduleResolution", "bundler", "--jsx", "react-jsx", "--outDir", tmpDir, "--skipLibCheck"],
     { stdio: "inherit" }
   );
   const compiledJs = path.join(tmpDir, "story.js");

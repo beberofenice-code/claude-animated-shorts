@@ -44,15 +44,14 @@ export type InkOptions = {
   farOpacity?: number; // opacity multiplier reached at distFar
   fadeNear?: number; // m: start of the far fade-out
   fadeFar?: number; // m: lines gone
+  resScale?: number; // internal normal/mask scale (default: 1.0 for <=1280p, 0.5 above)
 };
 
 const DEF: Required<InkOptions> = {
-  // round 2 (reviewer: "world outlines ~1.5x thicker, pure black on every silhouette"): widths x1.5 (creases follow
-  // via creaseScale), pure near-black, far opacity 0.75 -> 0.95; fog tint of the ink 0.6 -> 0.3 (compMat fogInk)
-  color: "#030303", strength: 1.0,
-  widthNear: 5.1, widthFar: 3.3, distNear: 6, distFar: 90, creaseScale: 0.8, // round 3: creases 0.64 -> 0.8 (building corners)
-  depthLo: 0.01, depthHi: 0.03, angleLo: 35, angleHi: 50, concaveGain: 0.7, // depth jumps from 1 %; creases from 35 deg (roof eaves)
-  farOpacity: 0.95, fadeNear: 150, fadeFar: 450,
+  color: "#09090d", strength: 0.92,
+  widthNear: 3.6, widthFar: 2.1, distNear: 5, distFar: 85, creaseScale: 0.68,
+  depthLo: 0.012, depthHi: 0.032, angleLo: 40, angleHi: 58, concaveGain: 0.62,
+  farOpacity: 0.88, fadeNear: 120, fadeFar: 360, resScale: 0,
 };
 
 const FS_VERT = /* glsl */ `
@@ -234,10 +233,12 @@ export class InkPass extends Pass {
   private fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private quad: THREE.Mesh;
   private clearCol = new THREE.Color();
+  private resScale: number;
 
   constructor(scene: THREE.Scene, camera: THREE.PerspectiveCamera, options: InkOptions = {}) {
     super("InkPass");
     const o = { ...DEF, ...options };
+    this.resScale = o.resScale;
     this.world = scene;
     this.cam = camera;
     this.cam.layers.enable(NOINK); // the main render still shows the NOINK layer (and its shadows)
@@ -314,13 +315,14 @@ export class InkPass extends Pass {
   }
 
   override setSize(width: number, height: number) {
-    const rw = Math.max(1, Math.round(width * 0.5));
-    const rh = Math.max(1, Math.round(height * 0.5));
+    const s = this.resScale > 0 ? this.resScale : (height <= 1280 ? 1.0 : 0.5);
+    const rw = Math.max(1, Math.round(width * s));
+    const rh = Math.max(1, Math.round(height * s));
     this.rt.setSize(rw, rh);
     this.maskRT.setSize(rw, rh);
     this.tmpRT.setSize(width, height);
     (this.maskMat.uniforms.texel.value as THREE.Vector2).set(1 / rw, 1 / rh);
-    this.maskMat.uniforms.pxScale.value = rh / 1920; // widths scaled cleanly into half-res mask px
+    this.maskMat.uniforms.pxScale.value = rh / 1920; // widths scaled cleanly into mask px
   }
 
   override render(renderer: THREE.WebGLRenderer, inputBuffer: THREE.WebGLRenderTarget, outputBuffer: THREE.WebGLRenderTarget | null) {

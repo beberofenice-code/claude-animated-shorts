@@ -1,15 +1,15 @@
 // Flat 2D cartoon cast & 2D effect cards:
 // Superellipse bean heads (h/w 0.94), plum ink #241726 variable-width outline, stick limbs with ink-dot hands,
 // 14 facial expressions, no blush, no eye catchlights, painted crescents. Design space 600 x 1000 (soles y = 975).
-export const INK = "#241726";
-export const SKIN = "#ffe2c2";
+export const INK = "#0c0b10";
+export const SKIN = "#fcfbfa";
 const WHITE = "#ffffff";
-const MOUTH = "#5a1e28";
+const MOUTH = "#4a1b24";
 const TONGUE = "#e86e78";
 type C3 = [number, number, number];
-const SH_SKIN: C3 = [0.96, 0.86, 0.84];
-const SH_CLOTH: C3 = [0.64, 0.66, 0.74];
-const SH_FELT: C3 = [0.62, 0.62, 0.70];
+const SH_SKIN: C3 = [0.88, 0.90, 0.96];
+const SH_CLOTH: C3 = [0.64, 0.66, 0.76];
+const SH_FELT: C3 = [0.62, 0.63, 0.74];
 
 export type Build = "adult" | "stout" | "kid";
 export type Outfit = {
@@ -61,10 +61,10 @@ export const HERO: Outfit = {
   hat: "hair", hair: "#3d2a20", collar: "#f4efe4", build: "adult",
 };
 export const COMPANION: Outfit = {
-  jacket: "#c9624a", dress: "#b44d3c", pants: "#4a3836", boots: "#3a2820", skin: "#f5c9a0",
+  jacket: "#c9624a", dress: "#b44d3c", pants: "#4a3836", boots: "#3a2820", skin: SKIN,
   hat: "bonnet", collar: "#f8f2e6", build: "adult",
 };
-const SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
+const SKINS = [SKIN, SKIN, "#f7f5f2", "#f5c9a0"];
 export const townsfolk = (v = 0): Outfit => {
   const coats = ["#3f6fb5", "#8c3b4a", "#5d7a3a", "#b5653f", "#2f5f6a", "#7b5ac9"];
   const o: Outfit = { jacket: coats[v % 6], pants: "#3b3f52", boots: "#4a3426", skin: SKINS[v % 4] };

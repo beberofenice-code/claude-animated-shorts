@@ -1,16 +1,21 @@
-# "Short Title" — Script Template
-Format: cartoon-3d-short (~55-75 s, ~3.4-3.8 words/s), steady informative storyteller tone, zero captions or labels.
-Facts:
-- Surprising core true fact (or original Part 1 premise) with visual cause and effect.
-- Everyday analogy that explains the mechanism visually.
-(Sources: ...)
+# Starter Short Script Template (720×1280 · 35 s · 30 fps CFR)
 
-Hook line stating the surprising fact immediately.
-Setting line grounding year, place, and pride.
-Escalation beat one moving the action forward.
-Escalation beat two raising the stakes visually.
-Snap moment where everything changes.
-Luckily, deadpan silver lining.
-Unluckily, deadpan twist on the exact same detail.
-You see, everyday analogy explaining why it happened.
-Consequence or rule it created, ending on a crisp callback twist.
+Target **85–95 spoken words** (`~33–37 s` at ~2.55 words/sec with natural pauses).
+Generate narration via `python3 scripts/gen_voice_v4.py --script SCRIPT.md --out voice/ --lang en`,
+then load `voice/words.json` into `<PopCaptions words={...} />` (1–3 words per beat, centered lower-third).
+
+```text
+He bought the cheapest car on the lot for four hundred bucks.
+[pause 0.3s]
+Clear blue skies. Empty highway. Not a single warning light on the dash.
+[pause 0.3s]
+By sunset, he finally pressed the brake pedal at Exit forty-two.
+[pause 0.25s]
+Nothing happened. Zero brakes.
+[pause 0.35s]
+Then the rain hit. Wipers screaming across the glass at sixty-two miles an hour, red taillights smearing across black asphalt ahead.
+[pause 0.35s]
+He rolled safely into an uphill ramp — only to find the previous owner's final notice sitting right on the workbench.
+```
+
+> Word count: **91 spoken words** (~35.0 s / 1050 frames @ 30 fps CFR).

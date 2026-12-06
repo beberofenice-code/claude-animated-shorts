@@ -43,8 +43,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--in-width", type=int, default=0, help="auto-probed from first chunk if 0")
     ap.add_argument("--in-height", type=int, default=0, help="auto-probed from first chunk if 0")
-    ap.add_argument("--out-width", type=int, default=1440)
-    ap.add_argument("--out-height", type=int, default=2560)
+    ap.add_argument("--out-width", type=int, default=720)
+    ap.add_argument("--out-height", type=int, default=1280)
     args = ap.parse_args()
 
     tl = json.load(open(args.timeline, encoding="utf-8"))
@@ -78,7 +78,7 @@ def main():
         cmd += ["-map", "0:v:0", "-an"]
     cmd += [
         "-vf", vf,
-        "-frames:v", str(total), "-t", f"{total / fps:.6f}", "-r", str(fps),
+        "-frames:v", str(total), "-t", f"{total / fps:.6f}", "-r", str(fps), "-fps_mode", "cfr",
         "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
     ]
     if has_audio:

@@ -1,53 +1,71 @@
-// Unified Three.js scene controller for the starter template.
-// Poses the active modular 3D set, sky/clouds/fog, camera-relative frozen sun, dynamic props,
-// and cast sprites deterministically from (shotId, frame).
+// Unified Three.js scene controller for the Hybrid 2.5D starter template.
+// Syncs modular 3D sets, PMREM environment maps, 4 named lighting/weather presets,
+// CHAR_CEL_UNIFORMS for inverted-hull HeroRig25D characters, warm tungsten spill lights,
+// animated vehicle wheels/wipers/rain, and optional legacy 2D sprite actors deterministically.
 import * as THREE from "three";
 import { buildAllSets, BuiltSets } from "./build";
-import { ctex, cloudHD } from "./paint";
-import { LIGHTS, LOOK, LightMode } from "./lights";
+import { ctex } from "./paint";
+import { LIGHTS, LOOK, LightMode, PresetId, resolveLightMode } from "./lights";
+import { getPresetEnvMap } from "./envmap";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
-import { Pool, Actor, Fx, stageShot, CamInfo } from "./cast";
+import { CHAR_CEL_UNIFORMS } from "./rig25d";
 import { SHOTS, camAt } from "./story";
 
-const discTex = () => ctex("sunDisc", 128, 128, (g) => {
-  const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64);
-  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-}, false);
+const discTex = () =>
+  ctex(
+    "sunDisc",
+    128,
+    128,
+    (g) => {
+      const gr = g.createRadialGradient(64, 64, 48, 64, 64, 64);
+      gr.addColorStop(0, "rgba(255,255,255,1)");
+      gr.addColorStop(0.84, "rgba(255,244,210,0.92)");
+      gr.addColorStop(1, "rgba(255,220,160,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 128, 128);
+    },
+    false
+  );
 
-const haloTex = () => ctex("sunHalo", 256, 256, (g) => {
-  const im = g.createImageData(256, 256);
-  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
-    const u = Math.hypot(x - 127.5, y - 127.5) / 128;
-    const a = (0.55 * Math.exp(-((u / 0.25) ** 2)) + 0.35 * Math.exp(-((u / 0.6) ** 2))) * (1 - Math.min(1, Math.max(0, (u - 0.8) / 0.2)));
-    const i = (y * 256 + x) * 4;
-    im.data[i] = im.data[i + 1] = im.data[i + 2] = 255;
-    im.data[i + 3] = Math.round(255 * Math.min(1, a));
-  }
-  g.putImageData(im, 0, 0);
-}, false);
+const haloTex = () =>
+  ctex(
+    "sunHalo",
+    256,
+    256,
+    (g) => {
+      const im = g.createImageData(256, 256);
+      for (let y = 0; y < 256; y++) {
+        for (let x = 0; x < 256; x++) {
+          const u = Math.hypot(x - 127.5, y - 127.5) / 128;
+          const a =
+            (0.60 * Math.exp(-((u / 0.24) ** 2)) + 0.36 * Math.exp(-((u / 0.58) ** 2))) *
+            (1 - Math.min(1, Math.max(0, (u - 0.78) / 0.22)));
+          const i = (y * 256 + x) * 4;
+          im.data[i] = im.data[i + 1] = im.data[i + 2] = 255;
+          im.data[i + 3] = Math.round(255 * Math.min(1, a));
+        }
+      }
+      g.putImageData(im, 0, 0);
+    },
+    false
+  );
 
 export class World {
   root = new THREE.Group();
   private sets: BuiltSets;
-  private pool = new Pool();
-  private actors: Actor[] = [];
-  private fxs: Fx[] = [];
   private hemi: THREE.HemisphereLight;
   private sun: THREE.DirectionalLight;
   private fill: THREE.DirectionalLight;
+  private warmSpill: THREE.PointLight;
   private sky: THREE.Mesh;
   private skyMat: THREE.ShaderMaterial;
-  private fog = new THREE.Fog("#b8d0ec", 25, 300);
+  private fog = new THREE.Fog("#9ad0ff", 45, 320);
   private sunDisc: THREE.Sprite;
   private sunHalo: THREE.Sprite;
   private sunCache = new Map<number, THREE.Vector3>();
-  private clouds: THREE.Mesh[] = [];
-  private cloudMaps: Record<LightMode, THREE.Texture[]>;
-  private lastLight: LightMode | null = null;
-  private tmpRight = new THREE.Vector3();
-  private tmpFwd = new THREE.Vector3();
+  private lastPreset: PresetId | null = null;
+  private lastDashMph = 48;
   private tmpUp = new THREE.Vector3(0, 1, 0);
   private tmpTarget = new THREE.Vector3();
 
@@ -55,59 +73,76 @@ export class World {
     const R = this.root;
     this.skyMat = new THREE.ShaderMaterial({
       uniforms: {
-        c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
-        c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() },
+        c0: { value: new THREE.Color() },
+        c1: { value: new THREE.Color() },
+        c2: { value: new THREE.Color() },
+        c3: { value: new THREE.Color() },
+        c4: { value: new THREE.Color() },
+        e: { value: new THREE.Vector4() },
+        uGain: { value: 0.94 },
       },
-      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
-        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
-          vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
+      vertexShader:
+        "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: /* glsl */ `
+        uniform vec3 c0, c1, c2, c3, c4;
+        uniform vec4 e;
+        uniform float uGain;
+        varying vec3 vP;
+        void main() {
+          float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+          vec3 c = mix(c0, c1, smoothstep(-0.04, e.x, el));
           c = mix(c, c2, smoothstep(e.x, e.y, el));
           c = mix(c, c3, smoothstep(e.y, e.z, el));
           c = mix(c, c4, smoothstep(e.z, e.w, el));
-          gl_FragColor = vec4(c, 1.0); }`,
-      side: THREE.BackSide, depthWrite: false, fog: false,
+          gl_FragColor = vec4(c * uGain, 1.0);
+        }
+      `,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
     });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), this.skyMat);
-    this.sky.renderOrder = -1;
+    this.sky.renderOrder = -2;
     this.sky.frustumCulled = false;
     this.sky.layers.set(NOINK);
     R.add(this.sky);
 
-    this.sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(6.0, 4.4, 2.4), fog: false, depthWrite: false }));
-    this.sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 1, 1), fog: false, depthWrite: false, depthTest: true, transparent: true, blending: THREE.AdditiveBlending }));
-    this.sunDisc.renderOrder = -0.5;
-    this.sunHalo.renderOrder = 5;
-    for (const m of [this.sunDisc, this.sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); R.add(m); }
-
-    this.hemi = new THREE.HemisphereLight("#dcecff", "#b49a78", 0.55);
-    this.sun = new THREE.DirectionalLight("#fff3e0", 2.8);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(1024, 1024);
-    this.sun.shadow.camera.near = 2;
-    this.sun.shadow.camera.far = 130;
-    this.sun.shadow.camera.left = -24;
-    this.sun.shadow.camera.right = 24;
-    this.sun.shadow.camera.top = 24;
-    this.sun.shadow.camera.bottom = -24;
-    this.fill = new THREE.DirectionalLight("#9fb8ff", 0.35);
-    R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target);
-
-    const modes: LightMode[] = ["day", "golden", "interior", "dusk", "storm"];
-    this.cloudMaps = Object.fromEntries(modes.map((m) => [m, [0, 1, 2, 3].map((k) => cloudHD(k, LOOK[m].cloud))])) as unknown as Record<LightMode, THREE.Texture[]>;
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + 0.35, d = 520 + (i % 3) * 55;
-      const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(1, 1),
-        new THREE.MeshBasicMaterial({ map: this.cloudMaps.day[i % 4], color: new THREE.Color(1.08, 1.08, 1.08), transparent: true, depthWrite: false, fog: false })
-      );
-      const w = 125 + (i % 4) * 28;
-      m.position.set(Math.cos(a) * d, 95 + (i % 4) * 32, Math.sin(a) * d);
-      m.scale.set(w, w / 2, 1);
+    this.sunDisc = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(4.5, 3.2, 1.8), fog: false, depthWrite: false, toneMapped: false })
+    );
+    this.sunHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: haloTex(),
+        color: new THREE.Color(1.4, 0.82, 0.42),
+        fog: false,
+        depthWrite: false,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      })
+    );
+    this.sunDisc.renderOrder = -1;
+    this.sunHalo.renderOrder = -0.5;
+    for (const m of [this.sunDisc, this.sunHalo]) {
+      m.frustumCulled = false;
       m.layers.set(NOINK);
-      this.clouds.push(m);
       R.add(m);
     }
+
+    this.hemi = new THREE.HemisphereLight("#bfe0ff", "#5b7d48", 0.85);
+    this.sun = new THREE.DirectionalLight("#fff6df", 3.0);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(1024, 1024);
+    this.sun.shadow.camera.near = 1.5;
+    this.sun.shadow.camera.far = 120;
+    this.sun.shadow.camera.left = -22;
+    this.sun.shadow.camera.right = 22;
+    this.sun.shadow.camera.top = 22;
+    this.sun.shadow.camera.bottom = -22;
+    this.fill = new THREE.DirectionalLight("#7faeff", 0.55);
+    this.warmSpill = new THREE.PointLight("#ff9e3d", 0, 14, 1.6);
+    R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target, this.warmSpill);
 
     this.sets = buildAllSets(R);
   }
@@ -115,7 +150,7 @@ export class World {
   private sunDirFor(id: number): THREE.Vector3 {
     let dir = this.sunCache.get(id);
     if (!dir) {
-      const s = SHOTS[id - 1];
+      const s = SHOTS[id - 1] ?? SHOTS[0];
       const L = LIGHTS[s.light];
       const az = ((s.sunAz ?? L.az) * Math.PI) / 180;
       const el = ((s.sunEl ?? L.el) * Math.PI) / 180;
@@ -130,8 +165,11 @@ export class World {
     return dir;
   }
 
-  private applyLight(light: LightMode, scene: THREE.Scene) {
-    const L = LIGHTS[light], K = LOOK[light];
+  private applyLight(light: LightMode, sdir: THREE.Vector3, scene: THREE.Scene, gl?: THREE.WebGLRenderer) {
+    const preset = resolveLightMode(light);
+    const L = LIGHTS[preset];
+    const K = LOOK[preset];
+
     TONE.uLitCol.value.set(...L.lit);
     TONE.uShadeCol.value.set(...L.shade);
     TONE.uShadeLift.value.set(...L.lift);
@@ -154,10 +192,42 @@ export class World {
     this.sun.intensity = L.sunI;
     this.sun.shadow.bias = L.bias;
     this.sun.shadow.normalBias = L.normalBias;
+    this.fill.color.set(L.fillCol);
+    this.fill.intensity = L.fillI;
+
+    this.warmSpill.color.set(L.warmSpillCol);
+    this.warmSpill.intensity =
+      preset === "night_warm_spill" ? L.warmSpillI * 2.4 : preset === "rain_overcast" ? 1.8 : 0;
+    this.warmSpill.position.set(
+      preset === "rain_overcast" ? 0.1 : 0.0,
+      preset === "rain_overcast" ? 1.38 : 2.32,
+      preset === "rain_overcast" ? -0.15 : -1.35
+    );
+
+    CHAR_CEL_UNIFORMS.uSunDir.value.copy(sdir);
+    CHAR_CEL_UNIFORMS.uTint.value.set(...L.charTint);
+    CHAR_CEL_UNIFORMS.uShadeCol.value.setRGB(
+      Math.min(1, L.shade[0] * 1.9 + 0.25),
+      Math.min(1, L.shade[1] * 1.9 + 0.25),
+      Math.min(1, L.shade[2] * 1.9 + 0.28)
+    );
+    CHAR_CEL_UNIFORMS.uRimCol.value.set(L.charRimCol);
+    CHAR_CEL_UNIFORMS.uRimStrength.value = L.charRimStrength;
+    CHAR_CEL_UNIFORMS.uWarmPos.value.copy(this.warmSpill.position);
+    CHAR_CEL_UNIFORMS.uWarmCol.value.set(L.warmSpillCol);
+    CHAR_CEL_UNIFORMS.uWarmIntensity.value =
+      preset === "night_warm_spill" ? 2.4 : preset === "rain_overcast" ? 0.65 : 0.0;
+    CHAR_CEL_UNIFORMS.uExposureGain.value = preset === "daylight_vivid" ? 1.18 : 1.06;
+
+    if (gl && this.lastPreset !== preset) {
+      scene.environment = getPresetEnvMap(gl, preset);
+      this.lastPreset = preset;
+    }
+    (scene as unknown as { environmentIntensity?: number }).environmentIntensity = L.envIntensity;
 
     untone(L.fog, this.fog.color);
-    this.fog.near = L.fogNear;
-    this.fog.far = L.fogFar;
+    this.fog.near = preset === "dusk_purple_gold" ? 80 : L.fogNear;
+    this.fog.far = preset === "dusk_purple_gold" ? 280 : L.fogFar;
     scene.fog = this.fog;
 
     const u = this.skyMat.uniforms;
@@ -168,25 +238,90 @@ export class World {
       (K.sky.e[3] * Math.PI) / 180,
       (K.sky.e[4] * Math.PI) / 180
     );
+    u.uGain.value = preset === "daylight_vivid" ? 0.86 : preset === "dusk_purple_gold" ? 0.72 : 0.82;
+  }
 
-    if (this.lastLight !== light) {
-      this.clouds.forEach((m, i) => {
-        const bm = m.material as THREE.MeshBasicMaterial;
-        bm.map = this.cloudMaps[light][i % 4];
-        bm.needsUpdate = true;
+  private animateProps(f: number, setId: string) {
+    const d = this.sets.dyn;
+    const blink = f % 95 >= 91 ? 1 : 0;
+
+    if (setId === "highway_day") {
+      d.dayCar.setWheelSpin(f * 0.26);
+      const ds = d.dayCar.driverSeatPos;
+      const sc = 0.66;
+      const dy = ds[1] - 0.08 + Math.sin(f * 0.45) * 0.008;
+      d.dayDriver.pose({
+        pos: [ds[0], dy, ds[2] + 0.04],
+        mode: "seated",
+        lean: 0.06,
+        headYaw: -0.26 + Math.sin(f * 0.05) * 0.06,
+        headRoll: 0.04,
+        expr: f > 96 ? "grin" : "smug",
+        lookX: -0.22,
+        blink,
+        mouthOpen: f > 20 && f < 140 ? 0.22 + 0.22 * Math.sin(f * 0.6) : 0,
+        handL: [(d.dayCar.wheelGripR[0] - ds[0]) / sc, (d.dayCar.wheelGripR[1] - dy) / sc, (d.dayCar.wheelGripR[2] - (ds[2] + 0.04)) / sc],
+        handR: [(d.dayCar.wheelGripL[0] - ds[0]) / sc, (d.dayCar.wheelGripL[1] - dy) / sc, (d.dayCar.wheelGripL[2] - (ds[2] + 0.04)) / sc],
       });
-      this.lastLight = light;
+      const ps = d.dayCar.passengerSeatPos;
+      d.dayPass.pose({
+        pos: [ps[0], ps[1] - 0.07 + Math.sin(f * 0.45 + 0.8) * 0.008, ps[2] + 0.01],
+        mode: "seated",
+        headYaw: -0.10,
+        expr: "grin",
+        blink,
+      });
+    } else if (setId === "highway_dusk") {
+      d.duskCar.setWheelSpin(f * 0.48);
+      d.duskOppCar.setWheelSpin(f * 0.52);
+      d.duskCar.group.position.y = Math.sin(f * 0.8) * 0.012;
+      d.duskDriver.pose({
+        pos: [d.duskCar.driverSeatPos[0], d.duskCar.driverSeatPos[1] - 0.08, d.duskCar.driverSeatPos[2]],
+        mode: "seated",
+        expr: "focused",
+      });
+    } else if (setId === "cockpit_rain") {
+      const targetMph = f >= 735 ? 62 : 48;
+      if (this.lastDashMph !== targetMph) {
+        d.cockpit.setDashReadout(targetMph);
+        this.lastDashMph = targetMph;
+      }
+      d.cockpit.setWiperPhase((f * 0.024) % 1);
+      d.cockpit.setSteer(-0.06 + Math.sin(f * 0.14) * 0.08);
+      d.rain.update(f);
+      const cs = d.cockpit.driverSeatPos;
+      const csc = 0.62;
+      const cy = cs[1] - 0.04 + Math.sin(f * 0.7) * 0.008;
+      d.rainDriver.pose({
+        pos: [cs[0] + 0.02, cy, cs[2] + 0.08],
+        mode: "seated",
+        lean: 0.10,
+        headYaw: -1.18 + Math.sin(f * 0.09) * 0.08,
+        expr: f >= 735 ? "shock" : "nervous",
+        lookX: 0.25,
+        sweat: true,
+        blink,
+        handL: [(d.cockpit.wheelGripR[0] - (cs[0] + 0.02)) / csc, (d.cockpit.wheelGripR[1] - cy) / csc, (d.cockpit.wheelGripR[2] - (cs[2] + 0.08)) / csc],
+        handR: [(d.cockpit.wheelGripL[0] - (cs[0] + 0.02)) / csc, (d.cockpit.wheelGripL[1] - cy) / csc, (d.cockpit.wheelGripL[2] - (cs[2] + 0.08)) / csc],
+      });
+    } else if (setId === "garage_night") {
+      d.nightHero.pose({
+        pos: [0.04, 0, -0.55],
+        mode: "stand",
+        yaw: 0.14 + Math.sin(f * 0.04) * 0.05,
+        expr: f > 955 ? "pained" : "suspicious",
+        sweat: true,
+        blink,
+        handR: [0.28, 0.92 + Math.sin(f * 0.08) * 0.03, 0.34],
+        handL: [-0.26, 0.62, 0.18],
+      });
     }
   }
 
-  private animateProps(_id: number, _f: number) {
-    // Animate dynamic 3D handles inside this.sets.dyn per shot/frame
-    void this.sets.dyn;
-  }
-
-  update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): THREE.Vector3 {
-    const s = SHOTS[id - 1];
-    const L = LIGHTS[s.light];
+  update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer): THREE.Vector3 {
+    const s = SHOTS[id - 1] ?? SHOTS[0];
+    const preset = resolveLightMode(s.light);
+    const L = LIGHTS[preset];
 
     for (const [k, grp] of Object.entries(this.sets.groups)) {
       grp.visible = k === s.set;
@@ -201,85 +336,36 @@ export class World {
     if (c.roll) cam.rotateZ((c.roll * Math.PI) / 180);
     cam.updateMatrixWorld();
 
-    this.applyLight(s.light, scene);
     const sdir = this.sunDirFor(id);
-    this.sun.position.copy(this.tmpTarget).addScaledVector(sdir, 46);
+    this.applyLight(s.light, sdir, scene, gl);
+
+    this.sun.position.copy(this.tmpTarget).addScaledVector(sdir, 44);
     this.sun.target.position.copy(this.tmpTarget);
     this.sun.target.updateMatrixWorld();
-    this.fill.position.copy(this.tmpTarget).addScaledVector(sdir, -30).add(new THREE.Vector3(0, 18, 0));
+    this.fill.position.copy(this.tmpTarget).addScaledVector(sdir, -28).add(new THREE.Vector3(0, 16, 0));
     this.fill.target.position.copy(this.tmpTarget);
     this.fill.target.updateMatrixWorld();
 
     this.sky.position.copy(cam.position);
-    const hasSun = L.sunDisc !== "#000000" && s.light !== "interior";
+    const hasSun = L.sunDisc !== "#000000" && preset !== "rain_overcast" && preset !== "night_warm_spill";
     this.sunDisc.visible = hasSun;
     this.sunHalo.visible = hasSun;
     if (hasSun) {
       this.sunDisc.position.copy(cam.position).addScaledVector(sdir, 780);
-      this.sunDisc.scale.set(62, 62, 1);
+      this.sunDisc.scale.set(L.sunDiscScale * 0.74, L.sunDiscScale * 0.74, 1);
+      (this.sunDisc.material as THREE.SpriteMaterial).color
+        .set(preset === "dusk_purple_gold" ? "#ffbe68" : L.sunDisc)
+        .multiplyScalar(preset === "dusk_purple_gold" ? 2.4 : 2.1);
       this.sunHalo.position.copy(cam.position).addScaledVector(sdir, 720);
-      this.sunHalo.scale.set(220, 220, 1);
+      this.sunHalo.scale.set(L.sunHaloScale * 0.90, L.sunHaloScale * 0.90, 1);
+      const hm = this.sunHalo.material as THREE.SpriteMaterial;
+      hm.color
+        .set(preset === "dusk_purple_gold" ? "#ff7d3b" : "#ffeec2")
+        .multiplyScalar(preset === "dusk_purple_gold" ? 0.85 : 0.55);
+      hm.opacity = preset === "dusk_purple_gold" ? 0.44 : 0.45;
     }
 
-    const showClouds = s.light !== "interior";
-    for (const m of this.clouds) {
-      m.visible = showClouds;
-      if (showClouds) m.lookAt(cam.position);
-    }
-
-    this.animateProps(id, f);
-
-    cam.getWorldDirection(this.tmpFwd);
-    this.tmpRight.crossVectors(this.tmpFwd, this.tmpUp).normalize();
-    const camInfo: CamInfo = { pos: cam.position, right: this.tmpRight, sun: sdir };
-    const staged = stageShot(id, f, s.light, camInfo);
-
-    while (this.actors.length < staged.actors.length) this.actors.push(new Actor(this.root));
-    while (this.fxs.length < staged.fx.length) this.fxs.push(new Fx(this.root));
-
-    for (let i = 0; i < this.actors.length; i++) {
-      const A = this.actors[i];
-      if (i < staged.actors.length) {
-        const p = staged.actors[i];
-        A.r = this.pool.req(p.key, p.size[0], p.size[1], p.size[2], p.draw);
-        A.mesh.visible = true;
-        A.setOpacity(p.opacity ?? 1);
-        A.mesh.position.set(p.x, p.y, p.z);
-        const sc = p.scale ?? 1;
-        A.mesh.scale.set((p.mirror ? -1 : 1) * sc, sc, 1);
-        const yaw = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
-        A.mesh.rotation.set(0, yaw, ((p.roll ?? 0) * Math.PI) / 180);
-      } else {
-        A.mesh.visible = false;
-        A.r = null;
-      }
-    }
-
-    for (let i = 0; i < this.fxs.length; i++) {
-      const F = this.fxs[i];
-      if (i < staged.fx.length) {
-        const p = staged.fx[i];
-        F.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw);
-        F.use(Boolean(p.soft));
-        F.mesh.visible = true;
-        F.mesh.position.set(p.x, p.y, p.z);
-        F.mesh.scale.set(p.w, p.h, 1);
-        if (p.flat) {
-          F.mesh.rotation.set(-Math.PI / 2, 0, -(p.rot ?? 0));
-        } else {
-          F.mesh.lookAt(cam.position);
-          if (p.rot) F.mesh.rotateZ(p.rot);
-        }
-      } else {
-        F.mesh.visible = false;
-        F.r = null;
-      }
-    }
-
-    this.pool.flush();
-    for (let i = 0; i < staged.actors.length; i++) this.actors[i].bind();
-    for (let i = 0; i < staged.fx.length; i++) this.fxs[i].bind();
-
+    this.animateProps(f, s.set);
     return this.tmpTarget;
   }
 }
