@@ -1,56 +1,51 @@
 # Claude Animated Shorts
 
-Skill and production templates for making **~35-second vertical (`720×1280`, 30 fps CFR) Hybrid 2.5D animated story shorts** in **Three.js + Remotion**: oversized crisp white oval-head cartoon characters with uniform black inverted-hull outlines inside detailed, reflective 3D worlds (glossy clearcoat vehicles, reusable 3D car cockpits, PBR asphalt with `wet_road` reflection streaks, instanced 3D grass tufts, layered painterly tree canopies, 4 lighting/weather presets, HDR Bloom + AgX tone mapping), **ElevenLabs `eleven_v4`** narration, **BS.1770-4** procedural music & SFX, optional diegetic HUD (`● REC`, timestamp, `MPH`), and centered lower-third 1–3 word bold outlined captions. *(Supports optional 2K `1440×2560` export overrides.)*
+Production toolkit and reusable **Blender 4.2+ EEVEE Next** pipeline for creating **~35-second vertical (`720×1280`, 30 fps CFR) Hybrid 2.5D animated story shorts**: oversized crisp white oval-head stickman characters with uniform black inverted-hull outlines inside realistic 3D PBR worlds (Poly Haven & AmbientCG CC0 HDRIs/textures/models, glossy clearcoat vehicles, reusable 3D car cockpits, granular PBR asphalt with `wet_road` puddle reflections, Geometry Nodes 3D grass tufts, layered translucent leaf-cluster tree canopies, AgX tone mapping + Compositor Fog Glow bloom), **ElevenLabs `eleven_v4`** narration, **BS.1770-4 (`-14 LUFS`)** procedural music & SFX, and **FFmpeg** assembly with optional diegetic HUD (`● REC`, timestamp, `MPH`) and centered lower-third `1–3` word bold outlined captions.
 
-## Default Delivery Spec
-- **Resolution:** `720×1280` (720p vertical, 9:16) — override with `--out-width 1440 --out-height 2560` for 2K
-- **Duration:** `35 s` (`1050` frames; target `~33–37 s`, `~85–95` spoken words)
+## Locked Default Delivery Spec (`pipeline.config.json`)
+- **Renderer:** Blender 4.2+ LTS EEVEE Next (`16–20` samples, raytracing + GTAO + `AgX` + `Glare (FOG_GLOW)`)
+- **Resolution:** `720×1280` (9:16 vertical 720p)
+- **Duration:** `35 s` (`1,050` frames; target `~33–37 s`, `~85–95` spoken words)
 - **Frame rate:** `30 fps` constant frame rate (`CFR`, `-fps_mode cfr`)
-- **Captions:** Centered lower-third, 1–3 words per beat, bold white sans-serif with heavy black outline
+- **Audio:** `-14.0 LUFS` integrated / `-1.2 dBTP` true peak (`48 kHz` stereo -> `256 kbps` AAC)
+- **Captions:** Centered lower-third, `1–3` words per beat, bold white sans-serif with heavy black outline
 
-## Verification Stills (`LookShowcase`, 720×1280)
+## Verification Stills (Blender 4.2 EEVEE Next, 720×1280 @ 16 samples)
 | `daylight_vivid` (Through-Windshield Quarter) | `dusk_purple_gold` (Low Rear-Quarter Highway) | `rain_overcast` (Cockpit OTS + Wet Road + HUD) |
 | :---: | :---: | :---: |
-| ![Daylight Cockpit](test_renders/look_daylight_cockpit.jpg) | ![Dusk Highway](test_renders/look_dusk_highway.jpg) | ![Rain Wet Road](test_renders/look_rain_wetroad.jpg) |
+| ![Daylight Cockpit](test_renders/blender_daylight_cockpit.jpg) | ![Dusk Highway](test_renders/blender_dusk_highway.jpg) | ![Rain Wet Road](test_renders/blender_rain_wetroad.jpg) |
 
-## What's Inside
+## Repository Structure
 | Path | What it is |
 |---|---|
-| `SKILL.md` | Complete 10-stage production skill, Hybrid 2.5D system docs, 4 lighting presets, dynamic camera grammar, caption rules & QA gates |
-| `templates/starter/` | **Modular Hybrid 2.5D starter project** (`rig25d.ts`, `vehicles.ts`, `env_props.ts`, `envmap.ts`, `lights.ts`, `grade.ts`, `ink.ts`, `lensblur.ts`, `OverlayLayer.tsx`, `StarterShort.tsx`, `LookShowcase.tsx`, pinned `@react-three/postprocessing@3.0.4`) |
-| `templates/scripts/` | `gen_voice_v4.py` (`eleven_v4` TTS + RMS pause tightening), `export_timeline.mjs` (`tsc` -> `timeline.json` & `shots_qa.json`), `render.mjs` (`.remotion-bundle/` per-shot resumable), `stitch_2k.py` (frame-exact CFR stitcher, default `720×1280`, 2K override), `make_review_grid.py`, `short_qa.py` (with CFR check), `sbs_sheet.py` |
-| `templates/audio/` | `timeline.json`-driven BS.1770-4 mixer (`mix.py`), procedural score (`music.py`), frame-locked SFX (`sfx.py`), DSP & instruments (`dsp.py`, `instruments.py`) |
-| `templates/bridge/` | Original Oct 2026 *Bridge* source reference (`Bridge.tsx` + Kenney kit example) |
+| `tools/setup_blender.sh` | Idempotent Linux x64 Blender 4.2 LTS installer, headless OpenGL/EGL/Mesa/X11/FFmpeg setup, and 1-frame EEVEE Next smoke verifier |
+| `tools/fetch_assets.py` | CC0 HDRI, PBR texture, and 3D model fetcher (Poly Haven, AmbientCG, Poly Pizza/URLs, local libraries) cached in `.asset_cache/` |
+| `blender/` | Core Blender 4.2+ pipeline: `rig_stickman.py`, `vehicles.py`, `environments.py`, `lighting_presets.py`, `materials.py`, `tex2d.py`, `overlays.py`, `scene_showcase.py`, `render_short.py`, `assemble_video.py` |
+| `templates/starter/` | Blender starter short (`story_starter.py`, `pipeline.config.json`, `SCRIPT.md`) |
+| `templates/scripts/` | `gen_voice_v4.py`, `export_timeline.py`, `render_blender.py`, `assemble_ffmpeg.py`, `make_review_grid.py`, `short_qa.py`, `stitch_2k.py` |
+| `templates/audio/` | `timeline.json`-driven BS.1770-4 `-14.0 LUFS` mixer (`mix.py`), procedural score (`music.py`), frame-locked SFX (`sfx.py`) |
+| `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `pipeline.config.json` | Complete production skill rules, strict visual split (`ZERO` world outlines), shot-variety grammar & locked specs |
 | `references/` | `STYLE_BIBLE.md`, quantitative look-match reports, reference frames & contact sheets (private style study only) |
-| `env-setup.sh`, `.agents/environment.json` | Automated Linux setup verifying **Python 3.10+** & **Node.js 18+**, installing **`ffmpeg`**, **Blender 5.2.5 LTS** (satisfies **Blender 4.2+**), `git-lfs`, Chrome/Chromium check, and Python `numpy`, `scipy`, `pillow` |
 
 ## Quick Start
 ```bash
-# 1. Setup system & Python audio/QA tools
-bash env-setup.sh
+# 1. Install Blender 4.2 LTS + system libs and cache CC0 starter HDRIs/PBR textures/models
+bash tools/setup_blender.sh
+python3 tools/fetch_assets.py --starter-pack
 
-# 2. Scaffold a new short from templates/starter/, templates/scripts/, templates/audio/
-npm install && npm run typecheck
+# 2. Verify headless Blender invocation (always keep -b and optional .blend BEFORE -P)
+./tools/blender/blender -b -P blender/scene_showcase.py -- --samples 16
 
 # 3. Generate ElevenLabs eleven_v4 voice + word timings (~85-95 words -> ~35 s)
-python3 scripts/gen_voice_v4.py --script SCRIPT.md --out-dir voice --model eleven_v4 --speed 1.15
+python3 templates/scripts/gen_voice_v4.py --script templates/starter/SCRIPT.md --out-dir voice --model eleven_v4 --speed 1.15
 
-# 4. Export master timeline & run stills visual gate (720x1280)
-node scripts/export_timeline.mjs
-node scripts/render.mjs bundle --rebundle
-node scripts/render.mjs stills --scale 1
-python3 scripts/make_review_grid.py out/<slug>/stills out/<slug>/stills_grid.jpg
-
-# 5. Synthesize BS.1770-4 audio, render shots, stitch 720p 30fps CFR master, and run QA
-python3 audio/mix.py
-node scripts/render.mjs render-shots --audio audio/mix.wav --scale 1
-python3 scripts/short_qa.py out/<slug>/<slug>-720p.mp4 out/<slug>/qa out/<slug>/shots_qa.json
+# 4. Export timeline, render stills gate, mix -14 LUFS audio, render shots & assemble 720p CFR MP4
+python3 templates/scripts/export_timeline.py --story templates/starter/story_starter.py --out-dir out/starter
+python3 templates/scripts/render_blender.py --story templates/starter/story_starter.py --mode stills --samples 16
+python3 templates/audio/mix.py --timeline out/starter/timeline.json --out audio/mix.wav
+python3 templates/scripts/render_blender.py --story templates/starter/story_starter.py --mode render-shots --audio audio/mix.wav --samples 16
+python3 templates/scripts/short_qa.py out/starter/starter-720p.mp4 out/starter/qa out/starter/shots_qa.json
 ```
-
-## Notes
-- `@react-three/postprocessing` is pinned to exact `3.0.4` (`>=3.1` renders blank frames on single-advance Remotion passes).
-- Legacy 2D cartoon card modules (`toon.ts`, `cast.ts`, `cardshade.ts`) and `templates/bridge/` remain untouched for backward compatibility.
-- Story, characters, and voice are always original. `references/` is for private look calibration only.
 
 ## License
 Code and docs are MIT (`LICENSE`). Reference frames/sheets are included for private style study only.

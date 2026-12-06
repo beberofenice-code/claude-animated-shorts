@@ -1,8 +1,10 @@
 # Starter Short Script Template (720×1280 · 35 s · 30 fps CFR)
 
 Target **85–95 spoken words** (`~33–37 s` at ~2.55 words/sec with natural pauses).
-Generate narration via `python3 scripts/gen_voice_v4.py --script SCRIPT.md --out voice/ --lang en`,
-then load `voice/words.json` into `<PopCaptions words={...} />` (1–3 words per beat, centered lower-third).
+Generate narration via `python3 scripts/gen_voice_v4.py --script SCRIPT.md --out-dir voice`,
+export timeline via `python3 scripts/export_timeline.py --story story_starter.py`,
+render EEVEE Next shots (`16–20` samples) via `python3 scripts/render_blender.py --story story_starter.py --mode render-shots`,
+and assemble 720p 30fps CFR MP4 (`-14.0 LUFS`, lower-third captions + optional HUD) via FFmpeg.
 
 ```text
 He bought the cheapest car on the lot for four hundred bucks.
