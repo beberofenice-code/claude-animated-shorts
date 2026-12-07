@@ -1,23 +1,24 @@
-# Starter Short Script Template (720×1280 · 35 s · 30 fps CFR)
+# The Ten-Dollar Muscle Car (50s / 1,500-Frame Starter Script)
 
-Target **85–95 spoken words** (`~33–37 s` at ~2.55 words/sec with natural pauses).
-Generate narration via `python3 scripts/gen_voice_v4.py --script SCRIPT.md --out-dir voice`,
-export timeline via `python3 scripts/export_timeline.py --story story_starter.py`,
-render EEVEE Next shots (`16–20` samples) via `python3 scripts/render_blender.py --story story_starter.py --mode render-shots`,
-and assemble 720p 30fps CFR MP4 (`-14.0 LUFS`, lower-third captions + optional HUD) via FFmpeg.
+- **Format:** `720×1280` vertical, `50 s` (`1,500` frames @ `30 fps` CFR), `18` fast-paced cuts (`1.5–3.5 s` each)
+- **Visual Style:** High-DPI 2D outlined characters inside detailed PBR 3D worlds (zero world outlines, Bokeh DOF, selective HDR Bloom, ACES Filmic)
+- **Word count:** ~134 spoken words (`~160 WPM` via ElevenLabs `eleven_v4`)
 
-```text
-He bought the cheapest car on the lot for four hundred bucks.
-[pause 0.3s]
-Clear blue skies. Empty highway. Not a single warning light on the dash.
-[pause 0.3s]
-By sunset, he finally pressed the brake pedal at Exit forty-two.
-[pause 0.25s]
-Nothing happened. Zero brakes.
-[pause 0.35s]
-Then the rain hit. Wipers screaming across the glass at sixty-two miles an hour, red taillights smearing across black asphalt ahead.
-[pause 0.35s]
-He rolled safely into an uphill ramp — only to find the previous owner's final notice sitting right on the workbench.
-```
+---
 
-> Word count: **91 spoken words** (~35.0 s / 1050 frames @ 30 fps CFR).
+He paid ten dollars for a muscle car nobody dared touch.
+No title. No plates. Zero chance.
+Wait till you see what hides under that hood.
+At midnight, the garage hex lights hummed like a landing strip.
+You have until sunrise to prove it.
+
+Three hours later, he sat on the edge of his bed.
+Cold coffee in both hands. Blue shadows across the floor.
+Then one beam of morning light hit the folded map.
+The coordinates were stamped inside the glovebox all along.
+
+By dusk, three men stood outside an abandoned canyon shaft.
+Pure gold! Every crate is packed to the rim!
+Best ten bucks anyone ever spent!
+Wait... whose rusty lock is still warm?
+Turns out, the real owner never left.

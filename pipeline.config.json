@@ -1,30 +1,62 @@
 {
-  "pipeline": "blender_eevee_next_hybrid_25d",
-  "blender": {
-    "binary": "./tools/blender/blender",
-    "min_version": "4.2",
-    "engine": "BLENDER_EEVEE_NEXT",
-    "samples": 16,
-    "samples_range": [16, 20],
-    "raytracing": true,
-    "ambient_occlusion": true,
-    "view_transform": "AgX",
-    "look": "AgX - Medium High Contrast",
-    "compositor_bloom": "Glare_FOG_GLOW"
+  "pipeline": "threejs_remotion_2d_in_3d_v2",
+  "renderer": {
+    "engine": "threejs_remotion",
+    "gl_linux": "swangle",
+    "gl_desktop": "angle",
+    "tone_mapping": "ACES_FILMIC",
+    "bokeh_dof": "thin_lens_two_pass_gather",
+    "selective_bloom": {
+      "enabled": true,
+      "luminance_threshold": 1.16,
+      "mipmap_blur": true
+    }
   },
   "output": {
     "width": 720,
     "height": 1280,
     "aspect_ratio": "9:16",
-    "duration_s": 35.0,
-    "duration_range_s": [33.0, 37.0],
-    "spoken_words_range": [85, 95],
+    "duration_s": 50.0,
+    "duration_range_s": [47.0, 53.0],
+    "spoken_words_range": [125, 145],
     "fps": 30,
     "cfr": true,
-    "total_frames": 1050,
+    "total_frames": 1500,
     "codec": "libx264",
     "crf": 16,
     "pixel_format": "yuv420p"
+  },
+  "character_rig": {
+    "canvas_resolution": [900, 1350],
+    "head_aspect_w_to_h": 1.12,
+    "outline_color": "#141418",
+    "outline_radius_pct": 7.5,
+    "torso_width_ratio": 0.70,
+    "torso_height_ratio": 1.15,
+    "neck": false,
+    "limb_color": "#18181C",
+    "hands": "small_round_black_ball",
+    "feet": "short_angled_l_bend_35_45_deg",
+    "casts_real_3d_shadows": true
+  },
+  "visual_split": {
+    "character_outlines": true,
+    "environment_outlines": false,
+    "world_materials": "threejs_pbr_roughness_normal_pmrem"
+  },
+  "camera_director": {
+    "cut_duration_s": [1.5, 3.5],
+    "shots_per_50s": [15, 22],
+    "dutch_angle_deg": [3, 8],
+    "forbid_consecutive_identical_angles": true,
+    "canonical_angles": [
+      "low_dutch",
+      "foreground_ots",
+      "two_shot",
+      "closeup_reaction",
+      "medium_action",
+      "wide_establish"
+    ]
   },
   "audio": {
     "tts_model": "eleven_v4",
@@ -37,30 +69,12 @@
   "overlays": {
     "captions": {
       "position": "lower_third",
-      "bottom_pct": 16.0,
-      "words_per_beat": [1, 3],
+      "bottom_pct": 17.0,
+      "words_per_beat": [1, 2],
       "font_weight": 900,
-      "outline": true
+      "outline": true,
+      "shadow": true
     },
     "hud_modes": ["dashcam", "bodycam", "cctv"]
-  },
-  "visual_split": {
-    "character_outlines": "solidify_inverted_hull_backface_culled",
-    "environment_outlines": false,
-    "world_shader": "principled_bsdf_pbr",
-    "asset_cache": ".asset_cache"
-  },
-  "shot_variety": {
-    "forbid_consecutive_identical_angles": true,
-    "min_distinct_angles_per_short": 3,
-    "min_push_rate_per_frame": 0.0018,
-    "canonical_angles": [
-      "through_windshield_quarter",
-      "low_wheel_bumper",
-      "dashboard_pov",
-      "interior_ots",
-      "high_angle",
-      "micro_prop_closeup"
-    ]
   }
 }
