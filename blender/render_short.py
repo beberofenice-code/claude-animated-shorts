@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -111,7 +113,59 @@ def export_timeline(mod, out_dir: Path) -> tuple[Path, Path]:
     return tl_path, qa_path
 
 
-def run_blender_render(mod, out_dir: Path, mode: str, samples: int, only_shots: set[int] | None, max_frames: int, force: bool) -> None:
+def plan_frame_jobs(mod, out_dir: Path, only_shots: set[int] | None, max_frames: int, force: bool) -> list[tuple[int, int]]:
+    """Ordered (shot_id, frame) jobs still missing on disk (no bpy needed)."""
+    shots = list(mod.SHOTS)
+    total = int(getattr(mod, "TOTAL", TOTAL_FRAMES))
+    jobs: list[tuple[int, int]] = []
+    for idx, s in enumerate(shots):
+        sid = int(s["id"])
+        if only_shots and sid not in only_shots:
+            continue
+        next_xf = int(shots[idx + 1].get("xfade", 0)) if idx + 1 < len(shots) else 0
+        start_f = int(s["a"])
+        end_f = min(total - 1, int(s["b"]) - 1 + next_xf)
+        if max_frames > 0:
+            end_f = min(end_f, start_f + max_frames - 1)
+        shot_dir = out_dir / "frames" / f"shot_{sid:02d}"
+        for f in range(start_f, end_f + 1):
+            if force or not (shot_dir / f"frame_{f:04d}.png").exists():
+                jobs.append((sid, f))
+    return jobs
+
+
+def run_parallel_render(args, story_path: Path, mod, out_dir: Path, only_shots: set[int] | None) -> None:
+    """Fan the missing frames out to N independent Blender processes (contiguous chunks)."""
+    import bpy  # type: ignore
+
+    jobs = plan_frame_jobs(mod, out_dir, only_shots, args.max_frames, args.force)
+    if not jobs:
+        print("[parallel] Nothing to render (all frames exist; use --force to redo).")
+        return
+    n = max(1, min(args.workers, len(jobs)))
+    threads = args.threads or max(1, (os.cpu_count() or n) // n)
+    jobs_dir = out_dir / "_jobs"
+    jobs_dir.mkdir(parents=True, exist_ok=True)
+    procs: list[tuple[int, subprocess.Popen]] = []
+    for i in range(n):
+        chunk = jobs[i * len(jobs) // n : (i + 1) * len(jobs) // n]  # contiguous keeps temporal denoise coherent
+        jf = jobs_dir / f"worker_{i}.json"
+        jf.write_text(json.dumps(chunk), encoding="utf-8")
+        cmd = [
+            bpy.app.binary_path, "-b", "-t", str(threads), "-P", str(Path(__file__).resolve()), "--",
+            "--story", str(story_path), "--mode", "render-shots", "--out-dir", str(out_dir),
+            "--samples", str(args.samples), "--jobs-file", str(jf), "--no-stitch", "--force",
+        ]
+        log = open(jobs_dir / f"worker_{i}.log", "w")
+        procs.append((i, subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)))
+        print(f"[parallel] worker {i}: {len(chunk)} frames, {threads} thread(s), log {jobs_dir / f'worker_{i}.log'}")
+    failed = [i for i, p in procs if p.wait() != 0]
+    if failed:
+        raise SystemExit(f"[parallel] workers {failed} failed; see {jobs_dir}/worker_N.log (re-run to resume)")
+    print(f"[parallel] {len(jobs)} frames rendered by {n} workers")
+
+
+def run_blender_render(mod, out_dir: Path, mode: str, samples: int, only_shots: set[int] | None, max_frames: int, force: bool, jobs_file: str = "") -> None:
     import bpy  # type: ignore
     from blender.config import clear_scene, ensure_collection  # noqa: E402
     from blender.materials import assert_no_world_outlines  # noqa: E402
@@ -140,6 +194,19 @@ def run_blender_render(mod, out_dir: Path, mode: str, samples: int, only_shots: 
             scene.render.filepath = str(out_file)
             bpy.ops.render.render(write_still=True)
             print(f"[stills] Shot {sid:02d} f={mid_f} -> {out_file}")
+        return
+
+    if mode == "render-shots" and jobs_file:
+        by_id = {int(s["id"]): s for s in shots}
+        scene.render.image_settings.file_format = "PNG"
+        scene.render.image_settings.compression = 15  # PNG encode cost matters at 720x1280
+        for sid, f in json.loads(Path(jobs_file).read_text(encoding="utf-8")):
+            shot_dir = out_dir / "frames" / f"shot_{sid:02d}"
+            shot_dir.mkdir(parents=True, exist_ok=True)
+            mod.update_production_frame(state, by_id[sid], f, samples=samples)
+            scene.render.filepath = str(shot_dir / f"frame_{f:04d}.png")
+            bpy.ops.render.render(write_still=True)
+        print(f"[worker] done {jobs_file}")
         return
 
     if mode == "render-shots":
@@ -178,6 +245,9 @@ def main() -> None:
     ap.add_argument("--shots", default="", help="Comma-separated shot IDs to render")
     ap.add_argument("--max-frames", type=int, default=0, help="Optional cap per shot for quick tests")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--workers", type=int, default=1, help="Parallel Blender processes for render-shots (1 = single process)")
+    ap.add_argument("--threads", type=int, default=0, help="Threads per worker (0 = cpu_count // workers)")
+    ap.add_argument("--jobs-file", default="", help=argparse.SUPPRESS)
     ap.add_argument("--audio", default="")
     ap.add_argument("--words", default="")
     ap.add_argument("--out-mp4", default="")
@@ -190,12 +260,17 @@ def main() -> None:
     slug = getattr(mod, "SLUG", story_path.stem.replace("story_", ""))
     out_dir = Path(args.out_dir) if args.out_dir else (REPO_ROOT / "out" / slug)
 
-    tl_path, _ = export_timeline(mod, out_dir)
+    tl_path = out_dir / "timeline.json"
+    if not args.jobs_file:  # workers must not rewrite the shared timeline concurrently
+        tl_path, _ = export_timeline(mod, out_dir)
     if args.mode == "export":
         return
 
     only_shots = {int(x.strip()) for x in args.shots.split(",") if x.strip()} if args.shots else None
-    run_blender_render(mod, out_dir, args.mode, args.samples, only_shots, args.max_frames, args.force)
+    if args.mode == "render-shots" and args.workers > 1 and not args.jobs_file:
+        run_parallel_render(args, story_path, mod, out_dir, only_shots)
+    else:
+        run_blender_render(mod, out_dir, args.mode, args.samples, only_shots, args.max_frames, args.force, args.jobs_file)
 
     if args.mode == "render-shots" and not args.no_stitch and not only_shots:
         from blender.assemble_video import assemble_video  # noqa: E402
