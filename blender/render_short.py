@@ -160,6 +160,11 @@ def run_parallel_render(args, story_path: Path, mod, out_dir: Path, only_shots: 
         procs.append((i, subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)))
         print(f"[parallel] worker {i}: {len(chunk)} frames, {threads} thread(s), log {jobs_dir / f'worker_{i}.log'}")
     failed = [i for i, p in procs if p.wait() != 0]
+    # Blender exits 0 even when a -P script raises, so also verify the frames really exist.
+    missing = [(sid, f) for sid, f in jobs if not (out_dir / "frames" / f"shot_{sid:02d}" / f"frame_{f:04d}.png").exists()]
+    if missing and not failed:
+        failed = [i for i, _ in procs]
+        print(f"[parallel] {len(missing)} frames missing, first: {missing[0]}")
     if failed:
         raise SystemExit(f"[parallel] workers {failed} failed; see {jobs_dir}/worker_N.log (re-run to resume)")
     print(f"[parallel] {len(jobs)} frames rendered by {n} workers")

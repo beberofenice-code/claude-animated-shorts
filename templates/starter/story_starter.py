@@ -240,7 +240,8 @@ def update_production_frame(state: dict[str, Any], shot: dict[str, Any], f: int,
         col.hide_viewport = (k != set_id)
 
     light = shot["light"]
-    if state["last_light"] != light:
+    light_key = (light, shot.get("sun_az"), shot.get("sun_el"))  # sun overrides must retrigger the preset
+    if state["last_light"] != light_key:
         warm_pos = (0.0, 1.85, 2.1) if light == "night_warm_spill" else None
         warm_e = 260.0 if light == "night_warm_spill" else 0.0
         apply_lighting_preset(
@@ -252,7 +253,7 @@ def update_production_frame(state: dict[str, Any], shot: dict[str, Any], f: int,
             warm_spill_pos=warm_pos,
             warm_spill_energy=warm_e,
         )
-        state["last_light"] = light
+        state["last_light"] = light_key
 
     c = cam_at(int(shot["id"]), f)
     cam = state["cam"]
