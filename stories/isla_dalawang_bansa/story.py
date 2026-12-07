@@ -137,10 +137,10 @@ def cam_at(shot_id: int, f: int) -> dict[str, Any]:
     elif shot_id == 3:
         # Low beach tracking: both walkers split from the start post, then glide to follow the Frenchman
         c0 = _dolly((0.0, -7.2, 0.62), (0.0, 0.6, 0.95), _push_k(f, 380, 0.0019), fov=50.0, roll=1.0)
-        if f >= 500:
-            fx = -walker_x(f)
-            c1 = _dolly((fx - 3.4, -3.6, 0.64), (fx + 0.35, 0.30, 0.92), _push_k(f, 500, 0.0018), fov=48.0, roll=-1.1)
-            c = _mix_cam(c0, c1, _glide((f - 500) / 40.0))
+        if f >= 430:
+            fx = -0.45 - walker_x(f)
+            c1 = _dolly((fx - 4.2, -4.4, 0.70), (fx + 0.30, 0.30, 0.90), _push_k(f, 430, 0.0018), fov=48.0, roll=-1.1)
+            c = _mix_cam(c0, c1, _glide((f - 430) / 45.0))
         else:
             c = c0
     elif shot_id == 4:
