@@ -151,7 +151,9 @@ def run_blender_render(mod, out_dir: Path, mode: str, samples: int, only_shots: 
             if only_shots and sid not in only_shots:
                 continue
             next_xf = int(shots[idx + 1].get("xfade", 0)) if idx + 1 < len(shots) else 0
-            start_f = int(s["a"])
+            # assemble_video blends the incoming shot from (a - xfade//2), so render that lead-in too.
+            own_xf = int(s.get("xfade", 0)) if idx > 0 else 0
+            start_f = max(0, int(s["a"]) - own_xf // 2)
             end_f = min(total - 1, int(s["b"]) - 1 + next_xf)
             if max_frames > 0:
                 end_f = min(end_f, start_f + max_frames - 1)
