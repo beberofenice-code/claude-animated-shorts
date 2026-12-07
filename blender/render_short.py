@@ -25,6 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from blender.frame_step import fill_missing_frames, make_keyframe_test  # noqa: E402
 from blender.config import CANONICAL_ANGLES, DEFAULT_EEVEE_SAMPLES, FPS, HEIGHT, TOTAL_FRAMES, WIDTH  # noqa: E402
 
 
@@ -113,11 +114,12 @@ def export_timeline(mod, out_dir: Path) -> tuple[Path, Path]:
     return tl_path, qa_path
 
 
-def plan_frame_jobs(mod, out_dir: Path, only_shots: set[int] | None, max_frames: int, force: bool) -> list[tuple[int, int]]:
+def plan_frame_jobs(mod, out_dir: Path, only_shots: set[int] | None, max_frames: int, force: bool, frame_step: int = 1) -> list[tuple[int, int]]:
     """Ordered (shot_id, frame) jobs still missing on disk (no bpy needed)."""
     shots = list(mod.SHOTS)
     total = int(getattr(mod, "TOTAL", TOTAL_FRAMES))
     jobs: list[tuple[int, int]] = []
+    is_rendered = make_keyframe_test(mod, total, frame_step)
     for idx, s in enumerate(shots):
         sid = int(s["id"])
         if only_shots and sid not in only_shots:
@@ -129,6 +131,8 @@ def plan_frame_jobs(mod, out_dir: Path, only_shots: set[int] | None, max_frames:
             end_f = min(end_f, start_f + max_frames - 1)
         shot_dir = out_dir / "frames" / f"shot_{sid:02d}"
         for f in range(start_f, end_f + 1):
+            if not is_rendered(start_f, end_f, f):
+                continue
             if force or not (shot_dir / f"frame_{f:04d}.png").exists():
                 jobs.append((sid, f))
     return jobs
@@ -138,7 +142,7 @@ def run_parallel_render(args, story_path: Path, mod, out_dir: Path, only_shots: 
     """Fan the missing frames out to N independent Blender processes (contiguous chunks)."""
     import bpy  # type: ignore
 
-    jobs = plan_frame_jobs(mod, out_dir, only_shots, args.max_frames, args.force)
+    jobs = plan_frame_jobs(mod, out_dir, only_shots, args.max_frames, args.force, args.frame_step)
     if not jobs:
         print("[parallel] Nothing to render (all frames exist; use --force to redo).")
         return
@@ -170,7 +174,7 @@ def run_parallel_render(args, story_path: Path, mod, out_dir: Path, only_shots: 
     print(f"[parallel] {len(jobs)} frames rendered by {n} workers")
 
 
-def run_blender_render(mod, out_dir: Path, mode: str, samples: int, only_shots: set[int] | None, max_frames: int, force: bool, jobs_file: str = "") -> None:
+def run_blender_render(mod, out_dir: Path, mode: str, samples: int, only_shots: set[int] | None, max_frames: int, force: bool, jobs_file: str = "", frame_step: int = 1) -> None:
     import bpy  # type: ignore
     from blender.config import clear_scene, ensure_collection  # noqa: E402
     from blender.materials import assert_no_world_outlines  # noqa: E402
@@ -218,6 +222,7 @@ def run_blender_render(mod, out_dir: Path, mode: str, samples: int, only_shots: 
         frames_root = out_dir / "frames"
         frames_root.mkdir(parents=True, exist_ok=True)
         scene.render.image_settings.file_format = "PNG"
+        is_rendered = make_keyframe_test(mod, total, frame_step)
         for idx, s in enumerate(shots):
             sid = int(s["id"])
             if only_shots and sid not in only_shots:
@@ -232,6 +237,8 @@ def run_blender_render(mod, out_dir: Path, mode: str, samples: int, only_shots: 
             shot_dir.mkdir(parents=True, exist_ok=True)
             for f in range(start_f, end_f + 1):
                 fpath = shot_dir / f"frame_{f:04d}.png"
+                if not is_rendered(start_f, end_f, f):
+                    continue
                 if fpath.exists() and not force:
                     continue
                 mod.update_production_frame(state, s, f, samples=samples)
@@ -252,6 +259,8 @@ def main() -> None:
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--workers", type=int, default=1, help="Parallel Blender processes for render-shots (1 = single process)")
     ap.add_argument("--threads", type=int, default=0, help="Threads per worker (0 = cpu_count // workers)")
+    ap.add_argument("--frame-step", type=int, default=1, help="Render every Nth frame (anchors, flashes, kicks, xfades stay full-rate); rebuild the rest")
+    ap.add_argument("--interp", default="minterpolate", choices=["minterpolate", "blend"], help="How skipped frames are rebuilt")
     ap.add_argument("--jobs-file", default="", help=argparse.SUPPRESS)
     ap.add_argument("--audio", default="")
     ap.add_argument("--words", default="")
@@ -275,7 +284,11 @@ def main() -> None:
     if args.mode == "render-shots" and args.workers > 1 and not args.jobs_file:
         run_parallel_render(args, story_path, mod, out_dir, only_shots)
     else:
-        run_blender_render(mod, out_dir, args.mode, args.samples, only_shots, args.max_frames, args.force, args.jobs_file)
+        run_blender_render(mod, out_dir, args.mode, args.samples, only_shots, args.max_frames, args.force, args.jobs_file, args.frame_step)
+
+    if args.mode == "render-shots" and args.frame_step > 1 and not args.jobs_file:
+        n = fill_missing_frames(out_dir, list(mod.SHOTS), int(getattr(mod, "TOTAL", TOTAL_FRAMES)), int(getattr(mod, "FPS", FPS)), args.interp)
+        print(f"[frame-step] rebuilt {n} skipped frames via {args.interp}")
 
     if args.mode == "render-shots" and not args.no_stitch and not only_shots:
         from blender.assemble_video import assemble_video  # noqa: E402
