@@ -1,0 +1,10 @@
+# generated intermediates (reproducible from voice.wav + story.py)
+audio/mix.wav
+audio/stem_*.wav
+voice/voice_raw.wav
+voice/voice_fit.wav
+voice/words_raw.json
+voice/words_fit.json
+out/frames/
+out/stills/
+out/qa/
