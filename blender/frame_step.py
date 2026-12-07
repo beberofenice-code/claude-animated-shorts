@@ -1,6 +1,6 @@
 """Half-rate (frame-step) rendering helpers: render every Nth frame, then rebuild the rest.
 
-Pure Python (no bpy) so it can run in the parent process and be unit-tested.
+Stdlib + FFmpeg only (no bpy, numpy or PIL) so it runs inside Blender's bundled Python.
 
 Rules that keep quality:
   * Every shot's first and last frame is always rendered (interpolation anchors).
@@ -18,8 +18,6 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
-import numpy as np
-from PIL import Image
 
 
 def full_rate_ranges(mod: Any, total: int) -> list[tuple[int, int]]:
@@ -54,9 +52,12 @@ def _frame_path(shot_dir: Path, f: int) -> Path:
 
 
 def _blend(a: Path, b: Path, t: float, out: Path) -> None:
-    ia = np.asarray(Image.open(a).convert("RGB"), dtype=np.float32)
-    ib = np.asarray(Image.open(b).convert("RGB"), dtype=np.float32)
-    Image.fromarray(np.clip(np.round(ia * (1.0 - t) + ib * t), 0, 255).astype(np.uint8)).save(out, compression_level=3)
+    """Linear mix of two frames via FFmpeg (Blender's bundled Python has no PIL)."""
+    cmd = [
+        "ffmpeg", "-y", "-v", "error", "-i", str(a), "-i", str(b),
+        "-filter_complex", f"[0:v][1:v]blend=all_expr='A*(1-{t:.6f})+B*{t:.6f}'", "-frames:v", "1", str(out),
+    ]
+    subprocess.run(cmd, check=True, capture_output=True)
 
 
 def _minterpolate_run(shot_dir: Path, run: list[int], gap: int, fps: int) -> int:
