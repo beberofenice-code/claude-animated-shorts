@@ -46,6 +46,22 @@ export class CharacterRig2D {
   /** When false the rig casts no 3D shadow and drops its contact blob (supernatural "wrong shadow" beats). */
   castsShadows = true;
 
+  /** Fade the whole card (dissolving into smoke). 1 = normal opaque cutout. */
+  setOpacity(o: number): this {
+    const op = Math.max(0, Math.min(1, o));
+    const fading = op < 0.999;
+    if (fading !== this.cardMat.transparent) {
+      this.cardMat.transparent = fading;
+      this.cardMat.alphaTest = fading ? 0.02 : 0.42;
+      this.cardMat.alphaToCoverage = !fading;
+      this.cardMat.depthWrite = !fading;
+      this.cardMat.needsUpdate = true;
+    }
+    this.cardMat.opacity = op;
+    this.group.visible = op > 0.005;
+    return this;
+  }
+
   /** World size [width, height] of the card plane in meters. */
   get cardSize(): [number, number] {
     return [this.worldW, this.worldH];

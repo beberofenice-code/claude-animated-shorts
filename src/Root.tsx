@@ -5,6 +5,7 @@ import { VerificationShowcase, VERIFICATION_FRAMES } from "./scenes/Verification
 import { FPS, HEIGHT, WIDTH } from "./scenes/starterStory";
 import { BarangayP4, BARANGAY_FRAMES } from "./scenes/barangay/BarangayP4";
 import { BarangayP5, BARANGAY_P5_FRAMES } from "./scenes/barangay/BarangayP5";
+import { BarangayP6, BARANGAY_P6_FRAMES } from "./scenes/barangay/BarangayP6";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -36,6 +37,14 @@ export const RemotionRoot: React.FC = () => (
       id="BarangayP5"
       component={BarangayP5}
       durationInFrames={BARANGAY_P5_FRAMES}
+      fps={FPS}
+      width={WIDTH}
+      height={HEIGHT}
+    />
+    <Composition
+      id="BarangayP6"
+      component={BarangayP6}
+      durationInFrames={BARANGAY_P6_FRAMES}
       fps={FPS}
       width={WIDTH}
       height={HEIGHT}

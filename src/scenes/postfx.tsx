@@ -132,6 +132,27 @@ export class ThinLensBokehEffect extends Effect {
   }
 }
 
+/** Final colour grade: saturation + multiplicative tint (identity at saturation 1, tint white). */
+class GradeEffect extends Effect {
+  constructor() {
+    super(
+      "GradeEffect",
+      /* glsl */ `uniform float uSat; uniform vec3 uTint;
+      void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor){
+        float l = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        outputColor = vec4(mix(vec3(l), inputColor.rgb, uSat) * uTint, inputColor.a);
+      }`,
+      { uniforms: new Map<string, Uniform>([["uSat", new Uniform(1)], ["uTint", new Uniform([1, 1, 1])]]) }
+    );
+  }
+  set sat(v: number) {
+    (this.uniforms.get("uSat") as Uniform).value = v;
+  }
+  set tint(v: [number, number, number]) {
+    (this.uniforms.get("uTint") as Uniform).value = v;
+  }
+}
+
 export interface PostFXProps {
   /** Focus plane distance along camera view axis in meters. */
   focusDistance: number;
@@ -145,6 +166,10 @@ export interface PostFXProps {
   bloomRadius?: number;
   /** Subtle edge vignette darkness (default 0.34). */
   vignetteDarkness?: number;
+  /** Colour saturation after tone mapping (1 = untouched, 0.2 = drained memory-world). */
+  saturation?: number;
+  /** Multiplicative RGB tint after tone mapping. */
+  tint?: [number, number, number];
 }
 
 export const CinematicPostFX: React.FC<PostFXProps> = ({
@@ -154,6 +179,8 @@ export const CinematicPostFX: React.FC<PostFXProps> = ({
   bloomThreshold = 1.16,
   bloomRadius = 0.68,
   vignetteDarkness = 0.32,
+  saturation = 1,
+  tint = [1, 1, 1],
 }) => {
   const fx = useMemo(() => {
     const pre = new ThinLensBokehEffect({ maxCoC: 24, nearScale: 1.3, stage: PRE_STAGE });
@@ -169,7 +196,8 @@ export const CinematicPostFX: React.FC<PostFXProps> = ({
     });
     const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
     const vignette = new VignetteEffect({ offset: 0.34, darkness: vignetteDarkness });
-    return { pre, main, bloom, tone, vignette };
+    const grade = new GradeEffect();
+    return { pre, main, bloom, tone, vignette, grade };
   }, []);
 
   useEffect(() => {
@@ -179,6 +207,7 @@ export const CinematicPostFX: React.FC<PostFXProps> = ({
       fx.bloom.dispose();
       fx.tone.dispose();
       fx.vignette.dispose();
+      fx.grade.dispose();
     };
   }, [fx]);
 
@@ -190,6 +219,8 @@ export const CinematicPostFX: React.FC<PostFXProps> = ({
   fx.bloom.intensity = bloomIntensity;
   fx.bloom.luminanceMaterial.threshold = bloomThreshold;
   fx.vignette.darkness = vignetteDarkness;
+  fx.grade.sat = saturation;
+  fx.grade.tint = tint;
 
   return (
     <EffectComposer multisampling={4}>
@@ -198,6 +229,7 @@ export const CinematicPostFX: React.FC<PostFXProps> = ({
       <primitive object={fx.bloom} dispose={null} />
       <primitive object={fx.tone} dispose={null} />
       <primitive object={fx.vignette} dispose={null} />
+      <primitive object={fx.grade} dispose={null} />
     </EffectComposer>
   );
 };

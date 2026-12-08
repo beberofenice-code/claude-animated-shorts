@@ -15,6 +15,7 @@ MUSIC_TARGET = {
     "unease": -11.5,
     "dread": -10.5,
     "climax": -9.5,
+    "resolve": -13.0,
 }
 
 
@@ -36,6 +37,19 @@ def build_sections(tl):
     t_store = next((s["a"] for s in shots if s["scene"] == "store"), 0) / fps
     t_forest = next((s["a"] for s in shots if s["scene"] == "forest"), 0) / fps
     t_well = next((s["a"] for s in shots if s["scene"] == "wellroom"), 0) / fps
+    if any(s["scene"] == "town74" for s in shots):
+        # Finale (Part 6): memory-world -> well shaft -> night escape -> quiet morning epilogue
+        first = lambda name: next((s["a"] for s in shots if s["scene"] == name), None)
+        t_shaft = (first("shaft") or 0) / fps
+        t_night = (first("townnight") or 0) / fps
+        t_res = (first("store") or first("townday") or int(dur * fps)) / fps
+        return [
+            ("cold_open", 0.0, shots[0]["b"] / fps),
+            ("unease", shots[0]["b"] / fps, t_shaft),
+            ("dread", t_shaft, t_night),
+            ("climax", t_night, t_res),
+            ("resolve", t_res, dur),
+        ]
     if t_store <= 0 and t_forest <= 0:
         # Short opens directly in the forest (no store/bedroom act): unease up to the well room,
         # dread through the revelations, climax over the last ~25 %.
@@ -126,6 +140,11 @@ def render_music(tl):
         "nena": [41, 47, 52],        # F2 B2 E3
         "forest": [40, 46, 51, 57],  # E2 Bb2 Eb3 A3
         "wellroom": [38, 44, 49, 55],
+        "town74": [44, 50, 55],
+        "shaft": [38, 44, 49, 55],
+        "townnight": [40, 46, 51, 57],
+        "store": [48, 52, 55, 59],      # C E G B: the first warm chord of the whole series
+        "townday": [45, 48, 52, 55],
     }
     for scene, a, b in _scene_spans(tl):
         notes = chords.get(scene, [45, 51, 56])
@@ -134,7 +153,7 @@ def render_music(tl):
     # 3. Detuned music-box lullaby (bedroom and well room)
     lull = [76, 74, 72, 71, 72, 74, 69, 68]
     for scene, a, b in _scene_spans(tl):
-        if scene not in ("bedroom", "wellroom"):
+        if scene not in ("bedroom", "wellroom", "town74", "townday"):
             continue
         t = a + 0.25
         i = 0
@@ -152,7 +171,7 @@ def render_music(tl):
         add(heartbeat(r, 0.5), t, 0.55, 0.0, 0.1)
         t += 1.25
     da, _ = secs["dread"]
-    end = dur - 0.6
+    end = secs["resolve"][0] - 0.3 if "resolve" in secs else dur - 0.6
     t = da + 0.2
     while t < end:
         u = (t - da) / max(1.0, end - da)

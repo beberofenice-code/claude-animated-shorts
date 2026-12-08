@@ -24,7 +24,21 @@ def bed(dur, r, kind):
             y[i: i + len(click)] += click[: max(0, min(len(click), n - i))] * 0.25
     elif kind == "forest":
         y = bp(colored(n, r, 1.2), 120, 900, 2) * (0.6 + 0.4 * smooth_noise(n, r, 0.25)) * 0.1
-    elif kind == "wellroom":
+    elif kind in ("store", "townday"):
+        y = bp(colored(n, r, 1.0), 300, 3000, 2) * (0.5 + 0.5 * smooth_noise(n, r, 0.6)) * 0.08
+        for k in np.arange(0.4, dur, 0.9):  # morning birds
+            if r.uniform() < 0.5:
+                f0 = r.uniform(2600, 4200)
+                i = ns(k)
+                m = ns(0.12)
+                tt_ = np.arange(m) / SR
+                ch = np.sin(TAU * (f0 + 1800 * tt_ / 0.12) * tt_) * np.hanning(m) * 0.05
+                y[i: i + m] += ch[: max(0, min(m, n - i))]
+    elif kind in ("town74",):
+        y = lp(colored(n, r, 1.5), 600) * (0.6 + 0.4 * smooth_noise(n, r, 0.2)) * 0.09
+    elif kind in ("townnight",):
+        y = bp(colored(n, r, 1.0), 2500, 6000, 2) * (0.4 + 0.6 * smooth_noise(n, r, 3.0)) * 0.05  # crickets
+    elif kind in ("wellroom", "shaft"):
         y = np.sin(TAU * 41 * t) * 0.18 + bp(colored(n, r, 1.0), 60, 300, 2) * 0.12
     else:  # bedroom
         y = lp(colored(n, r, 1.0), 900) * 0.06
@@ -139,6 +153,26 @@ def collapse(r, dur=2.2):
     return fades(out + rattle + sub, 0.002, 0.3)
 
 
+def shatter(r, dur=2.0):
+    """Sky-sized glass shatter: bright crack + cascade of tiny tinkling shards with a long airy tail."""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    out = hp(colored(n, r, 0.0), 2500) * np.exp(-t / 0.08) * 0.8
+    for _ in range(46):
+        k = r.uniform(0.02, dur * 0.8)
+        f = r.uniform(2500, 7500)
+        tink = modal(0.25, [(f, 1.0, 0.05), (f * 1.53, 0.5, 0.03)], r)
+        i = ns(k)
+        out[i: i + len(tink)] += tink[: max(0, min(len(tink), n - i))] * r.uniform(0.05, 0.22) * np.exp(-k / 0.9)
+    out += np.sin(TAU * 38 * t) * np.exp(-t / 0.6) * 0.5
+    return fades(out, 0.002, 0.4)
+
+
+def tick(r):
+    """One heavy tower-clock tick: wooden knock + metallic ring."""
+    return modal(0.6, [(1800, 1.0, 0.02), (2650, 0.6, 0.05), (640, 0.7, 0.08), (3900, 0.3, 0.03)], r) * 0.9
+
+
 def render_sfx(tl):
     r = rng(1974)
     dur = float(tl["duration_s"])
@@ -177,7 +211,11 @@ def render_sfx(tl):
     for name, frame in sorted(ev.items(), key=lambda kv: kv[1]):
         t_s = frame / fps
         up = name.upper()
-        if "SWIRL" in up or "RUSH" in up:
+        if "SHATTER" in up:
+            add(shatter(r), t_s, name.lower(), 0.8, 0.0, 0.5)
+        elif "TICK" in up:
+            add(tick(r), t_s, name.lower(), 0.9, 0.0, 0.45)
+        elif "SWIRL" in up or "RUSH" in up:
             add(rush(2.6, r), t_s, name.lower(), 0.55, 0.0, 0.4)
         elif "COLLAPSE" in up:
             add(collapse(r), t_s, name.lower(), 0.9, 0.0, 0.35)

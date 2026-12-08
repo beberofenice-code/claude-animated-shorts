@@ -101,6 +101,9 @@ export interface ActSpec {
   fog: [string, number, number];
   bloom?: number;
   vignette?: number;
+  /** Post grade saturation (constant or per frame). */
+  saturation?: number | ((frame: number) => number);
+  tint?: [number, number, number];
   onFrame: (frame: number, shot: DirectorShot, cam: THREE.PerspectiveCamera, b: ActBundle) => void;
 }
 
@@ -136,6 +139,8 @@ export const SceneAct: React.FC<{ spec: ActSpec; shot: DirectorShot; frame: numb
         bloomThreshold={1.16}
         bloomRadius={0.72}
         vignetteDarkness={spec.vignette ?? 0.42}
+        saturation={typeof spec.saturation === "function" ? spec.saturation(frame) : spec.saturation ?? 1}
+        tint={spec.tint ?? [1, 1, 1]}
       />
     </>
   );
