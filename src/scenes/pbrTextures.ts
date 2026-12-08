@@ -435,7 +435,7 @@ export function createCanyonDirtPBR(repX = 6, repY = 6): PBRMapSet {
 /** Generate a realistic procedural PMREM environment map for glossy clearcoat cars, gold & chrome. */
 export function createProceduralEnvMap(
   renderer: THREE.WebGLRenderer,
-  preset: "garage_night" | "moody_blue_room" | "dusk_gold"
+  preset: "garage_night" | "moody_blue_room" | "dusk_gold" | "barangay_hall" | "night_street"
 ): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
@@ -474,6 +474,39 @@ export function createProceduralEnvMap(
     wg.addColorStop(0, "rgba(255,212,132,1.0)");
     wg.addColorStop(1, "rgba(255,190,100,0)");
     ctx.fillStyle = wg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "barangay_hall") {
+    // Pale institutional green-cream walls under cool fluorescent tubes, warm sodium window on one side
+    g.addColorStop(0.0, "#2a3230");
+    g.addColorStop(0.45, "#5a6252");
+    g.addColorStop(0.55, "#3c3a2e");
+    g.addColorStop(1.0, "#1c1a16");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = "#dafff0";
+    for (let x = 60; x < 480; x += 140) ctx.fillRect(x, 22, 70, 9);
+    const wg = ctx.createRadialGradient(410, 120, 6, 410, 120, 70);
+    wg.addColorStop(0, "rgba(255,170,80,0.95)");
+    wg.addColorStop(1, "rgba(255,160,70,0)");
+    ctx.fillStyle = wg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "night_street") {
+    // Deep night sky, faint moon, one warm sodium lamppost hotspot
+    g.addColorStop(0.0, "#05081a");
+    g.addColorStop(0.42, "#0f1a36");
+    g.addColorStop(0.52, "#1a2236");
+    g.addColorStop(1.0, "#0a0b10");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    const mg = ctx.createRadialGradient(150, 60, 3, 150, 60, 40);
+    mg.addColorStop(0, "rgba(200,220,255,0.9)");
+    mg.addColorStop(1, "rgba(150,180,255,0)");
+    ctx.fillStyle = mg;
+    ctx.fillRect(0, 0, 512, 256);
+    const sg = ctx.createRadialGradient(380, 112, 4, 380, 112, 55);
+    sg.addColorStop(0, "rgba(255,180,80,1.0)");
+    sg.addColorStop(1, "rgba(255,160,60,0)");
+    ctx.fillStyle = sg;
     ctx.fillRect(0, 0, 512, 256);
   } else {
     // dusk_gold

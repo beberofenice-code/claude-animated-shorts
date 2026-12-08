@@ -1,0 +1,646 @@
+[
+ {
+  "w": "Nasa",
+  "s": 0.1,
+  "e": 0.34,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "litrato",
+  "s": 0.42,
+  "e": 0.847,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "si",
+  "s": 0.9,
+  "e": 1.02,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "Mela",
+  "s": 1.06,
+  "e": 1.38,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "noong",
+  "s": 1.46,
+  "e": 1.62,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "seventy-four.",
+  "s": 1.7,
+  "e": 2.668,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Hindi",
+  "s": 2.958,
+  "e": 3.238,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "pa",
+  "s": 3.318,
+  "e": 3.398,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "siya",
+  "s": 3.438,
+  "e": 3.558,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ipinapanganak.",
+  "s": 3.638,
+  "e": 4.606,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Hindi",
+  "s": 5.236,
+  "e": 5.476,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "na",
+  "s": 5.556,
+  "e": 5.636,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "maalala",
+  "s": 5.796,
+  "e": 6.116,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ni",
+  "s": 6.196,
+  "e": 6.276,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "Frank",
+  "s": 6.436,
+  "e": 6.596,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ang",
+  "s": 6.676,
+  "e": 6.756,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "mukha",
+  "s": 6.796,
+  "e": 6.996,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ni",
+  "s": 7.076,
+  "e": 7.156,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "Mela.",
+  "s": 7.196,
+  "e": 7.556,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Sa",
+  "s": 8.134,
+  "e": 8.214,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "kabinet,",
+  "s": 8.294,
+  "e": 9.094,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "kahon",
+  "s": 9.174,
+  "e": 9.494,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ng",
+  "s": 9.574,
+  "e": 9.654,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "lumang",
+  "s": 9.734,
+  "e": 10.054,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "larawan.",
+  "s": 10.134,
+  "e": 10.892,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Litrato",
+  "s": 11.272,
+  "e": 11.752,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ng",
+  "s": 11.832,
+  "e": 11.912,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "klase.",
+  "s": 11.952,
+  "e": 12.542,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Sa",
+  "s": 12.68,
+  "e": 12.84,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "dulo,",
+  "s": 12.88,
+  "e": 13.44,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "kamukha",
+  "s": 13.64,
+  "e": 13.96,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ni",
+  "s": 14.04,
+  "e": 14.12,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "Mela.",
+  "s": 14.16,
+  "e": 14.64,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Sa",
+  "s": 15.088,
+  "e": 15.168,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "likod:",
+  "s": 15.248,
+  "e": 15.828,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "MELA.",
+  "s": 16.016,
+  "e": 16.496,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Siya",
+  "s": 16.954,
+  "e": 17.194,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ang",
+  "s": 17.274,
+  "e": 17.434,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "unang",
+  "s": 17.514,
+  "e": 17.754,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "bumalik.",
+  "s": 17.834,
+  "e": 18.484,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Tok.",
+  "s": 19.272,
+  "e": 19.752,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Tok.",
+  "s": 20.172,
+  "e": 20.532,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Tok.",
+  "s": 20.952,
+  "e": 21.152,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Matandang",
+  "s": 21.87,
+  "e": 22.35,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "tanod",
+  "s": 22.43,
+  "e": 22.75,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "sa",
+  "s": 22.79,
+  "e": 22.83,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "poste.",
+  "s": 22.91,
+  "e": 23.39,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Kumaway,",
+  "s": 23.608,
+  "e": 24.328,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "at",
+  "s": 24.488,
+  "e": 24.568,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "naglaho.",
+  "s": 24.608,
+  "e": 25.208,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Basang",
+  "s": 26.016,
+  "e": 26.336,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "litrato:",
+  "s": 26.416,
+  "e": 27.126,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "silang",
+  "s": 27.294,
+  "e": 27.614,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "dalawa...",
+  "s": 27.694,
+  "e": 28.452,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "at",
+  "s": 28.532,
+  "e": 28.612,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ikatlong",
+  "s": 28.692,
+  "e": 29.012,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "tao.",
+  "s": 29.092,
+  "e": 29.492,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Huwag",
+  "s": 30.24,
+  "e": 30.4,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "ninyong",
+  "s": 30.44,
+  "e": 30.72,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "bilangin",
+  "s": 30.8,
+  "e": 31.2,
+  "speaker": "voice",
+  "stress": true
+ },
+ {
+  "w": "ang",
+  "s": 31.24,
+  "e": 31.28,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "mga",
+  "s": 31.32,
+  "e": 31.52,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "tao",
+  "s": 31.6,
+  "e": 31.76,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "sa",
+  "s": 31.8,
+  "e": 31.84,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "larawan.",
+  "s": 31.92,
+  "e": 32.768,
+  "speaker": "voice",
+  "stress": true
+ },
+ {
+  "w": "Labindalawa.",
+  "s": 33.248,
+  "e": 34.048,
+  "speaker": "frank",
+  "stress": true
+ },
+ {
+  "w": "Labintatlo.",
+  "s": 34.448,
+  "e": 35.378,
+  "speaker": "frank",
+  "stress": true
+ },
+ {
+  "w": "Umiikot",
+  "s": 35.926,
+  "e": 36.566,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ang",
+  "s": 36.606,
+  "e": 36.646,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "spiral.",
+  "s": 36.726,
+  "e": 37.476,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Mela...",
+  "s": 38.134,
+  "e": 38.802,
+  "speaker": "voice",
+  "stress": true
+ },
+ {
+  "w": "huwag",
+  "s": 38.842,
+  "e": 39.042,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "mong",
+  "s": 39.122,
+  "e": 39.202,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "hayaang",
+  "s": 39.242,
+  "e": 39.682,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "maalala",
+  "s": 39.842,
+  "e": 40.162,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "niya",
+  "s": 40.202,
+  "e": 40.322,
+  "speaker": "voice",
+  "stress": false
+ },
+ {
+  "w": "ako.",
+  "s": 40.482,
+  "e": 40.862,
+  "speaker": "voice",
+  "stress": true
+ },
+ {
+  "w": "Bagong",
+  "s": 41.59,
+  "e": 41.91,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "larawan:",
+  "s": 42.03,
+  "e": 42.758,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "silang",
+  "s": 42.878,
+  "e": 43.078,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "dalawa",
+  "s": 43.158,
+  "e": 43.478,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "sa",
+  "s": 43.558,
+  "e": 43.638,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "balon.",
+  "s": 43.718,
+  "e": 44.118,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Petsa,",
+  "s": 44.296,
+  "e": 44.776,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "bukas.",
+  "s": 45.096,
+  "e": 45.896,
+  "speaker": "narrator",
+  "stress": true
+ },
+ {
+  "w": "Isa",
+  "s": 46.686,
+  "e": 46.886,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "na",
+  "s": 46.926,
+  "e": 47.006,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "lang",
+  "s": 47.086,
+  "e": 47.166,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "sa",
+  "s": 47.206,
+  "e": 47.246,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "kanila",
+  "s": 47.326,
+  "e": 47.726,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "ang",
+  "s": 47.766,
+  "e": 47.806,
+  "speaker": "narrator",
+  "stress": false
+ },
+ {
+  "w": "makakaalala.",
+  "s": 47.886,
+  "e": 48.926,
+  "speaker": "narrator",
+  "stress": true
+ }
+]

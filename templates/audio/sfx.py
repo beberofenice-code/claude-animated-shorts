@@ -68,6 +68,62 @@ def sfx_thump(r):
     return fades(body * 0.86 + snap, 0.002, 0.07)
 
 
+def sfx_knock(r):
+    """Knuckles on a wooden door: short hollow wood thud with a crisp click."""
+    dur = 0.3
+    t = tt(dur)
+    body = modal(dur, [(165.0, 1.0, 0.055), (410.0, 0.55, 0.035), (880.0, 0.3, 0.016)], r)
+    click = lp(r.standard_normal(len(t)), 2800, 2) * np.exp(-t / 0.006) * 0.6
+    return fades((body + click) * 0.9, 0.001, 0.05)
+
+
+def sfx_creak(r, dur=0.75):
+    """Slow stick-slip hinge creak (wobbling pitch, rising then sagging)."""
+    t = tt(dur)
+    f = 310.0 * (1 + 0.35 * np.sin(np.pi * t / dur)) * (1 + 0.08 * smooth_noise(len(t), r, 18.0))
+    ph = TAU * np.cumsum(f) / SR
+    y = np.sign(np.sin(ph)) * 0.35 + np.sin(ph) * 0.65
+    env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.7 * (0.7 + 0.3 * smooth_noise(len(t), r, 30.0))
+    return fades(bp(y * env, 180, 3600, 2) * 0.38, 0.02, 0.08)
+
+
+def sfx_paper(r, dur=0.5):
+    """Old photo paper handled / flipped: crackly high-band noise bursts."""
+    t = tt(dur)
+    nz = bp(r.standard_normal(len(t)), 1400, 7000, 2)
+    bursts = np.clip(smooth_noise(len(t), r, 22.0), 0, 1) ** 1.6
+    env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.8
+    return fades(nz * bursts * env * 0.5, 0.01, 0.06)
+
+
+def sfx_buzz(r, dur=0.6):
+    """Fluorescent tube electrical buzz, gated so it flickers."""
+    t = tt(dur)
+    y = np.zeros_like(t)
+    for k, a in [(120.0, 1.0), (240.0, 0.5), (360.0, 0.35), (480.0, 0.25), (600.0, 0.18)]:
+        y += a * np.sign(np.sin(TAU * k * t + k)) * 0.5
+    gate = (smooth_noise(len(t), r, 26.0) > -0.15).astype(float)
+    y = y * gate + hp(r.standard_normal(len(t)), 3000) * gate * 0.12
+    return fades(bp(y, 90, 5200, 2) * 0.28, 0.005, 0.08)
+
+
+def sfx_drone(r, dur=2.6):
+    """Low eerie drone with a slow swell (wind in a well / something turning)."""
+    t = tt(dur)
+    y = np.sin(TAU * 52.0 * t) * 0.6 + np.sin(TAU * 78.5 * t + 1.0) * 0.3 + lp(r.standard_normal(len(t)), 240, 2) * 0.25
+    env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.3
+    return fades(y * env * 0.5, 0.1, 0.3)
+
+
+def sfx_vanish(r):
+    """Reverse swell that snaps to silence, then a sub thud: someone is simply gone."""
+    dur = 0.9
+    t = tt(dur)
+    sw = bp(r.standard_normal(len(t)), 500, 6000, 2) * np.clip(t / 0.62, 0, 1) ** 3 * (t < 0.62)
+    thud = np.sin(TAU * (70 * np.exp(-(t - 0.62) / 0.08) + 38) * (t - 0.62)) * np.exp(-(t - 0.62) / 0.2) * (t >= 0.62)
+    return fades(sw * 0.5 + thud * 0.9, 0.01, 0.1)
+
+
 def render_sfx(tl):
     r = rng(901)
     dur = float(tl["duration_s"])
@@ -100,7 +156,19 @@ def render_sfx(tl):
     for idx, (name, frame) in enumerate(sorted(ev.items(), key=lambda kv: kv[1])):
         t_s = frame / fps
         up = name.upper()
-        if "FOOTSTEP" in up or "STEP" in up:
+        if "KNOCK" in up:
+            add(sfx_knock(r), t_s, name.lower(), 0.95, 0.1, 0.34)
+        elif "CREAK" in up:
+            add(sfx_creak(r), t_s, name.lower(), 0.62, -0.2 if idx % 2 else 0.2, 0.3)
+        elif "PAPER" in up:
+            add(sfx_paper(r), t_s, name.lower(), 0.6, 0.0, 0.18)
+        elif "BUZZ" in up or "FLICKER" in up:
+            add(sfx_buzz(r), t_s, name.lower(), 0.55, 0.0, 0.2)
+        elif "DRONE" in up:
+            add(sfx_drone(r), t_s, name.lower(), 0.5, 0.0, 0.4)
+        elif "VANISH" in up:
+            add(sfx_vanish(r), t_s, name.lower(), 0.85, 0.0, 0.3)
+        elif "FOOTSTEP" in up or "STEP" in up:
             add(sfx_footstep(r), t_s, name.lower(), 0.72, -0.12 if idx % 2 else 0.12, 0.16)
         elif "GOLD" in up or "SPARKLE" in up or "COIN" in up:
             add(sfx_prop_clink(r, "gold"), t_s, name.lower(), 0.65, 0.15, 0.36)

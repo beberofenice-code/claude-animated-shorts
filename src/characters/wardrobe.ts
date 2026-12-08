@@ -964,6 +964,13 @@ export function drawHeldProp2D(
     ctx.roundRect(-14, -14, 28, 34, 5);
     ctx.fill();
     ctx.stroke();
+  } else if (
+    prop === "old_photo" ||
+    prop === "old_photo_back" ||
+    prop === "old_photo_warning" ||
+    prop === "old_photo_well"
+  ) {
+    drawOldPhotoProp(ctx, prop);
   } else if (prop === "gold_nugget") {
     ctx.fillStyle = "#F5C642";
     ctx.beginPath();
@@ -978,5 +985,228 @@ export function drawHeldProp2D(
     ctx.stroke();
   }
 
+  ctx.restore();
+}
+
+
+/** Deterministic tiny hash for scratches / stains so photo props never shimmer between frames. */
+function hash01(i: number): number {
+  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/**
+ * Old sepia photographs (story props for mystery / horror shorts). Landscape ~124x92 design px,
+ * crisp #141418 ink border like every other held 2D prop. Variants:
+ *  - old_photo:         1974 class photo in front of a chapel, faint spiral in the sky, ringed 13th face
+ *  - old_photo_back:    cream back with scribbled names and one name pressed hard: MELA
+ *  - old_photo_warning: rain-wet back with a scrawled capital warning (illegible scrawl strokes)
+ *  - old_photo_well:    two figures in front of an old stone well, spiral sky, a date scrawled below
+ */
+function drawOldPhotoProp(ctx: CanvasRenderingContext2D, prop: HeldPropKind) {
+  const W = 124;
+  const H = 92;
+  const x0 = -W / 2;
+  const y0 = -H / 2 - 6;
+  ctx.save();
+  ctx.rotate(-0.08);
+  ctx.lineWidth = OW * 0.62;
+  ctx.strokeStyle = INK;
+
+  const isBack = prop === "old_photo_back" || prop === "old_photo_warning";
+  const wet = prop === "old_photo_warning";
+
+  // Paper body
+  const paper = ctx.createLinearGradient(x0, y0, x0 + W, y0 + H);
+  if (isBack) {
+    paper.addColorStop(0, wet ? "#cfc3a4" : "#efe6cc");
+    paper.addColorStop(1, wet ? "#a89a7c" : "#d9ccac");
+  } else {
+    paper.addColorStop(0, "#efe4c8");
+    paper.addColorStop(1, "#d8c8a4");
+  }
+  ctx.fillStyle = paper;
+  ctx.beginPath();
+  ctx.roundRect(x0, y0, W, H, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  if (!isBack) {
+    // Sepia image inside a cream border
+    const ix = x0 + 7;
+    const iy = y0 + 7;
+    const iw = W - 14;
+    const ih = H - 14;
+    const sky = ctx.createLinearGradient(0, iy, 0, iy + ih);
+    sky.addColorStop(0, "#b89c6c");
+    sky.addColorStop(0.55, "#8d7150");
+    sky.addColorStop(1, "#5a4532");
+    ctx.fillStyle = sky;
+    ctx.fillRect(ix, iy, iw, ih);
+
+    // Faint spiral in the sky (upper right)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ix, iy, iw, ih);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(70, 48, 30, 0.55)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    const scx = ix + iw * 0.72;
+    const scy = iy + ih * 0.26;
+    for (let a = 0; a < Math.PI * 7; a += 0.12) {
+      const rr = 1.2 + a * 1.55;
+      const px = scx + Math.cos(a) * rr;
+      const py = scy + Math.sin(a) * rr * 0.82;
+      if (a === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    if (prop === "old_photo_well") {
+      // Old stone well with a little roof
+      ctx.fillStyle = "#4a3a2a";
+      ctx.fillRect(ix + iw * 0.36, iy + ih * 0.52, iw * 0.28, ih * 0.26);
+      ctx.fillStyle = "#3a2c1f";
+      ctx.beginPath();
+      ctx.moveTo(ix + iw * 0.32, iy + ih * 0.4);
+      ctx.lineTo(ix + iw * 0.5, iy + ih * 0.22);
+      ctx.lineTo(ix + iw * 0.68, iy + ih * 0.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(ix + iw * 0.38, iy + ih * 0.4, 3, ih * 0.14);
+      ctx.fillRect(ix + iw * 0.6, iy + ih * 0.4, 3, ih * 0.14);
+      // Two small figures in front
+      for (const fx of [0.3, 0.72]) {
+        const px = ix + iw * fx;
+        const py = iy + ih * 0.64;
+        ctx.fillStyle = "#2e241a";
+        ctx.beginPath();
+        ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(px - 3, py + 4, 6, 12);
+      }
+      // Scrawled date under the image
+      ctx.strokeStyle = "rgba(40, 28, 18, 0.8)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i < 9; i++) {
+        const px = ix + 8 + i * 6;
+        ctx.moveTo(px, iy + ih - 3 + hash01(i) * 3);
+        ctx.lineTo(px + 3, iy + ih - 6 + hash01(i + 9) * 4);
+      }
+      ctx.stroke();
+    } else {
+      // Chapel silhouette far back
+      ctx.fillStyle = "#6a5238";
+      ctx.fillRect(ix + iw * 0.38, iy + ih * 0.3, iw * 0.24, ih * 0.3);
+      ctx.beginPath();
+      ctx.moveTo(ix + iw * 0.46, iy + ih * 0.3);
+      ctx.lineTo(ix + iw * 0.5, iy + ih * 0.12);
+      ctx.lineTo(ix + iw * 0.54, iy + ih * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      // Two rows of tiny schoolchildren
+      let idx = 0;
+      for (const [row, count, scale] of [
+        [0.5, 7, 0.9],
+        [0.68, 6, 1.0],
+      ] as Array<[number, number, number]>) {
+        for (let i = 0; i < count; i++) {
+          const px = ix + iw * (0.1 + (0.8 * i) / (count - 1));
+          const py = iy + ih * row;
+          const r = 3.3 * scale;
+          ctx.fillStyle = idx % 3 === 0 ? "#3a2c1f" : "#4e3c2a";
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = idx % 2 === 0 ? "#d9cfb6" : "#8a7656";
+          ctx.fillRect(px - r * 0.8, py + r, r * 1.6, r * 2.6);
+          idx++;
+        }
+      }
+      // The 13th face: half hidden between two students at the far right, ringed by a spiral mark
+      const gx = ix + iw * 0.88;
+      const gy = iy + ih * 0.57;
+      ctx.fillStyle = "#1f1712";
+      ctx.beginPath();
+      ctx.arc(gx, gy, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(120, 40, 30, 0.75)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 6.2, 0, Math.PI * 1.75);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Scratches & stains
+    ctx.strokeStyle = "rgba(255, 250, 235, 0.38)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.moveTo(ix + hash01(i * 3) * iw, iy + hash01(i * 3 + 1) * ih);
+      ctx.lineTo(ix + hash01(i * 3 + 2) * iw, iy + hash01(i * 3 + 5) * ih);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(90, 60, 30, 0.22)";
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(ix + hash01(i + 40) * iw, iy + hash01(i + 50) * ih, 6 + hash01(i + 60) * 8, 4 + hash01(i + 70) * 5, hash01(i) * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    // Back of the photo: faded scribbled names
+    ctx.strokeStyle = wet ? "rgba(40, 30, 22, 0.55)" : "rgba(70, 55, 40, 0.42)";
+    ctx.lineWidth = 1.5;
+    for (let row = 0; row < (wet ? 3 : 2); row++) {
+      const ry = y0 + 14 + row * 12;
+      ctx.beginPath();
+      let px = x0 + 10;
+      ctx.moveTo(px, ry);
+      for (let i = 0; i < 14; i++) {
+        px += 6 + hash01(row * 20 + i) * 2;
+        ctx.lineTo(px, ry - 3 + hash01(row * 31 + i) * 6);
+      }
+      ctx.stroke();
+    }
+    if (wet) {
+      // Water blotches + large scrawled capital warning strokes
+      ctx.fillStyle = "rgba(60, 45, 25, 0.28)";
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.ellipse(x0 + hash01(i + 80) * W, y0 + hash01(i + 90) * H, 10 + hash01(i + 100) * 14, 7 + hash01(i + 110) * 9, hash01(i) * 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = "rgba(24, 18, 14, 0.92)";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "square";
+      for (let row = 0; row < 2; row++) {
+        const ry = y0 + 60 + row * 15;
+        let px = x0 + 10;
+        for (let i = 0; i < 9; i++) {
+          ctx.beginPath();
+          ctx.moveTo(px, ry + 6);
+          ctx.lineTo(px + 3 + hash01(row * 9 + i) * 3, ry - 6);
+          ctx.lineTo(px + 7, ry + 6);
+          ctx.stroke();
+          px += 11 + hash01(i + row * 13) * 2;
+        }
+      }
+    } else {
+      // One name pressed much harder than the rest
+      ctx.fillStyle = "#1b1410";
+      ctx.font = "900 19px 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("MELA", 0, y0 + 48);
+      ctx.strokeStyle = "rgba(27, 20, 16, 0.85)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-26, y0 + 59);
+      ctx.lineTo(26, y0 + 57);
+      ctx.stroke();
+    }
+  }
   ctx.restore();
 }
