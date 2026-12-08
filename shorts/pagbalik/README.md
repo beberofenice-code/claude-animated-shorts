@@ -6,9 +6,10 @@ over the rooftops of Manila, and memories as the fare.
 
 | File | What it is |
 |---|---|
-| `SCRIPT.md` | ~141-word Tagalog narration (13 lines; dialogue read by the narrator) |
-| `pagbalik-720p.mp4` | Final 1,500-frame render (music + SFX bed, captions; see *Voice* below) |
-| `stills_grid.jpg` | One still per shot (19 shots) for review |
+| `SCRIPT.md` | 135-word Tagalog narration (13 lines; dialogue read by the narrator) |
+| `pagbalik-720p.mp4` | Final 1,500-frame render: ElevenLabs eleven_v4 narration + score + SFX, captions (see *Voice* below) |
+| `stills_grid.jpg` | One still per shot (20 shots) for review |
+| `voice/words.json` | ElevenLabs word timestamps (after the 1.03× fit) that drive captions, lip-sync and the cut points |
 | `qa/report.md` | Frame-by-frame QA report (specs, loudness, pops, frozen/black frames, per-shot stats) |
 | `audio/cues.md` | Mix report: section gains + frame-locked SFX cue sheet + EBU R128 verification |
 
@@ -17,26 +18,28 @@ three new environments in `src/scenes/environments/` (`ApartmentRoomEnv.ts`, `Je
 `SkyFlightEnv.ts`, plus the shared `JeepneyModel.ts` and `ManilaRooftops.ts`) and a story score
 (`templates/audio/music_pagbalik.py`).
 
-## Shot list (19 cuts, 2.2–3.2 s)
-1. `low_dutch` — 3 AM bedroom, anak sitting up, fan turning overhead (hook)
-2. `closeup_reaction` — phone alarm **3:00 / SNOOZE**
-3. `wide_establish` — POV up at the old electric fan with its red plastic ribbon
-4. `medium_action` — the fan stops (shake), anak listens: coins, a diesel idle
-5. `foreground_ots` — over the shoulder: the bedroom door glows orange
-6. `low_dutch` — through the doorway: fog, lamp posts, the jeepney, neon **PAGBALIK**
-7. `medium_action` — anak boards; tatay seated at the far end with the pandesal bag
-8. `closeup_reaction` — tatay, warm smile, “tatlong taon nang nakalibing”
-9. `two_shot` — “O, bakit gising ka pa?” → lift-off kick
-10. `wide_establish` — the jeepney floats over the rooftops of Manila (crossfade)
-11. `low_dutch` — “alaala ang pamasahe”, fireflies outside the window
-12. `closeup_reaction` — “Tay, ang hirap na sa baba.”
-13. `foreground_ots` — memory erased: white flash + chime
-14. `medium_action` — tatay hands over the pandesal
-15. `closeup_reaction` — “Hindi mo kailangang magbayad…”
-16. `two_shot` — from the estribo; ringtone; the jeep stops (shake)
-17. `closeup_reaction` — “Dumilat ka.” eyes open, fan spinning again, phone **3:05**
-18. `foreground_ots` — warm pandesal on the pillow
-19. `wide_establish` — rain on the sampayan window, red taillight receding
+## Shot list (20 cuts, 2.1–3.5 s)
+Cut points were re-timed to the real ElevenLabs word timestamps (`pagbalikVoiceWords.ts`).
+1. `low_dutch` 0.0–2.2 s — 3 AM bedroom, anak sitting up, fan turning overhead (hook)
+2. `closeup_reaction` 2.2–4.4 s — phone alarm **3:00 / SNOOZE**
+3. `wide_establish` 4.4–6.8 s — POV up at the old electric fan with its red plastic ribbon
+4. `medium_action` 6.8–9.5 s — “Hihinto ang electric fan”: the fan stops (shake @ 8.0 s), coins, a diesel idle
+5. `foreground_ots` 9.5–12.2 s — over the shoulder: the bedroom door glows orange (engine impact)
+6. `low_dutch` 12.2–14.7 s — through the doorway: fog, lamp posts, the jeepney
+7. `closeup_reaction` 14.7–17.1 s — the neon signboard flickers on: **PAGBALIK** (word lands at 16.4 s)
+8. `medium_action` 17.1–19.2 s — “Sumakay ka”: anak boards; tatay seated at the far end with the pandesal bag
+9. `closeup_reaction` 19.2–21.3 s — tatay, warm smile, “tatlong taon nang nakalibing”
+10. `two_shot` 21.3–24.0 s — “O, bakit gising ka pa?” → lift-off kick (23.0 s)
+11. `wide_establish` 24.0–26.7 s — “Lumutang ang jeep”: the jeepney floats over the rooftops of Manila (crossfade)
+12. `low_dutch` 26.7–29.2 s — “alaala ang pamasahe”, fireflies outside the window
+13. `closeup_reaction` 29.2–31.5 s — “Tay, ang hirap na sa baba.”
+14. `foreground_ots` 31.5–33.7 s — “Naglaho ang paborito mong kanta”: white flash + chime (32.0 s)
+15. `medium_action` 33.7–35.7 s — “inabot ang pandesal”: tatay hands over the bag
+16. `closeup_reaction` 35.7–39.2 s — “Hindi mo kailangang magbayad…”
+17. `two_shot` 39.2–41.8 s — from the estribo; ringtone; “Huminto ang jeep” (shake @ 41.6 s)
+18. `closeup_reaction` 41.8–44.2 s — “Dumilat ka.” eyes open, fan spinning again, phone **3:05**
+19. `foreground_ots` 44.2–46.5 s — “Mainit na pandesal sa unan mo”
+20. `wide_establish` 46.5–50.0 s — rain on the sampayan window, red taillight receding
 
 ## Rebuild
 ```bash
@@ -45,22 +48,32 @@ node templates/scripts/render.mjs stills --rebundle --comp PagbalikShort --timel
 python3 templates/audio/mix.py --timeline out/pagbalik/timeline.json --voice out/pagbalik/voice/voice.wav \
   --words out/pagbalik/voice/words.json --out out/pagbalik/audio/mix.wav --music-module music_pagbalik
 node templates/scripts/render.mjs render-shots --comp PagbalikShort --timeline out/pagbalik/timeline.json \
+  --no-stitch --concurrency 1
+python3 templates/scripts/stitch_2k.py --timeline out/pagbalik/timeline.json --chunks-dir out/pagbalik/chunks \
   --audio out/pagbalik/audio/mix.wav --out out/pagbalik/pagbalik-720p.mp4
 python3 templates/scripts/short_qa.py out/pagbalik/pagbalik-720p.mp4 out/pagbalik/qa out/pagbalik/shots_qa.json
 ```
+`out/` is gitignored; `out/pagbalik/voice/` is not in the repo except for the copy of `words.json` kept here.
+To re-mix without regenerating the narration, copy `shorts/pagbalik/voice/words.json` back and re-create
+`voice.wav` with the commands below.
 
 ## Voice (ElevenLabs eleven_v4)
-The delivered render carries the score + SFX bed only: the ElevenLabs account had 21 credits left and the Tagalog
-narration needs ~895, and the Tagalog library voice (`Rey Mark`) is blocked for free-tier API use. Captions and
-lip-sync currently run on estimated word timings from `SCRIPT_LINES` in `pagbalikStory.ts`.
+The narration is read by the premade voice **Brian** (`nPczCjzI2devNBz1zQrb`) with `eleven_v4`; dialogue lines are
+read by the narrator (the Tagalog library voice *Rey Mark* is blocked for free-tier API use). Generation used
+`--speed 1.18` and silence tightening, which produced a 50.26 s take; it was then fitted to 48.80 s with
+`ffmpeg -af atempo=1.03` and the word timestamps scaled by 1/1.03. Captions, lip-sync, SFX cues and the
+cut points all run on those real timestamps (`pagbalikVoiceWords.ts`, generated by `voice_words_to_ts.mjs`).
 
-Once credits are available, generate the narration and re-time everything from the real word timestamps:
 ```bash
-# premade voices work on every tier; Brian (nPczCjzI2devNBz1zQrb) is a deep, comforting storyteller
 ELEVENLABS_VOICE_ID=nPczCjzI2devNBz1zQrb python3 templates/scripts/gen_voice_v4.py \
-  --script shorts/pagbalik/SCRIPT.md --out-dir out/pagbalik/voice --model eleven_v4 --speed 1.12 --force
+  --script shorts/pagbalik/SCRIPT.md --out-dir out/pagbalik/voice --model eleven_v4 --speed 1.18 --force
+# if the take runs long: fit it (keep the ratio <= 1.05 so the voice stays natural)
+ffmpeg -y -i out/pagbalik/voice/voice.wav -af atempo=1.03 out/pagbalik/voice/voice_fit.wav && mv out/pagbalik/voice/voice_fit.wav out/pagbalik/voice/voice.wav
+python3 -c "import json;p='out/pagbalik/voice/words.json';d=json.load(open(p));\
+[w.update(s=round(w['s']/1.03,3),e=round(w['e']/1.03,3)) for w in d];json.dump(d,open(p,'w'))"
 node templates/scripts/voice_words_to_ts.mjs --words out/pagbalik/voice/words.json \
   --story src/scenes/pagbalik/pagbalikStory.ts --out src/scenes/pagbalik/pagbalikVoiceWords.ts
-# then re-run the mix + render-shots (--force) + QA commands above
+# then re-run the mix + render-shots + stitch + QA commands above
 ```
-If the narration runs longer than ~49 s, raise `--speed` (up to 1.2) or trim a line in `SCRIPT.md`.
+Note: `eleven_v4` returned a ~61.6 s raw take at both `--speed 1.12` and `1.18`, so the model may ignore `speed`;
+the gap tightening and the small `atempo` fit are what bring the read to length.

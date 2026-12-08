@@ -1,7 +1,7 @@
 // "Pagbalik" — 50-second (1,500 frames @ 30fps) Tagalog dream short.
 // A 3 AM Manila apartment, a ghost jeepney whose signboard reads PAGBALIK, a father three years gone
 // holding warm pandesal, a flight over the rooftops of Manila, and memories as the fare.
-// 19 rapid cuts (2.2–3.2s), rotated camera grammar, continuous push-ins, SFX-synced shakes, 1–2 word captions.
+// 20 rapid cuts (2.1–3.5s), rotated camera grammar, continuous push-ins, SFX-synced shakes, 1–2 word captions.
 import { DialogueBeat, WordTiming } from "../../characters/types";
 import { DirectorShot } from "../cameraDirector";
 import { VOICE_WORDS } from "./pagbalikVoiceWords";
@@ -13,13 +13,13 @@ export const DURATION_S = 50;
 export const TOTAL_FRAMES = FPS * DURATION_S; // 1,500 frames
 
 /** Frame the electric fan stops / lift-off / the jeep stops (keep the numeric literals below in sync: export_timeline.mjs parses literals). */
-export const FAN_STOP_FRAME = 252;
-export const LIFTOFF_FRAME = 660;
+export const FAN_STOP_FRAME = 240;
+export const LIFTOFF_FRAME = 690;
 export const JEEP_STOP_FRAME = 1248;
 export const WAKE_FRAME = 1254;
 
 export const PAGBALIK_SHOTS: DirectorShot[] = [
-  // ACT 1: 3 AM APARTMENT (0–15.2s, 6 shots)
+  // ACT 1: 3 AM APARTMENT (0–17.1s, 7 shots)
   {
     id: 1,
     a: 0,
@@ -80,7 +80,7 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     lookTo: [-0.75, 1.15, -1.08],
     fov: 36,
     dutchDeg: -3.2,
-    shakeFrames: [252],
+    shakeFrames: [240],
     shakeAmp: 0.02,
     bokehStrength: 12.0,
     focusPoint: [-0.75, 1.18, -1.08],
@@ -107,7 +107,7 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
   {
     id: 6,
     a: 366,
-    b: 456,
+    b: 440,
     scene: "room",
     angleType: "low_dutch",
     posFrom: [2.05, 0.72, 0.28],
@@ -120,12 +120,28 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     focusPoint: [6.4, 1.4, 0.6],
     label: "doorway_jeepney_pagbalik_neon",
   },
-
-  // ACT 2: GHOST JEEPNEY (15.2–41.8s, 10 shots)
   {
     id: 7,
-    a: 456,
-    b: 528,
+    a: 440,
+    b: 512,
+    scene: "room",
+    angleType: "closeup_reaction",
+    posFrom: [3.9, 1.7, 1.55],
+    posTo: [4.5, 1.95, 1.3],
+    lookFrom: [5.67, 2.3, 1.02],
+    lookTo: [5.67, 2.36, 1.02],
+    fov: 36,
+    dutchDeg: -4.0,
+    bokehStrength: 12.0,
+    focusPoint: [5.67, 2.38, 1.02],
+    label: "neon_pagbalik_signboard_cu",
+  },
+
+  // ACT 2: GHOST JEEPNEY (17.1–41.8s, 10 shots)
+  {
+    id: 8,
+    a: 512,
+    b: 576,
     scene: "jeep",
     angleType: "medium_action",
     posFrom: [0.05, 1.3, -0.7],
@@ -139,9 +155,9 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     label: "anak_boards_aisle",
   },
   {
-    id: 8,
-    a: 528,
-    b: 606,
+    id: 9,
+    a: 576,
+    b: 640,
     scene: "jeep",
     angleType: "closeup_reaction",
     posFrom: [-0.4, 1.16, 0.2],
@@ -155,9 +171,9 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     label: "tatay_pandesal_warm_cu",
   },
   {
-    id: 9,
-    a: 606,
-    b: 690,
+    id: 10,
+    a: 640,
+    b: 720,
     scene: "jeep",
     angleType: "two_shot",
     posFrom: [0.0, 1.3, -0.95],
@@ -166,15 +182,15 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     lookTo: [0.0, 0.95, 1.5],
     fov: 60,
     dutchDeg: -3.0,
-    shakeFrames: [660],
+    shakeFrames: [690],
     bokehStrength: 10.0,
     focusPoint: [0.0, 1.05, 1.3],
     label: "two_shot_bakit_gising_liftoff",
   },
   {
-    id: 10,
-    a: 690,
-    b: 774,
+    id: 11,
+    a: 720,
+    b: 800,
     scene: "sky",
     angleType: "wide_establish",
     posFrom: [-7.6, 9.4, -9.2],
@@ -189,9 +205,9 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     label: "jeepney_floats_over_manila",
   },
   {
-    id: 11,
-    a: 774,
-    b: 852,
+    id: 12,
+    a: 800,
+    b: 876,
     scene: "jeep",
     angleType: "low_dutch",
     posFrom: [0.0, 0.72, -0.05],
@@ -205,9 +221,9 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     label: "anak_alaala_pamasahe_low",
   },
   {
-    id: 12,
-    a: 852,
-    b: 930,
+    id: 13,
+    a: 876,
+    b: 945,
     scene: "jeep",
     angleType: "closeup_reaction",
     posFrom: [0.28, 1.14, 0.3],
@@ -221,9 +237,9 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     label: "anak_tay_ang_hirap_cu",
   },
   {
-    id: 13,
-    a: 930,
-    b: 1002,
+    id: 14,
+    a: 945,
+    b: 1010,
     scene: "jeep",
     angleType: "foreground_ots",
     posFrom: [1.0, 1.34, 2.35],
@@ -232,16 +248,16 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     lookTo: [-0.52, 1.08, 1.1],
     fov: 38,
     dutchDeg: 2.5,
-    shakeFrames: [945],
+    shakeFrames: [960],
     shakeAmp: 0.03,
     bokehStrength: 13.5,
     focusPoint: [-0.52, 1.08, 1.1],
     label: "ots_memory_erased_flash",
   },
   {
-    id: 14,
-    a: 1002,
-    b: 1080,
+    id: 15,
+    a: 1010,
+    b: 1072,
     scene: "jeep",
     angleType: "medium_action",
     posFrom: [-0.35, 1.12, 0.5],
@@ -255,8 +271,8 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     label: "tatay_hands_over_pandesal",
   },
   {
-    id: 15,
-    a: 1080,
+    id: 16,
+    a: 1072,
     b: 1176,
     scene: "jeep",
     angleType: "closeup_reaction",
@@ -271,7 +287,7 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     label: "tatay_hindi_mo_kailangang_magbayad",
   },
   {
-    id: 16,
+    id: 17,
     a: 1176,
     b: 1254,
     scene: "jeep",
@@ -290,7 +306,7 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
 
   // ACT 3: ALAS-TRES SINGKO (41.8–50s, 3 shots)
   {
-    id: 17,
+    id: 18,
     a: 1254,
     b: 1326,
     scene: "room",
@@ -306,9 +322,9 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     label: "dumilat_ka_cu",
   },
   {
-    id: 18,
+    id: 19,
     a: 1326,
-    b: 1410,
+    b: 1395,
     scene: "room",
     angleType: "foreground_ots",
     posFrom: [0.95, 1.3, -0.15],
@@ -322,8 +338,8 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
     label: "pandesal_on_pillow_ots",
   },
   {
-    id: 19,
-    a: 1410,
+    id: 20,
+    a: 1395,
     b: 1500,
     scene: "room",
     angleType: "wide_establish",
@@ -339,22 +355,22 @@ export const PAGBALIK_SHOTS: DirectorShot[] = [
   },
 ];
 
-export const FLASH_FRAMES = [945, 1254];
+export const FLASH_FRAMES = [960, 1254];
 
 export const SFX_EVENTS: Record<string, number> = {
   PHONE_ALARM_CHIME: 70,
-  FAN_STOP_SNAP: 252,
+  FAN_STOP_SNAP: 240,
   COIN_CLINK_1: 300,
   COIN_CLINK_2: 314,
   JEEP_ENGINE_IMPACT: 330,
-  NEON_FLICKER_CHIME: 404,
-  FOOTSTEP_1: 462,
-  FOOTSTEP_2: 480,
-  FOOTSTEP_3: 498,
-  BAG_RUSTLE_CLINK: 548,
-  JEEP_LIFT_IMPACT: 660,
-  FIREFLY_CHIME: 806,
-  MEMORY_FLASH: 945,
+  NEON_FLICKER_CHIME: 470,
+  FOOTSTEP_1: 518,
+  FOOTSTEP_2: 536,
+  FOOTSTEP_3: 554,
+  BAG_RUSTLE_CLINK: 590,
+  JEEP_LIFT_IMPACT: 690,
+  FIREFLY_CHIME: 830,
+  MEMORY_FLASH: 960,
   PANDESAL_HANDOFF_CHIME: 1034,
   RINGTONE_CHIME_1: 1200,
   RINGTONE_CHIME_2: 1216,
@@ -368,40 +384,40 @@ export const DIALOGUE_BEATS: Record<string, DialogueBeat[]> = {
   anak: [
     { frame: 12, headTiltDeg: 8, torsoLeanDeg: 3, expression: "deadpan_half_lid" },
     { frame: 226, headTiltDeg: -14, torsoLeanDeg: -5, expression: "deadpan_half_lid" },
-    { frame: 254, headTiltDeg: 12, torsoLeanDeg: 6, expression: "surprised_wide" },
+    { frame: 242, headTiltDeg: 12, torsoLeanDeg: 6, expression: "surprised_wide" },
     { frame: 300, headTiltDeg: -10, torsoLeanDeg: 4, expression: "worried_grimace" },
-    { frame: 462, headTiltDeg: 10, torsoLeanDeg: 5, expression: "surprised_wide" },
-    { frame: 612, headTiltDeg: -12, torsoLeanDeg: -4, expression: "worried_grimace" },
-    { frame: 780, headTiltDeg: 14, torsoLeanDeg: 6, expression: "worried_grimace" },
-    { frame: 868, headTiltDeg: -16, torsoLeanDeg: 7, expression: "worried_grimace" },
-    { frame: 950, headTiltDeg: 12, torsoLeanDeg: -5, expression: "surprised_wide" },
+    { frame: 516, headTiltDeg: 10, torsoLeanDeg: 5, expression: "surprised_wide" },
+    { frame: 646, headTiltDeg: -12, torsoLeanDeg: -4, expression: "worried_grimace" },
+    { frame: 804, headTiltDeg: 14, torsoLeanDeg: 6, expression: "worried_grimace" },
+    { frame: 900, headTiltDeg: -16, torsoLeanDeg: 7, expression: "worried_grimace" },
+    { frame: 962, headTiltDeg: 12, torsoLeanDeg: -5, expression: "surprised_wide" },
     { frame: 1040, headTiltDeg: -10, torsoLeanDeg: 4, expression: "warm_smile" },
     { frame: 1180, headTiltDeg: 10, torsoLeanDeg: 5, expression: "warm_smile" },
     { frame: 1268, headTiltDeg: -12, torsoLeanDeg: 4, expression: "surprised_wide" },
     { frame: 1340, headTiltDeg: 10, torsoLeanDeg: 6, expression: "warm_smile" },
   ],
   tatay: [
-    { frame: 530, headTiltDeg: -10, torsoLeanDeg: 4, expression: "warm_smile" },
-    { frame: 609, headTiltDeg: 14, torsoLeanDeg: -5, expression: "warm_smile" },
+    { frame: 580, headTiltDeg: -10, torsoLeanDeg: 4, expression: "warm_smile" },
+    { frame: 644, headTiltDeg: 14, torsoLeanDeg: -5, expression: "warm_smile" },
     { frame: 1010, headTiltDeg: -12, torsoLeanDeg: 6, expression: "warm_smile" },
-    { frame: 1068, headTiltDeg: 10, torsoLeanDeg: 5, expression: "happy_mustache_laugh" },
+    { frame: 1074, headTiltDeg: 10, torsoLeanDeg: 5, expression: "happy_mustache_laugh" },
     { frame: 1180, headTiltDeg: -12, torsoLeanDeg: 4, expression: "warm_smile" },
   ],
 };
 
-// ~141 spoken Tagalog words (eleven_v4 @ ~1.12x). Estimated timings are used until a real
+// ~136 spoken Tagalog words (eleven_v4 @ ~1.18x). Estimated timings are used until a real
 // ElevenLabs words.json is converted into pagbalikVoiceWords.ts (templates/scripts/voice_words_to_ts.mjs).
 export const SCRIPT_LINES: Array<{ t: number; speaker: string; text: string }> = [
   { t: 0.2, speaker: "narrator", text: "Huwag mong pipindutin ang snooze kapag alas-tres ng madaling araw." },
-  { t: 4.0, speaker: "narrator", text: "Sa pagitan ng pikit at alarm, bumubukas ang lagusan sa tabi ng kama mo." },
-  { t: 8.3, speaker: "narrator", text: "Hihinto ang electric fan. Tapos: kalansing ng barya, at ugong ng jeepney." },
-  { t: 12.2, speaker: "narrator", text: "Sa pinto, wala nang pasilyo. Hamog, ilaw-poste, at jeep na may neon: PAGBALIK." },
+  { t: 4.0, speaker: "narrator", text: "Sa pagitan ng pikit at alarm, bumubukas ang lagusan sa tabi ng kama." },
+  { t: 8.3, speaker: "narrator", text: "Hihinto ang electric fan. Tapos, kalansing ng barya, ugong ng jeepney." },
+  { t: 12.2, speaker: "narrator", text: "Sa pinto, wala nang pasilyo. Hamog, ilaw-poste, at isang jeep: PAGBALIK." },
   { t: 16.0, speaker: "narrator", text: "Sumakay ka. Sa dulo, nakaupo ang tatay mo. Tatlong taon nang nakalibing." },
   { t: 20.3, speaker: "tatay", text: "O, bakit gising ka pa?" },
-  { t: 22.4, speaker: "narrator", text: "Lumutang ang jeep sa ibabaw ng mga bubong ng Maynila." },
+  { t: 22.4, speaker: "narrator", text: "Lumutang ang jeep sa ibabaw ng bubong ng Maynila." },
   { t: 25.6, speaker: "narrator", text: "Pero dito, alaala ang pamasahe. Bawat salita mo, may nabubura." },
   { t: 29.0, speaker: "anak", text: "Tay, ang hirap na sa baba." },
-  { t: 31.2, speaker: "narrator", text: "Naglaho ang paborito mong kanta. Ngumiti lang siya, inabot ang pandesal." },
+  { t: 31.2, speaker: "narrator", text: "Naglaho ang paborito mong kanta. Ngumiti siya, inabot ang pandesal." },
   {
     t: 35.6,
     speaker: "tatay",

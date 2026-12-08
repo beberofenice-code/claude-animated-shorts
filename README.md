@@ -22,7 +22,7 @@ Fast **Three.js + Remotion** vertical (`720×1280`, `50 s` / `1,500` frames, `30
 ## Produced Shorts
 | Short | Where | Notes |
 |---|---|---|
-| **Pagbalik** (Tagalog dream short: 3 AM apartment → ghost jeepney → Manila rooftops) | `shorts/pagbalik/` + `src/scenes/pagbalik/` | 19 cuts, new `ApartmentRoomEnv` / `JeepneyInteriorEnv` / `SkyFlightEnv` + `JeepneyModel`, story score `templates/audio/music_pagbalik.py` |
+| **Pagbalik** (Tagalog dream short: 3 AM apartment → ghost jeepney → Manila rooftops) | `shorts/pagbalik/` + `src/scenes/pagbalik/` | 20 cuts, ElevenLabs eleven_v4 narration, new `ApartmentRoomEnv` / `JeepneyInteriorEnv` / `SkyFlightEnv` + `JeepneyModel`, story score `templates/audio/music_pagbalik.py` |
 
 ## Repository Structure
 | Path | What it is |

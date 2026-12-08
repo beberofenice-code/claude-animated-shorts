@@ -11,8 +11,8 @@ MUSIC_TARGET = {
     "payoff": -10.8,
 }
 
-ROOM_END = 15.2     # shot 7 (jeep interior) starts at frame 456
-LIFT_T = 22.0       # lift-off kick at frame 660
+ROOM_END = 17.1     # shot 8 (jeep interior) starts at frame 512
+LIFT_T = 23.0       # lift-off kick at frame 690
 STOP_T = 41.6       # jeep stops at frame 1248
 
 
@@ -40,21 +40,21 @@ def render_music(tl):
     add(pad([m2f(38), m2f(45), m2f(50)], ROOM_END + 0.6, 0.42, r, att=1.2, rel=1.4, warm=520), 0.0, 0.36, 0.0, 0.4)
     t = 0.5
     k = 0
-    while t < 8.4:  # ticking stops with the electric fan (~8.4 s)
+    while t < 8.0:  # ticking stops with the electric fan (~8 s)
         add(brush(0.22, r, dur=0.09), t, 0.16, -0.25 if k % 2 == 0 else 0.25, 0.1)
         t += 1.0
         k += 1
     for t_s, note in [(1.4, 74), (3.6, 77), (6.0, 81), (8.8, 79), (11.2, 77), (13.4, 74)]:
         add(musicbox(m2f(note), 0.5, r, dur=2.0), t_s, 0.3, 0.15 * (1 if note % 2 else -1), 0.55)
     # Low unease swell as the fan stops and the coins clink (8.4 -> 12 s)
-    add(pad([m2f(37), m2f(44)], 4.2, 0.4, r, att=1.6, rel=1.2, warm=380), 8.2, 0.24, 0.0, 0.45)
+    add(pad([m2f(37), m2f(44)], 4.2, 0.4, r, att=1.6, rel=1.2, warm=380), 7.8, 0.24, 0.0, 0.45)
     # Neon signboard reveal (12.2-15.2 s): shimmering vibes cluster
     for i, note in enumerate([69, 74, 77, 81]):
-        add(vibes(m2f(note), 0.42, r, dur=2.4), 12.4 + i * 0.22, 0.2, -0.3 + i * 0.2, 0.55)
+        add(vibes(m2f(note), 0.42, r, dur=2.4), 14.9 + i * 0.22, 0.2, -0.3 + i * 0.2, 0.55)
 
     # ---- ACT 2a (15.2-22 s): boarding — warmer Bb major pad, music box melody begins
     add(pad([m2f(46), m2f(53), m2f(57), m2f(62)], LIFT_T - ROOM_END + 0.8, 0.46, r, att=1.0, rel=1.0, warm=700), ROOM_END, 0.34, 0.0, 0.42)
-    melody_a = [(15.6, 74, 1.4), (16.6, 77, 1.0), (17.4, 81, 1.8), (18.8, 79, 1.0), (19.6, 77, 1.6), (20.9, 74, 2.0)]
+    melody_a = [(17.4, 74, 1.4), (18.4, 77, 1.0), (19.2, 81, 1.8), (20.4, 79, 1.0), (21.2, 77, 1.6), (22.1, 74, 1.4)]
     for t_s, note, d in melody_a:
         add(musicbox(m2f(note), 0.55, r, dur=d), t_s, 0.34, 0.1, 0.5)
 
@@ -68,7 +68,7 @@ def render_music(tl):
         add(vibes(m2f(arp[i % len(arp)]), 0.4, r, dur=1.1), t, 0.2, -0.35 + 0.14 * (i % 6), 0.5)
         t += 0.42
         i += 1
-    for t_s, note, d in [(22.6, 81, 1.6), (23.9, 84, 2.2), (25.8, 81, 1.4), (26.9, 79, 1.2), (27.8, 77, 2.4)]:
+    for t_s, note, d in [(23.6, 81, 1.6), (24.9, 84, 2.2), (26.4, 81, 1.4), (27.4, 79, 1.2), (28.2, 77, 2.0)]:
         add(musicbox(m2f(note), 0.6, r, dur=d), t_s, 0.36, 0.12, 0.5)
 
     # ---- ACT 2c (29-41.6 s): memories as fare — G minor ache resolving to Bb, slow heartbeat pluck

@@ -113,7 +113,7 @@ const RoomAct: React.FC<{ shot: DirectorShot; frame: number }> = ({ shot, frame 
   const awake = frame >= WAKE_FRAME;
   const t = frame / FPS;
   const rain = awake ? Math.min(1, (frame - WAKE_FRAME) / 60) : 0;
-  const tailT = frame >= 1410 ? Math.min(1, (frame - 1410) / 92) : -1;
+  const tailT = frame >= 1395 ? Math.min(1, (frame - 1395) / 105) : -1;
   bundle.env.tick({
     fanAngle: fanAngleAt(frame),
     phoneTime: awake ? "3:05" : "3:00",
@@ -261,7 +261,7 @@ const JeepAct: React.FC<{ shot: DirectorShot; frame: number }> = ({ shot, frame 
 
   // Tatay: seated at the far end of the right bench (+x = screen-left from the front), facing the aisle
   bundle.tatay.setPosition(0.52, JEEP_BENCH_SEAT_Y + 0.02, 1.5);
-  const handing = frame >= 1002 && frame < 1080;
+  const handing = frame >= 1010 && frame < 1072;
   bundle.tatay.update(
     cam,
     {
@@ -285,16 +285,16 @@ const JeepAct: React.FC<{ shot: DirectorShot; frame: number }> = ({ shot, frame 
   );
 
   // Anak: boards through the rear estribo (shot 7), then sits on the opposite bench facing tatay
-  const boarding = frame < 606;
+  const boarding = frame < 640;
   if (boarding) {
-    const u = Math.min(1, Math.max(0, (frame - 456) / 70));
+    const u = Math.min(1, Math.max(0, (frame - 512) / 60));
     const z = 2.1 - u * 1.1;
     bundle.anak.setPosition(-0.12 - u * 0.36, 0, z);
   } else {
     bundle.anak.setPosition(-0.52, JEEP_BENCH_SEAT_Y + 0.02, 1.1);
   }
-  const walkPhase = ((frame - 456) * 0.075) % 1;
-  const walking = boarding && frame < 526;
+  const walkPhase = ((frame - 512) * 0.075) % 1;
+  const walking = boarding && frame < 572;
   bundle.anak.update(
     cam,
     {
