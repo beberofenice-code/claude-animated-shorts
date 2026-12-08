@@ -1,13 +1,13 @@
 # Audio Mix & Cue Sheet
 - Duration: 50.000 s (2400000 samples @ 48000 Hz stereo 24-bit)
-- Integrated Loudness: -14.02 LUFS (target -14.0 LUFS)
-- LRA: 2.51 LU | True Peak: -1.20 dBTP | Max Limiter GR: -7.39 dB
-- Stems: voice=-inf LUFS, music=-15.34 LUFS, sfx=-16.32 LUFS
+- Integrated Loudness: -14.04 LUFS (target -14.0 LUFS)
+- LRA: 2.34 LU | True Peak: -1.20 dBTP | Max Limiter GR: -4.59 dB
+- Stems: voice=-14.44 LUFS, music=-24.99 LUFS, sfx=-27.74 LUFS
 
 ## Music Sections
-- `hook`  0.00s -  2.20s (target -10.2 LU rel voice, gain -9.1 dB)
-- `body`  2.20s - 46.00s (target -10.6 LU rel voice, gain -11.3 dB)
-- `payoff` 46.00s - 50.00s (target -10.0 LU rel voice, gain -15.0 dB)
+- `hook`  0.00s -  2.20s (target -10.2 LU rel voice, gain -6.8 dB)
+- `body`  2.20s - 46.00s (target -10.6 LU rel voice, gain -9.0 dB)
+- `payoff` 46.00s - 50.00s (target -10.0 LU rel voice, gain -15.7 dB)
 
 ## SFX Cues
 - `t= 0.000s` (f0000) room_tone_bed (gain=0.42, pan=+0.00)
@@ -61,13 +61,13 @@ Summary:
 
   Integrated loudness:
     I:         -14.0 LUFS
-    Threshold: -24.0 LUFS
+    Threshold: -24.1 LUFS
 
   Loudness range:
-    LRA:         2.5 LU
-    Threshold: -34.1 LUFS
-    LRA low:   -15.1 LUFS
-    LRA high:  -12.6 LUFS
+    LRA:         2.3 LU
+    Threshold: -34.0 LUFS
+    LRA low:   -15.0 LUFS
+    LRA high:  -12.7 LUFS
 
   True peak:
     Peak:       -1.2 dBFS
