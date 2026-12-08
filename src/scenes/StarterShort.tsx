@@ -449,6 +449,8 @@ export const StarterShort: React.FC = () => {
           antialias: false,
           stencil: false,
           powerPreference: "high-performance",
+          // Keep the WebGL drawing buffer intact until Remotion screenshots the canvas (prevents torn/tiled frames)
+          preserveDrawingBuffer: true,
           toneMappingExposure: 1.0,
         }}
         camera={{ fov: 38, near: 0.15, far: 160 }}
