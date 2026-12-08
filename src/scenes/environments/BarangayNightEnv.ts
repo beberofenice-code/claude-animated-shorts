@@ -307,19 +307,17 @@ function buildWell(
   rope.rotation.z = 0.02;
   well.add(rope);
   // Rope wraps around the beam
-  for (let k = 0; k < 3; k++) {
-    const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 8, 20), ropeMat);
-    wrap.position.set(0.32 + k * 0.042 - 0.042, 2.0, 0);
-    wrap.rotation.y = Math.PI / 2;
-    well.add(wrap);
-  }
+  const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.13, 16), ropeMat);
+  coil.rotation.z = Math.PI / 2;
+  coil.position.set(0.32, 2.0, 0);
+  well.add(coil);
   // Rusty tin bucket
-  const tinMat = new THREE.MeshStandardMaterial({ color: "#6a6358", metalness: 0.55, roughness: 0.62 });
+  const tinMat = new THREE.MeshStandardMaterial({ color: "#4e4a44", metalness: 0.7, roughness: 0.45 });
   const bucket = new THREE.Group();
   bucket.name = "well_bucket";
   bucket.position.set(0.32, bucketY, 0.0);
   const bucketBody = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.115, bucketH, 20, 1, true), tinMat));
-  bucketBody.material = new THREE.MeshStandardMaterial({ color: "#6a6358", metalness: 0.55, roughness: 0.62, side: THREE.DoubleSide });
+  bucketBody.material = new THREE.MeshStandardMaterial({ color: "#4e4a44", metalness: 0.7, roughness: 0.45, side: THREE.DoubleSide });
   bucket.add(bucketBody);
   const bucketBottom = new THREE.Mesh(new THREE.CircleGeometry(0.115, 20), tinMat);
   bucketBottom.rotation.x = Math.PI / 2;
@@ -340,10 +338,10 @@ function buildWell(
   handle.position.y = bucketH * 0.5;
   bucket.add(handle);
   // Rust blotches
-  const rustMat = new THREE.MeshStandardMaterial({ color: "#5a2e16", roughness: 0.95 });
+  const rustMat = new THREE.MeshStandardMaterial({ color: "#3a2214", roughness: 0.98 });
   for (let k = 0; k < 3; k++) {
     const blot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), rustMat);
-    blot.scale.set(1, 1.6, 0.25);
+    blot.scale.set(1.2, 1.8, 0.12);
     const a = k * 2.1 + 0.4;
     blot.position.set(Math.cos(a) * 0.135, -0.03 + k * 0.04, Math.sin(a) * 0.135);
     blot.lookAt(0, blot.position.y, 0);
@@ -873,6 +871,15 @@ function buildBananaPlant(leafTex: THREE.CanvasTexture): THREE.Group {
   const stemMat = new THREE.MeshStandardMaterial({ color: "#5f6f3a", roughness: 0.85 });
   const stem = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 1.7, 12), stemMat));
   stem.position.y = 0.85;
+  stem.rotation.z = 0.06;
+  // Sheath ridges on the pseudostem
+  const sheathMat = new THREE.MeshStandardMaterial({ color: "#4e5c30", roughness: 0.9 });
+  for (let i = 0; i < 4; i++) {
+    const sheath = new THREE.Mesh(new THREE.CylinderGeometry(0.1 + i * 0.012, 0.125 + i * 0.012, 0.42, 12, 1, true), sheathMat);
+    sheath.position.y = 0.3 + i * 0.3;
+    sheath.rotation.y = i * 0.8;
+    plant.add(sheath);
+  }
   plant.add(stem);
   const leafMat = new THREE.MeshStandardMaterial({
     map: leafTex,
@@ -882,14 +889,16 @@ function buildBananaPlant(leafTex: THREE.CanvasTexture): THREE.Group {
     color: "#b8c8b0",
   });
   const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex, alphaTest: 0.5 });
+  // yaw, droop (rad), length. Leaves fan toward +x / -z / +z (away from the acting area at x < 1);
+  // the short -x blade only reaches over an OTS camera placed near (1.5, 1.3, 2.9).
   const leafSpecs: Array<[number, number, number]> = [
-    // yaw, droop (rad), length
-    [2.58, 1.75, 2.1],
-    [2.95, 1.55, 2.0],
-    [-2.3, 1.3, 1.8],
-    [-1.2, 1.1, 1.7],
-    [0.4, 1.2, 1.7],
-    [1.5, 1.6, 1.6],
+    [2.92, 1.6, 0.8],
+    [2.92, 2.3, 0.9],
+    [0.2, 1.05, 1.8],
+    [0.95, 1.3, 1.7],
+    [1.6, 1.15, 1.9],
+    [-0.5, 1.35, 1.6],
+    [-1.2, 1.0, 1.5],
   ];
   for (const [yaw, droop, len] of leafSpecs) {
     const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.62, len), leafMat);
@@ -897,7 +906,7 @@ function buildBananaPlant(leafTex: THREE.CanvasTexture): THREE.Group {
     leaf.customDepthMaterial = depthMat;
     leaf.castShadow = true;
     const holder = new THREE.Group();
-    holder.position.y = 1.65;
+    holder.position.y = 1.7;
     holder.rotation.y = yaw;
     holder.rotation.z = -droop;
     holder.add(leaf);
@@ -943,7 +952,7 @@ export function buildBarangayNightEnvironment(): BuiltEnvironment {
   const roadPBR = createDirtRoadPBR(8, 8);
   const stonePBR = createStackedStonePBR(3, 1);
   const darkWoodPBR = createWoodPlankPBR("#4a3424", "#1e120a", 1, 1);
-  const yeroRustPBR = createCorrugatedMetalPBR("#5f6468", 0.75, 3, 1);
+  const yeroRustPBR = createCorrugatedMetalPBR("#5f6468", 0.55, 3, 1);
   const yeroDarkPBR = createCorrugatedMetalPBR("#2e3236", 0.12, 8, 1);
   const sawaliPBR = createSawaliPBR(3, 2);
   const bambooPBR = createBambooPolePBR("#b09a5c", 1, 3);
@@ -1119,7 +1128,7 @@ export function buildBarangayNightEnvironment(): BuiltEnvironment {
   group.add(palm2);
 
   const banana = buildBananaPlant(leafTex);
-  banana.position.set(1.9, 0, 1.6);
+  banana.position.set(1.55, 0, 1.15);
   banana.rotation.y = 0;
   group.add(banana);
 
@@ -1165,7 +1174,7 @@ export function buildBarangayNightEnvironment(): BuiltEnvironment {
 
   // 6. Lighting
   const keyLightPos = new THREE.Vector3(-4.0, 8.0, -3.0);
-  const moonLight = new THREE.DirectionalLight("#9db4ff", 2.4);
+  const moonLight = new THREE.DirectionalLight("#9db4ff", 2.6);
   moonLight.name = "moon_light";
   moonLight.position.copy(keyLightPos);
   moonLight.target.position.set(0.3, 0.6, 0.2);
