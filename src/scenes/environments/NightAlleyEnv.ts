@@ -139,12 +139,17 @@ function makeGlowTexture(): THREE.CanvasTexture {
   const g = c.getContext("2d")!;
   g.fillStyle = "#000";
   g.fillRect(0, 0, 256, 256);
-  const gr = g.createRadialGradient(118, 150, 4, 128, 140, 110);
+  const gr = g.createRadialGradient(128, 150, 2, 128, 150, 46);
   gr.addColorStop(0, "rgba(255,255,255,1)");
-  gr.addColorStop(0.3, "rgba(200,200,200,0.75)");
+  gr.addColorStop(0.45, "rgba(150,150,150,0.6)");
   gr.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = gr;
   g.fillRect(0, 0, 256, 256);
+  // the phone screen itself, a soft bright rectangle pressed against the plastic
+  g.filter = "blur(4px)";
+  g.fillStyle = "#ffffff";
+  g.fillRect(116, 132, 24, 40);
+  g.filter = "none";
   const t = new THREE.CanvasTexture(c);
   return t;
 }
@@ -155,11 +160,11 @@ function buildBag(): { group: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhys
   const glowTex = makeGlowTexture();
   const mat = new THREE.MeshPhysicalMaterial({
     color: "#0e0e12",
-    roughness: 0.3,
+    roughness: 0.42,
     metalness: 0.0,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.12,
-    envMapIntensity: 1.6,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.25,
+    envMapIntensity: 1.1,
     emissive: new THREE.Color("#8fd8ff"),
     emissiveMap: glowTex,
     emissiveIntensity: 0,
@@ -169,7 +174,7 @@ function buildBag(): { group: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhys
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const r = rand32(77);
   const bumps: Array<[THREE.Vector3, number]> = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 14; i++) {
     bumps.push([new THREE.Vector3(r() - 0.5, r() - 0.3, r() - 0.5).normalize(), 0.012 + r() * 0.02]);
   }
   const v = new THREE.Vector3();
@@ -179,7 +184,11 @@ function buildBag(): { group: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhys
     let d = 0;
     for (const [b, a] of bumps) d += a * Math.pow(Math.max(0, n.dot(b)), 6);
     // fine wrinkles
-    d += 0.004 * Math.sin(n.x * 38 + n.y * 21) * Math.sin(n.z * 33 - n.y * 17);
+    d += 0.007 * Math.sin(n.x * 38 + n.y * 21) * Math.sin(n.z * 33 - n.y * 17);
+    d += 0.005 * Math.sin(n.x * 71 - n.z * 45 + n.y * 13) * Math.cos(n.y * 52 + n.x * 9);
+    // vertical folds pulled toward the knot
+    const ang = Math.atan2(n.z, n.x);
+    d -= 0.012 * Math.max(0, n.y) * Math.pow(Math.abs(Math.sin(ang * 4.0 + n.y * 2.0)), 6);
     v.addScaledVector(n, d);
     // sag: widen bottom, flatten on ground, pinch top toward the neck
     if (v.y < 0) {
@@ -213,8 +222,8 @@ function buildBag(): { group: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhys
     ear.castShadow = true;
     group.add(ear);
   }
-  const light = new THREE.PointLight("#9fdcff", 0, 3.2, 2);
-  light.position.set(0.05, 0.2, 0.25);
+  const light = new THREE.PointLight("#cfeeff", 0, 2.4, 2);
+  light.position.set(0.0, 0.04, 0.42);
   group.add(light);
   group.position.copy(BAG_SPOT);
   group.rotation.y = 0.5;
@@ -729,8 +738,8 @@ export function buildNightAlleyEnvironment(): NightAlleyEnv {
       const j = (k: number) => Math.sin(frame * k) * b;
       bag.group.position.set(BAG_SPOT.x + j(9.1) * 0.006, BAG_SPOT.y + Math.abs(j(13.7)) * 0.004, BAG_SPOT.z + j(7.3) * 0.005);
       bag.group.rotation.set(j(11.3) * 0.03, 0.5 + j(5.9) * 0.04, j(8.7) * 0.03);
-      bag.mat.emissiveIntensity = 0.75 * o.bagGlow;
-      bag.light.intensity = 1.6 * o.bagGlow;
+      bag.mat.emissiveIntensity = 1.1 * o.bagGlow;
+      bag.light.intensity = 0.55 * o.bagGlow;
     }
   };
 

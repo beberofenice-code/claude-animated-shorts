@@ -544,12 +544,12 @@ export function drawHairBack2D(ctx: CanvasRenderingContext2D, color: string, hx:
   ctx.beginPath();
   ctx.ellipse(hx, hy, rx * 0.985, ry * 0.985, 0, 0, Math.PI * 2);
   ctx.clip();
-  ctx.fillStyle = "#EDE8E2";
+  ctx.fillStyle = "#C9C2BA";
   ctx.beginPath();
-  ctx.moveTo(hx - rx * 0.42, hy + ry);
-  ctx.quadraticCurveTo(hx - rx * 0.36, hy + ry * 0.62, hx - rx * 0.1, hy + ry * 0.7);
-  ctx.quadraticCurveTo(hx, hy + ry * 0.6, hx + rx * 0.1, hy + ry * 0.7);
-  ctx.quadraticCurveTo(hx + rx * 0.36, hy + ry * 0.62, hx + rx * 0.42, hy + ry);
+  ctx.moveTo(hx - rx * 0.34, hy + ry);
+  ctx.quadraticCurveTo(hx - rx * 0.3, hy + ry * 0.78, hx - rx * 0.08, hy + ry * 0.82);
+  ctx.quadraticCurveTo(hx, hy + ry * 0.76, hx + rx * 0.08, hy + ry * 0.82);
+  ctx.quadraticCurveTo(hx + rx * 0.3, hy + ry * 0.78, hx + rx * 0.34, hy + ry);
   ctx.closePath();
   ctx.fill();
   ctx.lineWidth = OW * 0.45;
