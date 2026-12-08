@@ -1,49 +1,50 @@
 # Claude Animated Shorts
 
-Production toolkit and reusable **Blender 4.2+ EEVEE Next** pipeline for creating **~35-second vertical (`720×1280`, 30 fps CFR) Hybrid 2.5D animated story shorts**: oversized crisp white oval-head stickman characters with uniform black inverted-hull outlines inside realistic 3D PBR worlds (Poly Haven & AmbientCG CC0 HDRIs/textures/models, glossy clearcoat vehicles, reusable 3D car cockpits, granular PBR asphalt with `wet_road` puddle reflections, Geometry Nodes 3D grass tufts, layered translucent leaf-cluster tree canopies, AgX tone mapping + Compositor Fog Glow bloom), **ElevenLabs `eleven_v4`** narration, **BS.1770-4 (`-14 LUFS`)** procedural music & SFX, and **FFmpeg** assembly with optional diegetic HUD (`● REC`, timestamp, `MPH`) and centered lower-third `1–3` word bold outlined captions.
+Fast **Three.js + Remotion** vertical (`720×1280`, `50 s` / `1,500` frames, `30 fps` CFR) animated story shorts pipeline built for **100% visual accuracy to the "2D minimalist outlined characters inside detailed, realistically lit 3D worlds" aesthetic**:
+
+- **High-DPI 2D Character Rig in 3D Space (`src/characters/`):** `1.12:1` white oval heads with thick uniform `#141418` outlines (`~7%` of head radius) and soft directional edge shading, zero-neck rounded pill torsos (`0.70 × headW`, `1.15 × headH`), crisp 2D outfit/hair/hat/sunglasses library, thin uniform `#18181C` 2-bone IK/FK stick limbs with small round black ball hands and angled `35–45°` L-bend feet, rapid expression & phoneme (`A/E/O/M/rest`) swaps, continuous micro-animation, and **real 3D cast shadows** onto floors and furniture.
+- **Strict Visual Split & Bokeh 3D Worlds (`src/scenes/`):** Detailed PBR 3D rooms, clearcoat cars, hex LED ceilings, volumetric window sunbeams, and glowing gold props with **ZERO outlines on 3D environments**, paired with two-pass **Thin-Lens Bokeh Depth of Field**, **Selective HDR Bloom**, and **ACES Filmic** tone mapping.
+- **Fast-Paced Camera Director, Audio & Captions (`src/scenes/cameraDirector.ts`, `templates/audio/`, `src/overlays/`):** Rapid `1.5–3.5 s` cuts (`15–22` shots per 50s Short), low Dutch angles (`3°–8°`), foreground-prop OTS, continuous push-ins & handheld drift, **ElevenLabs `eleven_v4`** narration + **`-14.0 LUFS`** score & frame-synced SFX, and centered lower-third `1–2` word bold white outlined captions.
 
 ## Locked Default Delivery Spec (`pipeline.config.json`)
-- **Renderer:** Blender 4.2+ LTS EEVEE Next (`16–20` samples, raytracing + GTAO + `AgX` + `Glare (FOG_GLOW)`)
+- **Renderer:** Three.js + Remotion (`@remotion/three`, `@react-three/fiber`, `@react-three/postprocessing`, `postprocessing`)
 - **Resolution:** `720×1280` (9:16 vertical 720p)
-- **Duration:** `35 s` (`1,050` frames; target `~33–37 s`, `~85–95` spoken words)
-- **Frame rate:** `30 fps` constant frame rate (`CFR`, `-fps_mode cfr`)
+- **Duration:** `50 s` (`1,500` frames; target `47–53 s`, `~125–145` spoken words)
+- **Frame Rate:** `30 fps` constant frame rate (`CFR`, `-fps_mode cfr`)
 - **Audio:** `-14.0 LUFS` integrated / `-1.2 dBTP` true peak (`48 kHz` stereo -> `256 kbps` AAC)
-- **Captions:** Centered lower-third, `1–3` words per beat, bold white sans-serif with heavy black outline
+- **Captions:** Centered lower-third, `1–2` words per beat, bold white sans-serif with thick black outline & shadow
 
-## Verification Stills (Blender 4.2 EEVEE Next, 720×1280 @ 16 samples)
-| `daylight_vivid` (Through-Windshield Quarter) | `dusk_purple_gold` (Low Rear-Quarter Highway) | `rain_overcast` (Cockpit OTS + Wet Road + HUD) |
+## Verification Stills (Three.js + Remotion, 720×1280)
+| Night Garage Two-Shot (Hex LED Bloom + Car + DOF) | Sitting Coffee Room (Bent Knees + Window Sunbeam) | Dusk Foreground Trio (Gold Bloom + Bokeh BG) |
 | :---: | :---: | :---: |
-| ![Daylight Cockpit](test_renders/blender_daylight_cockpit.jpg) | ![Dusk Highway](test_renders/blender_dusk_highway.jpg) | ![Rain Wet Road](test_renders/blender_rain_wetroad.jpg) |
+| ![Garage Two-Shot](test_renders/v2_garage_two_shot.jpg) | ![Sitting Coffee Room](test_renders/v2_sitting_coffee_room.jpg) | ![Dusk Foreground Trio](test_renders/v2_dusk_foreground_trio.jpg) |
 
 ## Repository Structure
 | Path | What it is |
 |---|---|
-| `tools/setup_blender.sh` | Idempotent Linux x64 Blender 4.2 LTS installer, headless OpenGL/EGL/Mesa/X11/FFmpeg setup, and 1-frame EEVEE Next smoke verifier |
-| `tools/fetch_assets.py` | CC0 HDRI, PBR texture, and 3D model fetcher (Poly Haven, AmbientCG, Poly Pizza/URLs, local libraries) cached in `.asset_cache/` |
-| `blender/` | Core Blender 4.2+ pipeline: `rig_stickman.py`, `vehicles.py`, `environments.py`, `lighting_presets.py`, `materials.py`, `tex2d.py`, `overlays.py`, `scene_showcase.py`, `render_short.py`, `assemble_video.py` |
-| `templates/starter/` | Blender starter short (`story_starter.py`, `pipeline.config.json`, `SCRIPT.md`) |
-| `templates/scripts/` | `gen_voice_v4.py`, `export_timeline.py`, `render_blender.py`, `assemble_ffmpeg.py`, `make_review_grid.py`, `short_qa.py`, `stitch_2k.py` |
-| `templates/audio/` | `timeline.json`-driven BS.1770-4 `-14.0 LUFS` mixer (`mix.py`), procedural score (`music.py`), frame-locked SFX (`sfx.py`) |
-| `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `pipeline.config.json` | Complete production skill rules, strict visual split (`ZERO` world outlines), shot-variety grammar & locked specs |
-| `references/` | `STYLE_BIBLE.md`, quantitative look-match reports, reference frames & contact sheets (private style study only) |
+| `src/characters/` | High-DPI 2D character rig in 3D space: `CharacterRig2D.ts`, `characterCanvas.ts`, `poseSolver.ts` (2-bone IK/FK + micro-anim + lip-sync), `wardrobe.ts`, `expressions.ts`, `types.ts` |
+| `src/scenes/` | PBR texture/PMREM generators (`pbrTextures.ts`), Bokeh DOF + Selective Bloom + ACES (`postfx.tsx`), Camera Director (`cameraDirector.ts`), detailed 3D environments (`environments/GarageEnv.ts`, `MoodyRoomEnv.ts`, `DuskGoldMineEnv.ts`), `StarterShort.tsx`, `starterStory.ts`, `VerificationShowcase.tsx` |
+| `src/overlays/` | Centered lower-third `1–2` word `PopCaptions` and optional diegetic `CameraHUD` (`OverlayLayer.tsx`) |
+| `templates/scripts/` | `render.mjs`, `export_timeline.mjs`, `stitch_2k.py`, `short_qa.py`, `gen_voice_v4.py`, `make_review_grid.py` |
+| `templates/audio/` | `timeline.json`-driven BS.1770-4 `-14.0 LUFS` mixer (`mix.py`), procedural score (`music.py`), frame-synced SFX (`sfx.py`) |
+| `templates/starter/` | Ready-to-copy starter config & script (`SCRIPT.md`, `pipeline.config.json`, `package.json`) |
+| `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `references/STYLE_BIBLE.md` | Production rules, character specs, strict visual split, camera grammar & locked specs |
 
 ## Quick Start
 ```bash
-# 1. Install Blender 4.2 LTS + system libs and cache CC0 starter HDRIs/PBR textures/models
-bash tools/setup_blender.sh
-python3 tools/fetch_assets.py --starter-pack
+# 1. Install Node/Remotion dependencies & verify Chrome, FFmpeg, and Python audio/QA libs
+bash env-setup.sh
 
-# 2. Verify headless Blender invocation (always keep -b and optional .blend BEFORE -P)
-./tools/blender/blender -b -P blender/scene_showcase.py -- --samples 16
+# 2. Typecheck & render the 3 canonical 720x1280 verification stills
+npm run typecheck
+npm run stills:verify
 
-# 3. Generate ElevenLabs eleven_v4 voice + word timings (~85-95 words -> ~35 s)
-python3 templates/scripts/gen_voice_v4.py --script templates/starter/SCRIPT.md --out-dir voice --model eleven_v4 --speed 1.15
-
-# 4. Export timeline, render stills gate, mix -14 LUFS audio, render shots & assemble 720p CFR MP4
-python3 templates/scripts/export_timeline.py --story templates/starter/story_starter.py --out-dir out/starter
-python3 templates/scripts/render_blender.py --story templates/starter/story_starter.py --mode stills --samples 16
+# 3. Export 50s timeline (18 shots, 1500 frames) & synthesize -14.0 LUFS audio mix
+node templates/scripts/export_timeline.mjs --story src/scenes/starterStory.ts --out out/starter/timeline.json
 python3 templates/audio/mix.py --timeline out/starter/timeline.json --out audio/mix.wav
-python3 templates/scripts/render_blender.py --story templates/starter/story_starter.py --mode render-shots --audio audio/mix.wav --samples 16
+
+# 4. Render per-shot chunks & stitch 720x1280 30fps CFR MP4 + run QA gate
+node templates/scripts/render.mjs render-shots --comp StarterShort --timeline out/starter/timeline.json --audio audio/mix.wav --out out/starter/starter-720p.mp4
 python3 templates/scripts/short_qa.py out/starter/starter-720p.mp4 out/starter/qa out/starter/shots_qa.json
 ```
 

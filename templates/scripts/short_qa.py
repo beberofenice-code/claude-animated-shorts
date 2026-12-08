@@ -24,12 +24,12 @@ v = next(s for s in pr["streams"] if s["codec_type"] == "video")
 au = [s for s in pr["streams"] if s["codec_type"] == "audio"]
 dur_s = float(pr["format"]["duration"])
 is_cfr = v.get("r_frame_rate") == v.get("avg_frame_rate")
-spec_ok = (v["width"], v["height"]) == (720, 1280) and is_cfr and v["r_frame_rate"] in ("30/1", "30") and 33.0 <= dur_s <= 37.0
+spec_ok = (v["width"], v["height"]) == (720, 1280) and is_cfr and v["r_frame_rate"] in ("30/1", "30") and 47.0 <= dur_s <= 53.0
 audio_str = ", ".join(f"{s['codec_name']} {s['sample_rate']} Hz {s['channels']}ch" for s in au) if au else "NONE"
 R.append(
     f"SPECS {v['width']}x{v['height']} r={v['r_frame_rate']} avg={v.get('avg_frame_rate')} "
     f"({'CFR' if is_cfr else 'VFR!'}), {v.get('nb_frames')} frames, {dur_s:.3f} s "
-    f"[default 720x1280 30fps CFR 33-37s: {'OK' if spec_ok else 'CUSTOM'}]; audio: {audio_str}"
+    f"[default 720x1280 30fps CFR 47-53s (50s): {'OK' if spec_ok else 'CUSTOM'}]; audio: {audio_str}"
 )
 if au:
     e = run("ffmpeg", "-i", vid, "-map", "0:a:0", "-af", "ebur128=peak=true", "-f", "null", "-").stderr

@@ -1,22 +1,22 @@
-# AGENTS.md — Agent Execution Guide for Blender 4.2+ EEVEE Next Shorts
+# AGENTS.md — Agent Execution Guide for Three.js + Remotion 2D-in-3D Shorts
 
 ## Environment Bootstrap
-1. Run `bash tools/setup_blender.sh` (idempotent; installs Blender 4.2 LTS into `./tools/blender/` + required headless OpenGL/EGL/Mesa/X11/FFmpeg system libraries and verifies a 1-frame EEVEE Next smoke test).
-2. Run `python3 tools/fetch_assets.py --starter-pack` to cache CC0 Poly Haven / AmbientCG HDRIs, PBR textures, and 3D models into `.asset_cache/`.
+1. Run `bash env-setup.sh` (verifies Node.js 18+, installs npm packages, verifies Chrome/Chromium, FFmpeg, and Python 3.10+ with `numpy`/`scipy`/`pillow`).
+2. Run `npm run typecheck` to verify TypeScript strict compilation (`tsc --noEmit`).
+3. Render verification stills anytime with `npm run stills:verify` (`node templates/scripts/render.mjs verify-stills --rebundle`).
 
 ## Locked Default Delivery Specs (`pipeline.config.json`)
-- **Resolution:** `720x1280` (9:16 vertical)
-- **Duration:** `35 seconds` (`1,050` frames; target `33–37 s`, `~85–95` spoken words)
-- **Frame Rate:** `30 FPS` constant frame rate (`CFR`)
-- **EEVEE Next Samples:** `16–20` (default `16`)
-- **Color Management:** `AgX` (`AgX - Medium High Contrast`) + Compositor `Glare (FOG_GLOW)` + EEVEE Next raytracing & GTAO
-- **Audio:** `-14.0 LUFS` integrated / `-1.2 dBTP` true peak (`48 kHz` stereo -> `256 kbps` AAC)
-- **Captions & HUD:** Centered lower-third `1–3` word bold white outlined captions + optional diegetic HUD (`● REC`, timestamp, `MPH`) composited in FFmpeg/Pillow assembly (`blender/assemble_video.py`).
+- **Renderer:** Fast **Three.js + Remotion** (`@remotion/three`, `@react-three/fiber`, `@react-three/postprocessing`, `postprocessing`)
+- **Resolution:** `720×1280` (9:16 vertical)
+- **Duration:** `50 seconds` (`1,500` frames; target `47–53 s`, `~125–145` spoken words)
+- **Frame Rate:** `30 FPS` constant frame rate (`CFR`, enforced via FFmpeg `-fps_mode cfr`)
+- **Post-Processing:** Two-pass Thin-Lens Bokeh Depth of Field + Selective HDR Bloom (`threshold >= 1.15`) + ACES Filmic tone mapping
+- **Audio:** `-14.0 LUFS` integrated / `-1.2 dBTP` true peak (`48 kHz` stereo -> `256 kbps` AAC), mixing voiceover + music + frame-synced SFX (cut whooshes, footsteps, prop clinks, room tone)
+- **Captions & HUD:** Centered lower-third `1–2` word bold white sans-serif captions with thick black outline & shadow + optional diegetic HUD (`src/overlays/OverlayLayer.tsx`)
 
 ## Mandatory Architectural Guardrails
-1. **Invocation Order:** Always pass `-b` and optional `.blend` **before** `-P script.py`:
-   `./tools/blender/blender -b -P blender/render_short.py -- ...`
-2. **Strict Visual Split:** Zero inverted-hull/Freestyle/Line Art/toon outlines on environments, vehicles, roads, buildings, trees, grass, or props. Inverted-hull outlines belong strictly to `StickmanRig25D` characters and small held character props.
-3. **Real CC0 Assets:** Use `tools/fetch_assets.py` + `blender/materials.py` to wire downloaded PBR maps (`Albedo`, `Roughness`, `Normal`, `Displacement`, `AO`) into `Principled BSDF`. Never build environments from untextured primitive blocks.
-4. **Shot Variety:** Every short must rotate camera angles (`through_windshield_quarter`, `low_wheel_bumper`, `dashboard_pov`, `interior_ots`, `high_angle`, `micro_prop_closeup`) with continuous creeping motion (`push_k >= 0.0018/f`).
-5. **Security & Git Hygiene:** Never log/echo API keys; verify `git remote -v` targets only `beberofenice-code/claude-animated-shorts`; never commit `./tools/blender/`, `.asset_cache/`, `*.blend1`, or temporary frame directories.
+1. **High-DPI 2D Characters in 3D Space (`src/characters/`):** Render characters via `CharacterRig2D` (`900×1350` 2D vector canvas on camera-facing cards with light-aligned real 3D shadow casters). Never use low-poly 3D spheres or cylinders. Keep `1.12:1` white oval heads (`#141418` outline `~7%` of head radius), zero-neck pill torsos (`0.70 × headW`, `1.15 × headH`), thin `#18181C` 2-bone IK stick limbs, small round black ball hands, and `35–45°` L-bend feet.
+2. **Strict Visual Split (`src/scenes/`):** Bold `#141418` 2D outlines belong strictly to characters and small held character props. 3D rooms, vehicles, bridges, mines, walls, furniture, and props must **NEVER** have black cartoon outlines.
+3. **Detailed 3D PBR Worlds & Bokeh Contrast:** Wire procedural PBR albedo/roughness/normal maps (`src/scenes/pbrTextures.ts`), PMREM reflections, shadow-casting directional key lights, hemisphere fill, and warm practical point lights (hex garage LEDs, lanterns, window sunbeams, torches). Use Thin-Lens Bokeh DOF so sharp foreground 2D characters pop cleanly against blurred 3D backgrounds.
+4. **Fast-Paced Camera Director (`src/scenes/cameraDirector.ts`):** Cut every `1.5–3.5 seconds` (`15–22` shots per 50s Short) rotating `low_dutch` (`3°–8°`), `foreground_ots`, `two_shot`, `closeup_reaction`, `medium_action`, and `wide_establish` with continuous push-ins, handheld drift, and SFX-synced shakes.
+5. **Security & Git Hygiene:** Never log/echo API keys or key prefixes; verify `git remote -v` targets only `beberofenice-code/claude-animated-shorts` (never upstream `mromidev/claude-animated-shorts`); never commit `node_modules/`, `.remotion-bundle/`, `out/`, or temporary frame directories.

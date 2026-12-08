@@ -4,10 +4,6 @@ __pycache__/
 node_modules/
 .remotion-bundle/
 out/
-tools/blender/
-.asset_cache/
-*.blend1
-*.blend2
 temp_frames/
 frames_tmp/
 render_tmp/
