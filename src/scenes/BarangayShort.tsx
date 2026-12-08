@@ -168,13 +168,15 @@ const YARD_LIGHT: LightShading2D = {
   ambientBlend: 0.14,
 };
 const ANINO_LIGHT: LightShading2D = {
-  lightAngleDeg: -120,
-  litColor: "#000000",
+  lightAngleDeg: -60, // the well lantern grazes the shadow's right edge from above
+  litColor: "#2a1a10",
   shadowColor: "#000000",
-  headShadeStrength: 0.0,
-  torsoShadeStrength: 0.0,
-  ambientTint: "#000000",
-  ambientBlend: 0.93,
+  headShadeStrength: 0.55,
+  torsoShadeStrength: 0.7,
+  rimColor: "#ffb062",
+  rimStrength: 1.0,
+  ambientTint: "#05060a",
+  ambientBlend: 0.74,
 };
 
 const frameHash = (f: number, salt = 0) => {
