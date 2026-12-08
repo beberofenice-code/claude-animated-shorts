@@ -1,8 +1,8 @@
 # Audio Mix & Cue Sheet
 - Duration: 50.000 s (2400000 samples @ 48000 Hz stereo 24-bit)
 - Integrated Loudness: -14.07 LUFS (target -14.0 LUFS)
-- LRA: 1.82 LU | True Peak: -1.20 dBTP | Max Limiter GR: -4.68 dB
-- Stems: voice=-14.34 LUFS, music=-24.97 LUFS, sfx=-26.29 LUFS
+- LRA: 1.80 LU | True Peak: -1.20 dBTP | Max Limiter GR: -4.67 dB
+- Stems: voice=-14.33 LUFS, music=-24.96 LUFS, sfx=-26.65 LUFS
 
 ## Music Sections
 - `hook`  0.00s -  2.20s (target -10.2 LU rel voice, gain -9.4 dB)
@@ -31,7 +31,7 @@
 - `t=22.007s` (f0660) cut_10_whoosh (gain=0.48, pan=-0.18)
 - `t=23.333s` (f0700) water_swirl (gain=0.60, pan=+0.05)
 - `t=24.740s` (f0742) cut_11_whoosh (gain=0.48, pan=+0.18)
-- `t=26.400s` (f0792) glass_shatter (gain=0.95, pan=-0.05)
+- `t=26.400s` (f0792) glass_shatter (gain=0.70, pan=-0.05)
 - `t=26.540s` (f0796) cut_12_whoosh (gain=0.48, pan=-0.18)
 - `t=26.600s` (f0798) snap_transition_hall (gain=0.88, pan=+0.00)
 - `t=29.940s` (f0898) cut_13_whoosh (gain=0.48, pan=+0.18)
