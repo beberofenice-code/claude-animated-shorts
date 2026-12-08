@@ -63,14 +63,14 @@ for i in range(len(diff)):
         run_start = None
 R.append(f"FRAMES {n}; black {black[:20]}; unplanned white {white[:20]}; frozen spans >=12f {frozen[:20]}")
 R.append(f"POPS (unplanned frame-diff spikes > 3x local median): {pops[:40]}")
-# Corrupted single frames (renderer glitches: a frame that differs strongly from BOTH neighbours while the
-# neighbours agree with each other). Catches the swangle multi-tab "tiled / squashed partial render" defect.
-Lg = L.reshape(n, H, W)
-glitch = []
-for i in range(1, n - 1):
-    dp = np.abs(Lg[i] - Lg[i - 1]).mean(); dn = np.abs(Lg[i] - Lg[i + 1]).mean(); dpn = np.abs(Lg[i - 1] - Lg[i + 1]).mean()
-    if dp > 0.08 and dn > 0.08 and dpn < 0.025: glitch.append(i)
-R.append(f"GLITCH FRAMES (isolated outliers vs both neighbours; must be []): {glitch[:40]}{' ...' if len(glitch) > 40 else ''} -> {'OK' if not glitch else 'FAIL'}")
+# Corrupted single frames (renderer glitches: a frame whose STRUCTURE matches neither neighbour while the
+# neighbours match each other). Uses mean/std-normalised correlation so planned single-frame light flickers
+# (global brightness changes) pass, but the swangle multi-tab "tiled / squashed partial render" defect fails.
+Lg = L.reshape(n, -1)
+Ln = (Lg - Lg.mean(1, keepdims=True)) / (Lg.std(1, keepdims=True) + 1e-4)
+corr = lambda a, b: float((Ln[a] * Ln[b]).mean())
+glitch = [i for i in range(1, n - 1) if corr(i, i - 1) < 0.6 and corr(i, i + 1) < 0.6 and corr(i - 1, i + 1) > 0.9]
+R.append(f"GLITCH FRAMES (structural outliers vs both neighbours; must be []): {glitch[:40]}{' ...' if len(glitch) > 40 else ''} -> {'OK' if not glitch else 'FAIL'}")
 R.append(f"MOTION mean diff {diff.mean():.2f}; frames with diff<0.3 (held): {int((diff < 0.3).sum())} ({(diff < 0.3).mean() * 100:.0f}%)")
 
 R.append("\nPER SHOT  (luma mean / std / p2 / p98 / saturation mean, medians over the shot)")
