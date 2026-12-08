@@ -25,7 +25,7 @@ export const SHOTS: DirectorShot[] = [
   // 1 hook: two-shot in the hall — "Hindi na maalala ni Frank ang mukha ni Mela."
   { id: 1, a: 0, b: 80, scene: "hall", angleType: "low_dutch", posFrom: [0.2, 0.95, 4.25], posTo: [0.08, 1.02, 3.7], lookFrom: [0.06, 1.28, 0.3], lookTo: [0.06, 1.3, 0.3], fov: 42, dutchDeg: 5, bokehStrength: 10, focusPoint: [0.05, 1.35, 0.33], label: "hook_two_shot" },
   // 2 Frank CU — "Matagal na ba tayong magkakilala?"
-  { id: 2, a: 80, b: 138, scene: "hall", angleType: "closeup_reaction", posFrom: [-0.08, 1.42, 2.15], posTo: [-0.14, 1.43, 1.85], lookFrom: [-0.3, 1.3, 0.35], lookTo: [-0.3, 1.31, 0.35], fov: 34, dutchDeg: -3, bokehStrength: 14, focusPoint: [-0.3, 1.4, 0.35], label: "frank_cu_question" },
+  { id: 2, a: 80, b: 138, scene: "hall", angleType: "closeup_reaction", posFrom: [-0.08, 1.42, 2.6], posTo: [-0.14, 1.43, 2.3], lookFrom: [-0.3, 1.3, 0.35], lookTo: [-0.3, 1.31, 0.35], fov: 34, dutchDeg: -3, bokehStrength: 14, focusPoint: [-0.3, 1.4, 0.35], label: "frank_cu_question" },
   // 3 Mela pulls out the childhood photo
   { id: 3, a: 138, b: 232, scene: "hall", angleType: "two_shot", posFrom: [0.62, 1.22, 3.75], posTo: [0.5, 1.22, 3.3], lookFrom: [0.12, 1.08, 0.3], lookTo: [0.14, 1.06, 0.3], fov: 40, dutchDeg: -2.5, bokehStrength: 11, focusPoint: [0.42, 1.2, 0.3], label: "mela_shows_photo" },
   // 4 insert: Frank alone in the photo, empty space beside him
@@ -39,7 +39,7 @@ export const SHOTS: DirectorShot[] = [
   // 8 insert: extreme close on the girl at the end (Mela's face, the scar)
   { id: 8, a: 505, b: 556, scene: "insert", angleType: "closeup_reaction", posFrom: [GIRL.x, T + 0.26, GIRL.z + 0.13], posTo: [GIRL.x, T + 0.19, GIRL.z + 0.095], lookFrom: [GIRL.x, T, GIRL.z - 0.004], lookTo: [GIRL.x, T, GIRL.z - 0.006], fov: 34, dutchDeg: 3, handheldAmp: 0.002, bokehStrength: 4, focusPoint: [GIRL.x, T, GIRL.z], label: "insert_girl_cu" },
   // 9 Mela CU — "pati ang peklat sa kilay"
-  { id: 9, a: 556, b: 603, scene: "hall", angleType: "closeup_reaction", posFrom: [0.7, 1.45, 0.45], posTo: [0.76, 1.44, 0.18], lookFrom: [0.88, 1.28, -1.35], lookTo: [0.88, 1.29, -1.35], fov: 34, dutchDeg: 4, bokehStrength: 14, focusPoint: [0.9, 1.33, -1.35], label: "mela_cu_scar" },
+  { id: 9, a: 556, b: 603, scene: "hall", angleType: "closeup_reaction", posFrom: [0.7, 1.45, 0.85], posTo: [0.76, 1.44, 0.55], lookFrom: [0.88, 1.28, -1.35], lookTo: [0.88, 1.29, -1.35], fov: 34, dutchDeg: 4, bokehStrength: 14, focusPoint: [0.9, 1.33, -1.35], label: "mela_cu_scar" },
   // 10 insert: the photo flips — MELA / "Siya ang unang bumalik."
   { id: 10, a: 603, b: 676, scene: "insert", angleType: "medium_action", posFrom: [CP.x, T + 0.5, CP.z + 0.24], posTo: [CP.x, T + 0.42, CP.z + 0.2], lookFrom: [CP.x, T, CP.z - 0.01], lookTo: [CP.x, T, CP.z - 0.01], fov: 34, dutchDeg: -2, handheldAmp: 0.003, bokehStrength: 7, focusPoint: [CP.x, T, CP.z], label: "insert_photo_back" },
   // 11 low dutch two-shot behind the table
@@ -47,9 +47,9 @@ export const SHOTS: DirectorShot[] = [
   // 12 Tok. Tok. Tok. — the door from inside
   { id: 12, a: 724, b: 770, scene: "hall", angleType: "medium_action", posFrom: [-0.95, 1.5, 0.5], posTo: [-1.15, 1.45, 0.1], lookFrom: [-1.97, 1.15, -3.0], lookTo: [-1.97, 1.15, -3.0], fov: 38, dutchDeg: -3, shakeFrames: [727, 744, 755], shakeAmp: 0.03, bokehStrength: 8, focusPoint: [-1.97, 1.1, -3.0], label: "knock_door" },
   // 13 street: Mela at the window -> the old tanod under the lamp post, he waves
-  { id: 13, a: 770, b: 870, scene: "street", angleType: "wide_establish", posFrom: [1.3, 1.6, -12.6], posTo: [-0.6, 1.5, -10.6], lookFrom: [-0.2, 1.6, -4.5], lookTo: [-2.0, 1.45, -6.9], fov: 38, dutchDeg: -2, bokehStrength: 5, focusPoint: [-2.1, 1.35, -6.9], label: "street_tanod" },
+  { id: 13, a: 770, b: 870, scene: "street", angleType: "wide_establish", posFrom: [1.3, 1.6, -12.6], posTo: [-0.4, 1.5, -10.2], lookFrom: [-0.1, 1.6, -4.5], lookTo: [-2.75, 1.4, -6.6], fov: 38, dutchDeg: -2, bokehStrength: 5, focusPoint: [-2.9, 1.35, -6.6], label: "street_tanod" },
   // 14 the door opens: nobody there, a wet photo on the floor
-  { id: 14, a: 870, b: 935, scene: "hall", angleType: "low_dutch", posFrom: [-1.62, 1.1, -1.05], posTo: [-1.78, 1.02, -1.5], lookFrom: [-2.0, 0.7, -7.0], lookTo: [-2.0, 0.68, -7.0], fov: 40, dutchDeg: 4.5, bokehStrength: 6, focusPoint: [-1.9, 1.0, -7.2], label: "door_opens_empty" },
+  { id: 14, a: 870, b: 935, scene: "hall", angleType: "low_dutch", posFrom: [-1.9, 1.3, 0.3], posTo: [-1.94, 1.22, -0.35], lookFrom: [-1.95, 0.95, -7.0], lookTo: [-1.95, 0.9, -7.0], fov: 40, dutchDeg: 4, bokehStrength: 6, focusPoint: [-1.9, 1.0, -7.2], label: "door_opens_empty" },
   // 15 at the doorway, Mela holds the wet photo
   { id: 15, a: 935, b: 1010, scene: "street", angleType: "two_shot", posFrom: [-1.85, 1.4, -5.1], posTo: [-1.88, 1.38, -4.55], lookFrom: [-1.85, 1.22, -2.45], lookTo: [-1.85, 1.22, -2.45], fov: 36, dutchDeg: 2.5, bokehStrength: 10, focusPoint: [-1.8, 1.25, -2.45], label: "doorway_two_shot" },
   // 16 insert: the wet photo — the third person behind them
@@ -192,7 +192,7 @@ export function blocking(shotId: number, f: number): { frank: CharCue; mela: Cha
         mela: { visible: true, pos: [0.45, 0, -2.5], pose: "idle_relaxed", expr: "worried_grimace", facing: 0, lookX: -0.3 },
         tanod: {
           visible: true,
-          pos: [-2.1, 0, -6.9],
+          pos: [-2.9, 0, -6.6],
           pose: f >= 845 ? "point_or_present" : "idle_relaxed",
           expr: "deadpan_half_lid",
           facing: 0,
