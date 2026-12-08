@@ -46,5 +46,13 @@ Fast **Three.js + Remotion** rendering pipeline built for the viral **2D Minimal
 7. **Per-Shot Render & CFR Stitch:** `node templates/scripts/render.mjs render-shots --comp StarterShort --timeline out/starter/timeline.json --audio audio/mix.wav --out out/starter/starter-720p.mp4`
 8. **QA Gate:** `python3 templates/scripts/short_qa.py out/starter/starter-720p.mp4 out/starter/qa out/starter/shots_qa.json`
 
+## Story Moods, Ambience & Word-Synced Speakers
+- **Mood switch:** a story file may export `MUSIC_MOOD = "horror"` (default `"storybook"`). `export_timeline.mjs` writes it into `timeline.json` as `mood`; `music.py` then renders a drone/heartbeat/music-box horror score with per-section targets (`music_targets(tl)`: hook `-11`, scenes `-12.5`, finale `-9.5` dB) instead of the storybook score, and `sfx.py` lowers whoosh gain and raises room tone.
+- **Ambience beds:** `export const AMBIENCE = [{ kind: "crickets", a, b }, { kind: "store_hum", a, b }]` places looping beds per frame range (`crickets`/`exterior` -> night insects, `store`/`hum` -> fluorescent interior hum, anything else -> quiet interior).
+- **Horror SFX vocabulary (`SFX_EVENTS` kinds):** `KNOCK`, `WATER`/`LAGASLAS`, `TICK` ... `TICK_STOP` (accelerating clock train), `LIGHTS_OUT`/`FLUORO_DIE`, `LIGHTS_ON`, `WHISPER`/`BOSES`, `STING`/`REVEAL`, `DIRT_STEP`, `FOOTSTEP` — on top of the original `GOLD`/`MUG`/`CLINK`/`FLASH` set. `FLASH_FRAMES = []` disables white story flashes (hard cuts only).
+- **Word-synced speakers:** `node templates/scripts/words_to_ts.mjs --words voice/words.json --script SCRIPT.md --speakers narrator,mela,... --export STORY_WORDS --out src/scenes/storyWords.ts` emits `{ w, s, e, speaker, stress }` word timings so `evaluateMicroAnim` can lip-sync and head-bob only the character who is speaking.
+- **Mix with an explicit voice:** `python3 templates/audio/mix.py --timeline out/<slug>/timeline.json --voice voice/voice.wav --words voice/words.json --out audio/mix.wav` (the defaults point at `templates/`; pass both paths for a real short). A `>50 s` voice is time-stretched with `ffmpeg atempo` and `words.json` scaled by the same factor.
+- **Worked example:** `src/scenes/BarangayShort.tsx` + `barangayStory.ts` (Tagalog psychological-horror short: moonlit barangay street with a stone well, warm bahay-kubo interior, fluorescent sari-sari store; 22 shots, horror mood, 7 ambience beds).
+
 Style-reference rule:
 - `references/` holds private study material. Never upload, publish, or send it, never copy scripts/characters/shots verbatim, and never mention the reference channel name.

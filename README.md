@@ -19,14 +19,21 @@ Fast **Three.js + Remotion** vertical (`720×1280`, `50 s` / `1,500` frames, `30
 | :---: | :---: | :---: |
 | ![Garage Two-Shot](test_renders/v2_garage_two_shot.jpg) | ![Sitting Coffee Room](test_renders/v2_sitting_coffee_room.jpg) | ![Dusk Foreground Trio](test_renders/v2_dusk_foreground_trio.jpg) |
 
+## Finished Short: "Ang Barangay na Nakalimot — Ang Balon" (Tagalog horror, 50 s)
+| Moonlit Street & Well (hook) | Bahay-Kubo Interior (lights die) | Sari-Sari Store (the little girl) | The Inscription |
+| :---: | :---: | :---: | :---: |
+| ![Well hook](test_renders/barangay_well_hook.jpg) | ![Interior](test_renders/barangay_interior.jpg) | ![Store](test_renders/barangay_store.jpg) | ![Inscription](test_renders/barangay_inscription.jpg) |
+
+Composition `BarangayShort` (`src/scenes/BarangayShort.tsx`, 22 shots, horror music mood, ambience beds, word-synced speakers). Render it with the same pipeline as the starter, substituting `--comp BarangayShort --timeline out/barangay/timeline.json`.
+
 ## Repository Structure
 | Path | What it is |
 |---|---|
 | `src/characters/` | High-DPI 2D character rig in 3D space: `CharacterRig2D.ts`, `characterCanvas.ts`, `poseSolver.ts` (2-bone IK/FK + micro-anim + lip-sync), `wardrobe.ts`, `expressions.ts`, `types.ts` |
-| `src/scenes/` | PBR texture/PMREM generators (`pbrTextures.ts`), Bokeh DOF + Selective Bloom + ACES (`postfx.tsx`), Camera Director (`cameraDirector.ts`), detailed 3D environments (`environments/GarageEnv.ts`, `MoodyRoomEnv.ts`, `DuskGoldMineEnv.ts`), `StarterShort.tsx`, `starterStory.ts`, `VerificationShowcase.tsx` |
+| `src/scenes/` | PBR texture/PMREM generators (`pbrTextures.ts`), Bokeh DOF + Selective Bloom + ACES (`postfx.tsx`), Camera Director (`cameraDirector.ts`), detailed 3D environments (`environments/GarageEnv.ts`, `MoodyRoomEnv.ts`, `DuskGoldMineEnv.ts`), `BarangayNightEnv.ts`, `BahayInteriorEnv.ts`, `SariSariStoreEnv.ts`), `StarterShort.tsx`, `starterStory.ts`, `BarangayShort.tsx`, `barangayStory.ts` (Tagalog horror short, `MUSIC_MOOD = "horror"`), `VerificationShowcase.tsx` |
 | `src/overlays/` | Centered lower-third `1–2` word `PopCaptions` and optional diegetic `CameraHUD` (`OverlayLayer.tsx`) |
-| `templates/scripts/` | `render.mjs`, `export_timeline.mjs`, `stitch_2k.py`, `short_qa.py`, `gen_voice_v4.py`, `make_review_grid.py` |
-| `templates/audio/` | `timeline.json`-driven BS.1770-4 `-14.0 LUFS` mixer (`mix.py`), procedural score (`music.py`), frame-synced SFX (`sfx.py`) |
+| `templates/scripts/` | `render.mjs`, `export_timeline.mjs`, `stitch_2k.py`, `short_qa.py`, `gen_voice_v4.py`, `words_to_ts.mjs` (word timings -> per-speaker TS), `make_review_grid.py` |
+| `templates/audio/` | `timeline.json`-driven BS.1770-4 `-14.0 LUFS` mixer (`mix.py`), procedural score with `storybook`/`horror` moods (`music.py`), frame-synced SFX + ambience beds (`sfx.py`) |
 | `templates/starter/` | Ready-to-copy starter config & script (`SCRIPT.md`, `pipeline.config.json`, `package.json`) |
 | `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `references/STYLE_BIBLE.md` | Production rules, character specs, strict visual split, camera grammar & locked specs |
 
