@@ -36,6 +36,17 @@ def build_sections(tl):
     t_store = next((s["a"] for s in shots if s["scene"] == "store"), 0) / fps
     t_forest = next((s["a"] for s in shots if s["scene"] == "forest"), 0) / fps
     t_well = next((s["a"] for s in shots if s["scene"] == "wellroom"), 0) / fps
+    if t_store <= 0 and t_forest <= 0:
+        # Short opens directly in the forest (no store/bedroom act): unease up to the well room,
+        # dread through the revelations, climax over the last ~25 %.
+        t_open = shots[0]["b"] / fps
+        t_climax = max(t_well + 1.0, dur * 0.74)
+        return [
+            ("cold_open", 0.0, t_open),
+            ("unease", t_open, t_well),
+            ("dread", t_well, t_climax),
+            ("climax", t_climax, dur),
+        ]
     return [
         ("cold_open", 0.0, t_store),
         ("unease", t_store, t_forest),

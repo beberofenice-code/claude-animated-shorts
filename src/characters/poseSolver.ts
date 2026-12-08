@@ -260,7 +260,7 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
     const propPt = rotatePoint([propCenterX, propCenterY], hipCenter, leanRad);
 
     const gripHalfW =
-      held === "clipboard" ? 36 : held === "rod" ? 32 : held === "wooden_box" ? 50 : held === "salt_bowl" ? 34 : held === "photo" ? 30 : 25;
+      held === "clipboard" ? 36 : held === "rod" ? 32 : held === "wooden_box" ? 50 : held === "salt_bowl" ? 34 : held === "photo" ? 30 : held === "notebook" ? 38 : 25;
     const leftGrip: P2 = [propPt[0] - gripHalfW, propPt[1] + 8];
     const rightGrip: P2 = [propPt[0] + gripHalfW, propPt[1] + 6];
 

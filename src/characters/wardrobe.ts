@@ -1057,6 +1057,30 @@ export function drawHeldProp2D(
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
+  } else if (prop === "notebook") {
+    // Faded, water-stained green logbook held open
+    ctx.fillStyle = "#4E6A4A";
+    ctx.beginPath();
+    ctx.roundRect(-52, -34, 104, 64, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#E9DFC4";
+    ctx.beginPath();
+    ctx.roundRect(-47, -30, 45, 54, 3);
+    ctx.roundRect(2, -30, 45, 54, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(60,50,40,0.55)";
+    ctx.lineWidth = 2.4;
+    for (let i = 0; i < 5; i++) {
+      const y = -20 + i * 9;
+      ctx.beginPath();
+      ctx.moveTo(-41, y);
+      ctx.lineTo(-10 - (i % 2) * 8, y);
+      ctx.moveTo(8, y);
+      ctx.lineTo(40 - ((i + 1) % 2) * 10, y);
+      ctx.stroke();
+    }
   } else if (prop === "salt_bowl") {
     // Small enamel bowl heaped with coarse white salt
     ctx.fillStyle = "#FBFBF7";

@@ -287,6 +287,7 @@ export function renderCharacterCanvas(
     facialHair: app.facialHair ?? "none",
     facialHairColor: app.facialHairColor ?? "#3A261C",
     browScar: Boolean(app.browScar),
+    foreheadWound: Boolean(app.foreheadWound),
   });
 
   // 8. EYEWEAR (forehead sunglasses perched on forehead/hair, or round spectacles)

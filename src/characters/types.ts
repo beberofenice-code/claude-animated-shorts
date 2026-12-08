@@ -65,7 +65,8 @@ export type HeldPropKind =
   | "photo"
   | "bread_bag"
   | "wooden_box"
-  | "salt_bowl";
+  | "salt_bowl"
+  | "notebook";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */
@@ -105,6 +106,8 @@ export interface CharacterAppearance {
   headColor?: string;
   /** Small diagonal scar crossing the left eyebrow (story identity mark). */
   browScar?: boolean;
+  /** Small fresh cut on the forehead (screen-right side). */
+  foreheadWound?: boolean;
   /** Backpack colour drawn over the torso when the character is seen from behind. */
   backpackColor?: string;
   /** World standing height in meters (feet to crown, excluding tall hats). Default 1.78m. */

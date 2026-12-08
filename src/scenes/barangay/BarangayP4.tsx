@@ -37,7 +37,7 @@ import { BARANGAY_WORDS } from "./barangayWords";
 export const BARANGAY_FRAMES = TOTAL_FRAMES;
 
 // ---------------------------------------------------------------- cast
-const MELA: CharacterAppearance = {
+export const MELA: CharacterAppearance = {
   id: "mela",
   outfit: "collared_shirt",
   outfitColor: "#b9483a",
@@ -48,7 +48,7 @@ const MELA: CharacterAppearance = {
   browScar: true,
   heightMeters: 1.62,
 };
-const FRANK: CharacterAppearance = {
+export const FRANK: CharacterAppearance = {
   id: "frank",
   outfit: "collared_shirt",
   outfitColor: "#3f6f8e",
@@ -58,7 +58,7 @@ const FRANK: CharacterAppearance = {
   hairColor: "#1b1411",
   heightMeters: 1.74,
 };
-const TOMAS: CharacterAppearance = {
+export const TOMAS: CharacterAppearance = {
   id: "tomas",
   outfit: "collared_shirt",
   outfitColor: "#d8cfb4",
@@ -71,7 +71,7 @@ const TOMAS: CharacterAppearance = {
   eyewear: "round_glasses",
   heightMeters: 1.66,
 };
-const NENA: CharacterAppearance = {
+export const NENA: CharacterAppearance = {
   id: "nena",
   outfit: "patterned_robe",
   outfitColor: "#6c4c7c",
@@ -84,9 +84,9 @@ const NENA: CharacterAppearance = {
 };
 
 // ---------------------------------------------------------------- generic scene act
-type Rigs = Record<string, CharacterRig2D>;
+export type Rigs = Record<string, CharacterRig2D>;
 
-interface ActBundle {
+export interface ActBundle {
   env: BuiltEnvironment;
   rigs: Rigs;
   root: THREE.Group;
@@ -94,7 +94,7 @@ interface ActBundle {
   disposeExtras?: () => void;
 }
 
-interface ActSpec {
+export interface ActSpec {
   build: () => ActBundle;
   envPreset: "garage_night" | "moody_blue_room" | "dusk_gold";
   background: string;
@@ -104,7 +104,7 @@ interface ActSpec {
   onFrame: (frame: number, shot: DirectorShot, cam: THREE.PerspectiveCamera, b: ActBundle) => void;
 }
 
-const SceneAct: React.FC<{ spec: ActSpec; shot: DirectorShot; frame: number }> = ({ spec, shot, frame }) => {
+export const SceneAct: React.FC<{ spec: ActSpec; shot: DirectorShot; frame: number }> = ({ spec, shot, frame }) => {
   const { camera, scene, gl } = useThree();
   const bundle = useMemo(() => spec.build(), [spec]);
 
@@ -141,7 +141,7 @@ const SceneAct: React.FC<{ spec: ActSpec; shot: DirectorShot; frame: number }> =
   );
 };
 
-function makeBundle(env: BuiltEnvironment, rigs: Rigs, extras: Record<string, THREE.Object3D> = {}): ActBundle {
+export function makeBundle(env: BuiltEnvironment, rigs: Rigs, extras: Record<string, THREE.Object3D> = {}): ActBundle {
   const root = new THREE.Group();
   root.add(env.group);
   Object.values(rigs).forEach((r) => root.add(r.group));
@@ -160,7 +160,7 @@ function anim(frame: number, id: string, seed: number, beats: DialogueBeat[], ti
   });
 }
 
-function stateFrom(
+export function stateFrom(
   a: MicroAnimResult,
   light: LightShading2D,
   s: Partial<CharacterFrameState> & { pose: CharacterFrameState["pose"]; expression: ExpressionName }
@@ -177,7 +177,7 @@ function stateFrom(
   };
 }
 
-const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t));
 
 // ---------------------------------------------------------------- 1. BEDROOM
 const BEDROOM_LIGHT: LightShading2D = {
@@ -398,7 +398,7 @@ const nenaSpec: ActSpec = {
 };
 
 // ---------------------------------------------------------------- 4. BAMBOO FOREST + DOORLESS HOUSE
-const FOREST_LIGHT: LightShading2D = {
+export const FOREST_LIGHT: LightShading2D = {
   lightAngleDeg: 200,
   litColor: "#ffc78a",
   shadowColor: "#26362e",
@@ -520,7 +520,7 @@ const forestSpec: ActSpec = {
 };
 
 // ---------------------------------------------------------------- 5. WELL ROOM
-const WELL_LIGHT: LightShading2D = {
+export const WELL_LIGHT: LightShading2D = {
   lightAngleDeg: 90,
   litColor: "#c8fff6",
   shadowColor: "#0c1c1e",
@@ -532,7 +532,7 @@ const WELL_LIGHT: LightShading2D = {
   ambientBlend: 0.22,
 };
 
-const CROWD: Array<{ app: CharacterAppearance; pos: [number, number, number] }> = [
+export const CROWD: Array<{ app: CharacterAppearance; pos: [number, number, number] }> = [
   {
     app: { id: "kid_redbag", outfit: "collared_shirt", outfitColor: "#e8e2d2", hair: "dome_short", hairColor: "#1e1612", backpackColor: "#c92a2a", heightMeters: 1.18 },
     pos: [-0.6, 0, -0.1],

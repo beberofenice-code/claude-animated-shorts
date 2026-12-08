@@ -3,17 +3,50 @@
 import * as THREE from "three";
 import { createCanyonDirtPBR, mulberry32 } from "../../pbrTextures";
 import { BuiltEnvironment } from "../GarageEnv";
-import { createSpiralConcretePBR } from "./barangayTextures";
+import { createNamesWallPBR, createSpiralConcretePBR, createWellMirrorTexture } from "./barangayTextures";
 
 export const WELL_POS = new THREE.Vector3(0, 0, -0.55);
 
-export function buildWellRoomEnvironment(): BuiltEnvironment {
+export interface WellRoomOptions {
+  /** Half-width of the square room (Part 5: bigger inside than it looks from outside). */
+  half?: number;
+  height?: number;
+  /** Walls carved with thousands of forgotten names instead of plain spirals. */
+  namesWall?: boolean;
+  /** Well water becomes a swirling mirror showing San Isidro's sky + the copied residents. */
+  mirror?: boolean;
+  /** Floor built from loose stone slabs that can collapse into the well. */
+  tiledFloor?: boolean;
+}
+
+export interface WellRoomParts {
+  well: THREE.Group;
+  tiles: Array<{ mesh: THREE.Mesh; base: THREE.Vector3; dist: number }>;
+  mirrorUniforms?: { uAngle: { value: number }; uTwist: { value: number }; uGain: { value: number } };
+  voidDisc?: THREE.Mesh;
+}
+
+const MIRROR_FRAG = `uniform sampler2D uMap; uniform float uAngle; uniform float uTwist; uniform float uGain;
+  varying vec2 vUv;
+  void main(){
+    vec2 p = vUv - 0.5;
+    float r = length(p);
+    float a = atan(p.y, p.x) + uAngle + uTwist * (0.5 - r) * 2.0;
+    vec2 q = vec2(cos(a), sin(a)) * r + 0.5;
+    vec3 col = texture2D(uMap, q).rgb * uGain;
+    float streak = pow(sin(a * 5.0 + r * 26.0) * 0.5 + 0.5, 8.0);
+    col += vec3(0.55, 1.0, 0.95) * streak * smoothstep(0.18, 0.5, r) * 0.9;
+    col = mix(col, vec3(1.3, 2.1, 2.0), smoothstep(0.42, 0.5, r));
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+
+export function buildWellRoomEnvironment(opts: WellRoomOptions = {}): BuiltEnvironment & { parts: WellRoomParts } {
   const group = new THREE.Group();
   group.name = "env_well_room";
   const disp: Array<{ dispose: () => void }> = [];
   const rand = mulberry32(1974);
 
-  const wall = createSpiralConcretePBR({ seed: 91 });
+  const wall = opts.namesWall ? createNamesWallPBR({ seed: 1974 }) : createSpiralConcretePBR({ seed: 91 });
   const dirt = createCanyonDirtPBR(4, 4);
   for (const s of [wall, dirt]) disp.push(s.map, s.roughnessMap, s.normalMap);
   const wallMat = new THREE.MeshStandardMaterial({
@@ -32,12 +65,49 @@ export function buildWellRoomEnvironment(): BuiltEnvironment {
     color: "#7f8080",
   });
 
-  const half = 2.4;
-  const H = 3.0;
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, half * 2), floorMat);
-  fl.rotation.x = -Math.PI / 2;
-  fl.receiveShadow = true;
-  group.add(fl);
+  const half = opts.half ?? 2.4;
+  const H = opts.height ?? 3.0;
+  if (opts.namesWall) {
+    // Keep the carved letters' aspect ratio on the wider walls
+    const rep = (half * 2) / H / 1.5;
+    for (const t of [wall.map, wall.roughnessMap, wall.normalMap]) {
+      t.wrapS = THREE.RepeatWrapping;
+      t.repeat.set(rep, 1);
+    }
+  }
+  const tiles: WellRoomParts["tiles"] = [];
+  if (opts.tiledFloor) {
+    const slab = createCanyonDirtPBR(1, 1);
+    disp.push(slab.map, slab.roughnessMap, slab.normalMap);
+    const slabMat = new THREE.MeshStandardMaterial({
+      map: slab.map,
+      roughnessMap: slab.roughnessMap,
+      normalMap: slab.normalMap,
+      roughness: 0.95,
+      color: "#7f8080",
+    });
+    const tile = 0.6;
+    const n = Math.ceil((half * 2) / tile);
+    const geo = new THREE.BoxGeometry(tile * 0.975, 0.14, tile * 0.975);
+    disp.push(geo);
+    for (let ix = 0; ix < n; ix++) {
+      for (let iz = 0; iz < n; iz++) {
+        const x = -half + tile * (ix + 0.5);
+        const z = -half + tile * (iz + 0.5);
+        const m = new THREE.Mesh(geo, slabMat);
+        m.position.set(x, -0.07 + (rand() - 0.5) * 0.008, z);
+        m.rotation.y = (Math.floor(rand() * 4) * Math.PI) / 2;
+        m.receiveShadow = true;
+        group.add(m);
+        tiles.push({ mesh: m, base: m.position.clone(), dist: Math.hypot(x - WELL_POS.x, z - WELL_POS.z) });
+      }
+    }
+  } else {
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, half * 2), floorMat);
+    fl.rotation.x = -Math.PI / 2;
+    fl.receiveShadow = true;
+    group.add(fl);
+  }
   const walls: Array<[number, number, number, number]> = [
     [0, H / 2, -half, 0],
     [-half, H / 2, 0, Math.PI / 2],
@@ -75,10 +145,29 @@ export function buildWellRoomEnvironment(): BuiltEnvironment {
     }
   }
   // Glowing pale water surface + light shaft rising out of the well
-  const glowDisc = new THREE.Mesh(
+  const glowDisc: THREE.Mesh<THREE.BufferGeometry, THREE.Material> = new THREE.Mesh(
     new THREE.CircleGeometry(ringR - 0.08, 32),
     new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 3.4, 3.3) })
   );
+  let mirrorUniforms: WellRoomParts["mirrorUniforms"];
+  let voidDisc: THREE.Mesh | undefined;
+  if (opts.mirror) {
+    const mirrorTex = createWellMirrorTexture();
+    disp.push(mirrorTex);
+    mirrorUniforms = { uAngle: { value: 0 }, uTwist: { value: 1.2 }, uGain: { value: 1.6 } };
+    const mirrorMat = new THREE.ShaderMaterial({
+      uniforms: { uMap: { value: mirrorTex }, ...mirrorUniforms },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: MIRROR_FRAG,
+    });
+    glowDisc.material = mirrorMat;
+    // The bottomless swirl revealed when the floor gives way
+    voidDisc = new THREE.Mesh(new THREE.CircleGeometry(4.5, 64), mirrorMat);
+    voidDisc.rotation.x = -Math.PI / 2;
+    voidDisc.position.set(WELL_POS.x, -5.5, WELL_POS.z);
+    voidDisc.visible = false;
+    group.add(voidDisc);
+  }
   glowDisc.rotation.x = -Math.PI / 2;
   glowDisc.position.y = 0.58;
   well.add(glowDisc);
@@ -128,5 +217,10 @@ export function buildWellRoomEnvironment(): BuiltEnvironment {
   sliver.target.position.set(0.2, 0.8, -0.2);
   group.add(sliver, sliver.target);
 
-  return { group, keyLightPos: shadowKey.position.clone(), dispose: () => disp.forEach((d) => d.dispose()) };
+  return {
+    group,
+    keyLightPos: shadowKey.position.clone(),
+    dispose: () => disp.forEach((d) => d.dispose()),
+    parts: { well, tiles, mirrorUniforms, voidDisc },
+  };
 }

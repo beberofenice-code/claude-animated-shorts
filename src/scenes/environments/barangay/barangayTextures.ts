@@ -464,3 +464,298 @@ export function createShelfGoodsTexture(seed = 9): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+// ============================================================ PART 5 TEXTURES
+
+const FORGOTTEN_NAMES = [
+  "Rosario", "Danilo", "Teresita", "Ernesto", "Lourdes", "Rogelio", "Corazon", "Bienvenido", "Amparo",
+  "Felisa", "Alfredo", "Pacita", "Romeo", "Leonora", "Isagani", "Milagros", "Crisanto", "Natividad",
+  "Eduardo", "Remedios", "Tomasito", "Herminia", "Arsenio", "Consuelo", "Gregorio", "Visitacion",
+  "Ramil", "Josefina", "Benigno", "Perla", "Celestino", "Aurora", "Wilfredo", "Charito", "Mariano",
+  "Dolores", "Efren", "Luzviminda", "Nestor", "Erlinda", "Junjun", "Frank", "Mela", "Imelda", "Domingo",
+];
+
+/**
+ * Cement wall face packed edge to edge with thousands of hand-carved names (rows of uneven chiselled
+ * letters), small spirals between them and a few names violently scratched out. Albedo + roughness + normal.
+ */
+export function createNamesWallPBR(opts: { seed?: number; w?: number; h?: number } = {}): PBRMapSet {
+  const W = opts.w ?? 1536;
+  const H = opts.h ?? 1024;
+  const rand = mulberry32(opts.seed ?? 1974);
+  const [ac, a] = makeCanvas(W, H);
+  const [rc, r] = makeCanvas(W, H);
+  const [hc, h] = makeCanvas(W, H);
+  a.fillStyle = "#8d887c";
+  a.fillRect(0, 0, W, H);
+  r.fillStyle = "rgb(225,225,225)";
+  r.fillRect(0, 0, W, H);
+  h.fillStyle = "rgb(150,150,150)";
+  h.fillRect(0, 0, W, H);
+  for (let i = 0; i < 80; i++) {
+    const x = rand() * W;
+    const y = rand() * H;
+    const rad = 40 + rand() * 200;
+    const g = a.createRadialGradient(x, y, 2, x, y, rad);
+    g.addColorStop(0, rand() > 0.5 ? "rgba(40,38,30,0.16)" : "rgba(235,230,215,0.10)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    a.fillStyle = g;
+    a.fillRect(0, 0, W, H);
+  }
+  const rowH = 30;
+  for (let y = 22; y < H - 6; y += rowH + rand() * 6) {
+    let x = 6 - rand() * 60;
+    while (x < W) {
+      const name = FORGOTTEN_NAMES[Math.floor(rand() * FORGOTTEN_NAMES.length)].toUpperCase();
+      const fs = 17 + rand() * 9;
+      const font = `${rand() > 0.5 ? 700 : 900} ${fs.toFixed(0)}px "DejaVu Sans", Arial, sans-serif`;
+      a.font = font;
+      h.font = font;
+      const tw = a.measureText(name).width;
+      const yy = y + (rand() - 0.5) * 5;
+      const rot = (rand() - 0.5) * 0.06;
+      for (const [ctx, fill] of [
+        [a, "rgba(38,34,28,0.78)"],
+        [h, "rgb(55,55,55)"],
+      ] as Array<[CanvasRenderingContext2D, string]>) {
+        ctx.save();
+        ctx.translate(x, yy);
+        ctx.rotate(rot);
+        ctx.fillStyle = fill;
+        ctx.fillText(name, 0, 0);
+        ctx.restore();
+      }
+      // Chisel highlight on the lower lip of each carved letter
+      a.save();
+      a.translate(x + 1.2, yy + 1.6);
+      a.rotate(rot);
+      a.fillStyle = "rgba(225,218,200,0.18)";
+      a.fillText(name, 0, 0);
+      a.restore();
+      if (rand() < 0.08) {
+        // Name violently scratched out of the record
+        a.strokeStyle = "rgba(30,26,20,0.85)";
+        h.strokeStyle = "rgb(40,40,40)";
+        for (const ctx of [a, h]) {
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let k = 0; k < 5; k++) {
+            ctx.moveTo(x - 2, yy - fs * 0.7 + k * 3 + rand() * 3);
+            ctx.lineTo(x + tw + 2, yy - fs * 0.45 + k * 3 + rand() * 3);
+          }
+          ctx.stroke();
+        }
+      }
+      x += tw + 12 + rand() * 18;
+      if (rand() < 0.12) {
+        a.strokeStyle = "rgba(44,40,32,0.8)";
+        a.lineWidth = 2.6;
+        spiralPath(a, x + 8, yy - 8, 9, 2.2, rand() * 6);
+        a.stroke();
+        h.strokeStyle = "rgb(60,60,60)";
+        h.lineWidth = 3;
+        spiralPath(h, x + 8, yy - 8, 9, 2.2, rand() * 6);
+        h.stroke();
+        x += 26;
+      }
+    }
+    r.fillStyle = "rgba(255,255,255,0.12)";
+    r.fillRect(0, y - rowH * 0.6, W, rowH * 0.8);
+  }
+  // Damp streaks + grime toward the floor
+  for (let i = 0; i < 50; i++) {
+    const x = rand() * W;
+    const len = 60 + rand() * H * 0.5;
+    const g = a.createLinearGradient(x, 0, x, len);
+    g.addColorStop(0, "rgba(28,26,20,0.3)");
+    g.addColorStop(1, "rgba(28,26,20,0)");
+    a.fillStyle = g;
+    a.fillRect(x, 0, 3 + rand() * 8, len);
+  }
+  const fg = a.createLinearGradient(0, H * 0.75, 0, H);
+  fg.addColorStop(0, "rgba(20,24,20,0)");
+  fg.addColorStop(1, "rgba(20,24,20,0.45)");
+  a.fillStyle = fg;
+  a.fillRect(0, 0, W, H);
+  const img = a.getImageData(0, 0, W, H);
+  const d = img.data;
+  for (let i = 0; i < W * H; i++) {
+    const n = (rand() - 0.5) * 14;
+    d[i * 4] += n;
+    d[i * 4 + 1] += n;
+    d[i * 4 + 2] += n;
+  }
+  a.putImageData(img, 0, 0);
+  return {
+    map: finalizeTex(ac, true, 1, 1),
+    roughnessMap: finalizeTex(rc, false, 1, 1),
+    normalMap: heightToNormalTexture(heightFromCanvas(h, W, H), W, H, 3.0, 1, 1),
+  };
+}
+
+/**
+ * Sepia 1974 class photograph: thirteen students and one teacher in two rows in front of the old
+ * barangay hall and its well. One girl in the front row (brow scar) is ringed by a small red spiral.
+ */
+export function createClassPhoto1974Texture(): THREE.CanvasTexture {
+  const W = 900;
+  const H = 720;
+  const rand = mulberry32(1974);
+  const [c, g] = makeCanvas(W, H);
+  g.fillStyle = "#ece2c8";
+  g.fillRect(0, 0, W, H);
+  const ix = 40;
+  const iy = 40;
+  const iw = W - 80;
+  const ih = 540;
+  const bg = g.createLinearGradient(0, iy, 0, iy + ih);
+  bg.addColorStop(0, "#c2a77c");
+  bg.addColorStop(0.5, "#9a7d57");
+  bg.addColorStop(1, "#6a533a");
+  g.fillStyle = bg;
+  g.fillRect(ix, iy, iw, ih);
+  // Barangay hall facade behind them
+  g.fillStyle = "rgba(92,72,50,0.75)";
+  g.fillRect(ix + 70, iy + 40, iw - 140, 210);
+  g.fillStyle = "rgba(60,46,32,0.8)";
+  g.beginPath();
+  g.moveTo(ix + 40, iy + 50);
+  g.lineTo(W / 2, iy + 6);
+  g.lineTo(W - ix - 40, iy + 50);
+  g.closePath();
+  g.fill();
+  g.fillStyle = "rgba(50,38,26,0.7)";
+  for (let i = 0; i < 4; i++) g.fillRect(ix + 120 + i * 165, iy + 110, 70, 90);
+  g.fillStyle = "rgba(235,222,196,0.75)";
+  g.font = '900 30px "DejaVu Serif", Georgia, serif';
+  g.textAlign = "center";
+  g.fillText("BRGY. SAN ISIDRO", W / 2, iy + 86);
+  const person = (x: number, y: number, s: number, opts: { teacher?: boolean; mela?: boolean; faded?: boolean }) => {
+    g.save();
+    g.globalAlpha = opts.faded ? 0.55 : 1;
+    g.strokeStyle = "#2c2118";
+    g.lineWidth = 5 * s;
+    g.fillStyle = opts.teacher ? "#4a3826" : rand() > 0.5 ? "#e6dbc2" : "#7a6146";
+    g.beginPath();
+    g.roundRect(x - 26 * s, y, 52 * s, 92 * s, 24 * s);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#f1e7d2";
+    g.beginPath();
+    g.ellipse(x, y - 30 * s, 40 * s, 36 * s, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#2c2118";
+    g.beginPath();
+    g.ellipse(x, y - 52 * s, 38 * s, 18 * s, 0, Math.PI, 0);
+    g.fill();
+    for (const sd of [-1, 1]) {
+      g.beginPath();
+      g.ellipse(x + sd * 13 * s, y - 30 * s, 4.5 * s, 6 * s, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.lineWidth = 3.5 * s;
+    g.beginPath();
+    g.moveTo(x - 8 * s, y - 14 * s);
+    g.lineTo(x + 8 * s, y - 14 * s);
+    g.stroke();
+    if (opts.mela) {
+      g.strokeStyle = "#f8f2e4";
+      g.lineWidth = 3 * s;
+      g.beginPath();
+      g.moveTo(x - 19 * s, y - 49 * s);
+      g.lineTo(x - 13 * s, y - 39 * s);
+      g.stroke();
+      g.strokeStyle = "rgba(170,24,24,0.95)";
+      g.lineWidth = 5;
+      spiralPath(g, x, y - 20 * s, 78 * s, 1.15, -1.2);
+      g.stroke();
+    }
+    g.restore();
+  };
+  // Back row: 7 students + teacher at the end
+  for (let i = 0; i < 7; i++) person(ix + 110 + i * 92, iy + 300, 0.95, { faded: i === 2 || i === 5 });
+  person(ix + 110 + 7 * 92 - 20, iy + 288, 1.12, { teacher: true });
+  // Front row: 6 students, Mela second from the left
+  for (let i = 0; i < 6; i++) person(ix + 150 + i * 100, iy + 400, 1.05, { mela: i === 1, faded: i === 4 });
+  g.fillStyle = "#3a2d22";
+  g.font = 'italic 700 46px "DejaVu Serif", Georgia, serif';
+  g.textAlign = "center";
+  g.fillText("San Isidro — 1974", W / 2, iy + ih + 78);
+  const vg = g.createRadialGradient(W / 2, H / 2, 160, W / 2, H / 2, 600);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(90,60,30,0.42)");
+  g.fillStyle = vg;
+  g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 30; i++) {
+    g.fillStyle = `rgba(120,90,50,${0.05 + rand() * 0.1})`;
+    g.beginPath();
+    g.arc(rand() * W, rand() * H, 4 + rand() * 30, 0, Math.PI * 2);
+    g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/**
+ * What the well water mirrors: looking UP out of the barangay-hall well at the night sky of San Isidro,
+ * ringed by the dark silhouettes of the copied residents leaning over the rim with pale spiral eyes.
+ */
+export function createWellMirrorTexture(): THREE.CanvasTexture {
+  const S = 1024;
+  const rand = mulberry32(51);
+  const [c, g] = makeCanvas(S, S);
+  const sky = g.createRadialGradient(S / 2, S / 2, 10, S / 2, S / 2, S * 0.5);
+  sky.addColorStop(0, "#5a7fa8");
+  sky.addColorStop(0.55, "#2a4266");
+  sky.addColorStop(1, "#0c1626");
+  g.fillStyle = sky;
+  g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 160; i++) {
+    g.fillStyle = `rgba(230,240,255,${0.3 + rand() * 0.6})`;
+    g.beginPath();
+    g.arc(S / 2 + (rand() - 0.5) * S * 0.6, S / 2 + (rand() - 0.5) * S * 0.6, 1 + rand() * 2.2, 0, Math.PI * 2);
+    g.fill();
+  }
+  // Moon
+  g.fillStyle = "#f2f0dc";
+  g.beginPath();
+  g.arc(S * 0.58, S * 0.42, 34, 0, Math.PI * 2);
+  g.fill();
+  // Stone rim ring
+  g.strokeStyle = "#1a1a1c";
+  g.lineWidth = S * 0.12;
+  g.beginPath();
+  g.arc(S / 2, S / 2, S * 0.44, 0, Math.PI * 2);
+  g.stroke();
+  // Ring of residents leaning over the rim, heads pointing to the centre
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * Math.PI * 2 + rand() * 0.1;
+    const rr = S * 0.33;
+    const x = S / 2 + Math.cos(ang) * rr;
+    const y = S / 2 + Math.sin(ang) * rr;
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang + Math.PI / 2);
+    g.fillStyle = "#0b0d12";
+    g.beginPath();
+    g.ellipse(0, 40, 62, 60, 0, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.ellipse(0, -10, 50, 46, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "rgba(200,255,250,0.95)";
+    g.lineWidth = 3.4;
+    for (const sd of [-1, 1]) {
+      spiralPath(g, sd * 17, -14, 11, 2.2, rand() * 6);
+      g.stroke();
+    }
+    g.restore();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

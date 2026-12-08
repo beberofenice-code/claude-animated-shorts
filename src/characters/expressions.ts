@@ -190,6 +190,7 @@ export function drawFace2D(
     facialHair: FacialHairKind;
     facialHairColor: string;
     browScar?: boolean;
+    foreheadWound?: boolean;
   }
 ) {
   const u = M.HEAD_W / 100; // 2.46 design px per % of head width
@@ -373,6 +374,28 @@ export function drawFace2D(
       4.9 * u,
       2.6 * u
     );
+
+    // Fresh forehead cut above the screen-right brow (drawn once, on the right-side pass)
+    if (opts.foreheadWound && side === 1) {
+      const wx = ex - 2.0 * u;
+      const wy = browBaseY - 9.0 * u;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#141418";
+      ctx.lineWidth = 3.4 * u;
+      ctx.beginPath();
+      ctx.moveTo(wx - 5.0 * u, wy + 1.6 * u);
+      ctx.quadraticCurveTo(wx, wy - 1.4 * u, wx + 5.2 * u, wy + 0.6 * u);
+      ctx.stroke();
+      ctx.strokeStyle = "#C4262E";
+      ctx.lineWidth = 2.0 * u;
+      ctx.stroke();
+      ctx.fillStyle = "#B01F27";
+      ctx.beginPath();
+      ctx.ellipse(wx + 1.2 * u, wy + 3.4 * u, 0.9 * u, 1.8 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Story identity mark: small pale diagonal scar notch cutting through the screen-left eyebrow
     if (opts.browScar && side === -1) {

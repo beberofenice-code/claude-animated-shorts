@@ -43,6 +43,23 @@ export class CharacterRig2D {
   private worldW: number;
   private worldH: number;
   private lastKey = "";
+  /** When false the rig casts no 3D shadow and drops its contact blob (supernatural "wrong shadow" beats). */
+  castsShadows = true;
+
+  /** World size [width, height] of the card plane in meters. */
+  get cardSize(): [number, number] {
+    return [this.worldW, this.worldH];
+  }
+
+  /** Texture V coordinate (0 = bottom) of the feet/anchor line on the card. */
+  get feetV(): number {
+    return 0.5 - this.cardMesh.position.y / this.worldH;
+  }
+
+  /** Live canvas texture of the 2D card (e.g. to build a custom silhouette decal). */
+  get cardTexture(): THREE.CanvasTexture {
+    return this.texture;
+  }
 
   constructor(appearance: CharacterAppearance) {
     this.appearance = appearance;
@@ -213,6 +230,11 @@ export class CharacterRig2D {
     // Contact shadow only when standing on ground
     const isSitting = state.pose === "sitting_bent_knees" || state.anchorMode === "seat";
     this.contactBlob.visible = !isSitting;
+    if (!this.castsShadows) {
+      this.shadowProxy.visible = false;
+      this.cardMesh.castShadow = false;
+      this.contactBlob.visible = false;
+    }
   }
 
   dispose() {

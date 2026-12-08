@@ -112,6 +112,33 @@ def soft_sting(r):
     return fades(y * 0.5 + hp(colored(ns(1.6), r, 0.8), 3000) * np.exp(-tt(1.6) / 0.3) * 0.15, 0.003, 0.2)
 
 
+def rush(dur, r):
+    """Rising swirling water/air rush: band-passed noise sweeping upward with a slow swirl tremolo."""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    y = colored(n, r, 1.0)
+    lo = bp(y, 120, 700, 2)
+    hi = bp(y, 900, 3500, 2)
+    ramp = (t / dur) ** 1.6
+    swirl = 0.65 + 0.35 * np.sin(TAU * (1.5 + 4.0 * ramp) * t)
+    out = (lo * (0.6 + 0.4 * ramp) + hi * ramp * 0.8) * swirl * ramp
+    return fades(out * 0.9, 0.05, 0.08)
+
+
+def collapse(r, dur=2.2):
+    """Stone floor giving way: sharp crack cluster + falling-debris rattle + deep sub drop."""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    crack = hp(colored(ns(0.09), r, 0.0), 1200) * np.exp(-np.arange(ns(0.09)) / ns(0.02))
+    out = np.zeros(n)
+    for k, g in [(0.0, 1.0), (0.05, 0.7), (0.13, 0.55), (0.26, 0.4)]:
+        i = ns(k)
+        out[i: i + len(crack)] += crack[: max(0, min(len(crack), n - i))] * g
+    rattle = bp(colored(n, r, 0.5), 400, 3000, 2) * (smooth_noise(n, r, 18.0) > 0.35) * np.exp(-t / 0.7) * 0.5
+    sub = np.sin(TAU * (60 * np.exp(-t / 0.8) + 24) * t) * np.exp(-t / 0.9) * 0.9
+    return fades(out + rattle + sub, 0.002, 0.3)
+
+
 def render_sfx(tl):
     r = rng(1974)
     dur = float(tl["duration_s"])
@@ -150,7 +177,11 @@ def render_sfx(tl):
     for name, frame in sorted(ev.items(), key=lambda kv: kv[1]):
         t_s = frame / fps
         up = name.upper()
-        if up.startswith("KNOCK"):
+        if "SWIRL" in up or "RUSH" in up:
+            add(rush(2.6, r), t_s, name.lower(), 0.55, 0.0, 0.4)
+        elif "COLLAPSE" in up:
+            add(collapse(r), t_s, name.lower(), 0.9, 0.0, 0.35)
+        elif up.startswith("KNOCK"):
             add(knock(r), t_s, name.lower(), 1.0, -0.15, 0.35)
         elif "FOOTSTEP" in up:
             add(footstep(r, leaves="LEAF" in up), t_s, name.lower(), 0.7, -0.1 if frame % 2 else 0.1, 0.15)
