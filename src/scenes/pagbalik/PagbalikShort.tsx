@@ -288,8 +288,8 @@ const JeepAct: React.FC<{ shot: DirectorShot; frame: number }> = ({ shot, frame 
   const boarding = frame < 640;
   if (boarding) {
     const u = Math.min(1, Math.max(0, (frame - 512) / 60));
-    const z = 2.1 - u * 1.1;
-    bundle.anak.setPosition(-0.12 - u * 0.36, 0, z);
+    const z = 2.1 - u * 0.85;
+    bundle.anak.setPosition(-0.12 - u * 0.28, 0, z);
   } else {
     bundle.anak.setPosition(-0.52, JEEP_BENCH_SEAT_Y + 0.02, 1.1);
   }
