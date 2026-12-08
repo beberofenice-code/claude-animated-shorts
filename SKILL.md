@@ -45,6 +45,7 @@ Fast **Three.js + Remotion** rendering pipeline built for the viral **2D Minimal
 6. **Audio Mix (`-14.0 LUFS`):** `python3 templates/audio/mix.py --timeline out/starter/timeline.json --out audio/mix.wav`
 7. **Per-Shot Render & CFR Stitch:** `node templates/scripts/render.mjs render-shots --comp StarterShort --timeline out/starter/timeline.json --audio audio/mix.wav --out out/starter/starter-720p.mp4`
 8. **QA Gate:** `python3 templates/scripts/short_qa.py out/starter/starter-720p.mp4 out/starter/qa out/starter/shots_qa.json`
+   - The gate must report `GLITCH FRAMES ... -> OK`. On Linux software GL (`swangle`) `render.mjs` renders from **one** browser tab by default: with two or more tabs, ~5% of frames come back as a tiled/squashed partial render (verified by A/B tests; MSAA is not the cause). Never raise `--concurrency` on `swangle`.
 
 ## Story Moods, Ambience & Word-Synced Speakers
 - **Mood switch:** a story file may export `MUSIC_MOOD = "horror"` (default `"storybook"`). `export_timeline.mjs` writes it into `timeline.json` as `mood`; `music.py` then renders a drone/heartbeat/music-box horror score with per-section targets (`music_targets(tl)`: hook `-11`, scenes `-12.5`, finale `-9.5` dB) instead of the storybook score, and `sfx.py` lowers whoosh gain and raises room tone.

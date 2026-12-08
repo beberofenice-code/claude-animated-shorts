@@ -73,8 +73,12 @@ function detectEnv() {
   ].filter(Boolean);
   const browserExecutable = candidates.find((p) => fs.existsSync(p)) || undefined;
   const gl = getArg("--gl", process.env.REMOTION_GL || (process.platform === "linux" ? "swangle" : "angle"));
+  // swangle (SwiftShader) MUST render from a single tab: with two or more tabs sharing the
+  // software GPU process, ~5% of frames come back as a tiled/squashed partial render
+  // (verified on 150-frame A/B tests; MSAA on/off made no difference, concurrency 1 gave 0 bad frames).
+  // Per-shot throughput is nearly identical anyway (~0.45 fps vs ~0.5 fps).
   const concurrency = Number(
-    getArg("--concurrency", gl === "swangle" ? "2" : String(Math.max(1, Math.min(4, os.cpus().length >> 1))))
+    getArg("--concurrency", gl === "swangle" ? "1" : String(Math.max(1, Math.min(4, os.cpus().length >> 1))))
   );
   return { browserExecutable, gl, concurrency };
 }
