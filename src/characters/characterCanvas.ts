@@ -2,7 +2,7 @@
 import { drawFace2D } from "./expressions";
 import { ArmChain, LegChain, solveCharacterSkeleton } from "./poseSolver";
 import { CharacterAppearance, CharacterFrameState, RIG_METRICS as M } from "./types";
-import { drawEyewear2D, drawHair2D, drawHat2D, drawHeldProp2D, drawOutfitDetails } from "./wardrobe";
+import { drawEyewear2D, drawHair2D, drawHairBack2D, drawHat2D, drawHeldProp2D, drawOutfitDetails } from "./wardrobe";
 
 function hexToRgba(hex: string, alpha: number): string {
   const clean = hex.replace("#", "");
@@ -94,6 +94,17 @@ export function renderCharacterCanvas(
   // 2. BACK ARMS (arms not reaching in front of torso)
   if (!skel.leftArm.inFront) drawArmChain(ctx, skel.leftArm, facing > 0);
   if (!skel.rightArm.inFront) drawArmChain(ctx, skel.rightArm, facing < 0);
+
+  // 2b. LONG HAIR BACK MASS (behind torso, follows head tilt)
+  if ((app.hair ?? "none") === "long_bangs") {
+    const ang = skel.torsoLeanRad + skel.headTiltRad;
+    ctx.save();
+    ctx.translate(skel.headCenter[0], skel.headCenter[1]);
+    ctx.rotate(ang);
+    ctx.translate(-skel.headCenter[0], -skel.headCenter[1]);
+    drawHairBack2D(ctx, "long_bangs", app.hairColor ?? "#1a1416", skel.headCenter[0], skel.headCenter[1]);
+    ctx.restore();
+  }
 
   // 3. TORSO (compact pill capsule, zero neck, rotated around hipCenter)
   ctx.save();

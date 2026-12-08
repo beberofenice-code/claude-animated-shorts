@@ -19,7 +19,7 @@ export type HatKind =
   | "wide_brim_hat"
   | "conical_hat";
 
-export type HairKind = "none" | "dome_short" | "swept_tuft" | "parted" | "bun";
+export type HairKind = "none" | "dome_short" | "swept_tuft" | "parted" | "bun" | "long_bangs";
 
 export type EyewearKind = "none" | "forehead_sunglasses" | "round_glasses";
 
@@ -57,7 +57,8 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "photo";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */

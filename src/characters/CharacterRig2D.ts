@@ -125,6 +125,13 @@ export class CharacterRig2D {
     this.group.add(this.contactBlob);
   }
 
+  /** Multiply the unlit card colour (e.g. dim characters during a blackout). 1 = normal. */
+  setBrightness(k: number, tint: [number, number, number] = [1, 1, 1]): this {
+    const b = 1.08 * k;
+    this.cardMat.color.setRGB(b * tint[0], b * tint[1], b * tint[2]);
+    return this;
+  }
+
   /** Set world anchor position (sole center for standing, seat edge for sitting). */
   setPosition(x: number, y: number, z: number): this {
     this.group.position.set(x, y, z);

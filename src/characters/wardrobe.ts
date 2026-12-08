@@ -510,6 +510,25 @@ export function drawHair2D(
     ctx.quadraticCurveTo(hx - 48, hy - ry * 0.24, hx - rx * 0.99, hy - ry * 0.1);
     ctx.closePath();
     fillWithShade();
+  } else if (hair === "long_bangs") {
+    // Straight heavy fringe dome with side locks framing the face (back mass drawn by drawHairBack2D)
+    ctx.beginPath();
+    ctx.moveTo(hx - rx * 1.02, hy + ry * 0.62);
+    ctx.bezierCurveTo(hx - rx * 1.12, hy - ry * 0.4, hx - rx * 0.7, hy - ry * 1.18, hx, hy - ry * 1.16);
+    ctx.bezierCurveTo(hx + rx * 0.7, hy - ry * 1.18, hx + rx * 1.12, hy - ry * 0.4, hx + rx * 1.02, hy + ry * 0.62);
+    ctx.lineTo(hx + rx * 0.8, hy + ry * 0.5);
+    ctx.quadraticCurveTo(hx + rx * 0.78, hy - ry * 0.05, hx + rx * 0.62, hy - ry * 0.2);
+    // blunt fringe across the brow with tiny strand notches
+    ctx.lineTo(hx + rx * 0.4, hy - ry * 0.16);
+    ctx.lineTo(hx + rx * 0.3, hy - ry * 0.26);
+    ctx.lineTo(hx + rx * 0.12, hy - ry * 0.15);
+    ctx.lineTo(hx - rx * 0.04, hy - ry * 0.25);
+    ctx.lineTo(hx - rx * 0.22, hy - ry * 0.14);
+    ctx.lineTo(hx - rx * 0.36, hy - ry * 0.24);
+    ctx.lineTo(hx - rx * 0.62, hy - ry * 0.18);
+    ctx.quadraticCurveTo(hx - rx * 0.78, hy - ry * 0.05, hx - rx * 0.8, hy + ry * 0.5);
+    ctx.closePath();
+    fillWithShade();
   } else if (hair === "bun") {
     ctx.beginPath();
     ctx.arc(hx, hy - ry * 1.08, 34, 0, Math.PI * 2);
@@ -521,6 +540,40 @@ export function drawHair2D(
     fillWithShade();
   }
 
+  ctx.restore();
+}
+
+/** Back mass of long hair, drawn BEFORE the torso so it falls behind the shoulders. */
+export function drawHairBack2D(
+  ctx: CanvasRenderingContext2D,
+  hair: HairKind,
+  color: string,
+  hx: number,
+  hy: number
+) {
+  if (hair !== "long_bangs") return;
+  const rx = M.HEAD_RX * 1.06;
+  const ry = M.HEAD_RY;
+  ctx.save();
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = OW * 0.94;
+  ctx.beginPath();
+  ctx.moveTo(hx - rx * 0.9, hy - ry * 0.6);
+  ctx.bezierCurveTo(hx - rx * 1.25, hy + ry * 0.4, hx - rx * 1.2, hy + ry * 1.6, hx - rx * 1.08, hy + ry * 2.15);
+  ctx.lineTo(hx - rx * 0.6, hy + ry * 2.05);
+  ctx.lineTo(hx - rx * 0.3, hy + ry * 2.18);
+  ctx.lineTo(hx + rx * 0.3, hy + ry * 2.18);
+  ctx.lineTo(hx + rx * 0.6, hy + ry * 2.05);
+  ctx.lineTo(hx + rx * 1.08, hy + ry * 2.15);
+  ctx.bezierCurveTo(hx + rx * 1.2, hy + ry * 1.6, hx + rx * 1.25, hy + ry * 0.4, hx + rx * 0.9, hy - ry * 0.6);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(hx, hy - ry, hx, hy + ry * 2.2);
+  g.addColorStop(0, shadeHex(color, 1.1));
+  g.addColorStop(1, shadeHex(color, 0.7));
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -964,6 +1017,25 @@ export function drawHeldProp2D(
     ctx.roundRect(-14, -14, 28, 34, 5);
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "photo") {
+    // Old curled photograph: white border, faded sepia print with tiny figures
+    ctx.fillStyle = "#EFE7D6";
+    ctx.beginPath();
+    ctx.roundRect(-46, -34, 92, 66, 3);
+    ctx.fill();
+    ctx.stroke();
+    const pg = ctx.createLinearGradient(-38, -26, 38, 24);
+    pg.addColorStop(0, "#9C8466");
+    pg.addColorStop(1, "#5E4A36");
+    ctx.fillStyle = pg;
+    ctx.fillRect(-38, -26, 76, 48);
+    ctx.fillStyle = "#E8DDC8";
+    for (const fx of [-22, -8, 6, 20]) {
+      ctx.beginPath();
+      ctx.arc(fx, -4, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(fx - 3.5, 1, 7, 12);
+    }
   } else if (prop === "gold_nugget") {
     ctx.fillStyle = "#F5C642";
     ctx.beginPath();
