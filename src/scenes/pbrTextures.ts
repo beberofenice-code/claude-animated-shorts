@@ -8,7 +8,7 @@ export interface PBRMapSet {
   normalMap: THREE.CanvasTexture;
 }
 
-function mulberry32(seed: number) {
+export function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
     a |= 0;
@@ -19,7 +19,7 @@ function mulberry32(seed: number) {
   };
 }
 
-function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+export function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -29,7 +29,7 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
 }
 
 /** Convert a grayscale height buffer (0..255) into a crisp tangent-space normal map CanvasTexture. */
-function heightToNormalTexture(
+export function heightToNormalTexture(
   heightData: Float32Array,
   w: number,
   h: number,
@@ -67,7 +67,7 @@ function heightToNormalTexture(
   return tex;
 }
 
-function finalizeTex(canvas: HTMLCanvasElement, isColor: boolean, repX: number, repY: number): THREE.CanvasTexture {
+export function finalizeTex(canvas: HTMLCanvasElement, isColor: boolean, repX: number, repY: number): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -435,7 +435,7 @@ export function createCanyonDirtPBR(repX = 6, repY = 6): PBRMapSet {
 /** Generate a realistic procedural PMREM environment map for glossy clearcoat cars, gold & chrome. */
 export function createProceduralEnvMap(
   renderer: THREE.WebGLRenderer,
-  preset: "garage_night" | "moody_blue_room" | "dusk_gold"
+  preset: "garage_night" | "moody_blue_room" | "dusk_gold" | "barangay_night" | "warm_interior" | "store_night"
 ): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
@@ -475,6 +475,62 @@ export function createProceduralEnvMap(
     wg.addColorStop(1, "rgba(255,190,100,0)");
     ctx.fillStyle = wg;
     ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "barangay_night") {
+    // Moonlit provincial night: near-black indigo zenith, deep blue mid, faint cool horizon, dark earth below
+    g.addColorStop(0.0, "#05070f");
+    g.addColorStop(0.35, "#0c1428");
+    g.addColorStop(0.5, "#16223a");
+    g.addColorStop(0.54, "#0b0d10");
+    g.addColorStop(1.0, "#050403");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // Cool moon hotspot + a couple of warm distant window glows
+    const mg = ctx.createRadialGradient(330, 60, 4, 330, 60, 48);
+    mg.addColorStop(0, "rgba(220,232,255,1.0)");
+    mg.addColorStop(1, "rgba(150,180,255,0)");
+    ctx.fillStyle = mg;
+    ctx.fillRect(0, 0, 512, 256);
+    for (const wx of [70, 440]) {
+      const wg = ctx.createRadialGradient(wx, 132, 2, wx, 132, 26);
+      wg.addColorStop(0, "rgba(255,170,80,0.85)");
+      wg.addColorStop(1, "rgba(255,170,80,0)");
+      ctx.fillStyle = wg;
+      ctx.fillRect(0, 0, 512, 256);
+    }
+  } else if (preset === "warm_interior") {
+    // Dim bulb-lit wooden interior with a cool blue window patch
+    g.addColorStop(0.0, "#1a140e");
+    g.addColorStop(0.45, "#2a1e12");
+    g.addColorStop(0.55, "#17110b");
+    g.addColorStop(1.0, "#0b0806");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    const bg = ctx.createRadialGradient(256, 40, 4, 256, 40, 70);
+    bg.addColorStop(0, "rgba(255,196,120,1.0)");
+    bg.addColorStop(1, "rgba(255,160,80,0)");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 256);
+    const cg = ctx.createRadialGradient(110, 118, 6, 110, 118, 60);
+    cg.addColorStop(0, "rgba(120,150,230,0.9)");
+    cg.addColorStop(1, "rgba(90,120,200,0)");
+    ctx.fillStyle = cg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "store_night") {
+    // Fluorescent-lit sari-sari store: greenish-white overhead strip, colorful shelf bounce, dark street outside
+    g.addColorStop(0.0, "#14181a");
+    g.addColorStop(0.42, "#232a2a");
+    g.addColorStop(0.55, "#121416");
+    g.addColorStop(1.0, "#08090a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = "#e4fff2";
+    ctx.fillRect(176, 22, 160, 14);
+    for (let i = 0; i < 9; i++) {
+      ctx.fillStyle = ["#d8402a", "#2f7fd6", "#f2c12e", "#2fa54a", "#e65ca8"][i % 5];
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(40 + i * 50, 150, 26, 22);
+      ctx.globalAlpha = 1.0;
+    }
   } else {
     // dusk_gold
     g.addColorStop(0.0, "#1d1a46");

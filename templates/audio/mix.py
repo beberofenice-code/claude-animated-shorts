@@ -121,6 +121,8 @@ def main():
         v_pad[: min(N, len(v_mono))] = v_mono[:N]
         v = st(v_pad)
         Lv_all = integrated(v)
+        if words:
+            tl["voice_end_s"] = float(words[-1]["e"])
         log(f"Voice loaded: {dur:.3f} s ({N} samples), integrated = {Lv_all:.2f} LUFS")
     else:
         words = []
@@ -138,7 +140,7 @@ def main():
     t_arr = np.arange(N) / SR
     sec_gain = np.zeros(N)
     gains_map = {}
-    targets = getattr(M, "MUSIC_TARGET", {})
+    targets = M.music_targets(tl) if hasattr(M, "music_targets") else getattr(M, "MUSIC_TARGET", {})
     for name, a, b in secs:
         seg = slice(ns(a), ns(b))
         Lm = integrated(m_duck[:, seg])

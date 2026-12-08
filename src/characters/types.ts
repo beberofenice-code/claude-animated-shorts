@@ -57,7 +57,9 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "phone"
+  | "folded_cloth";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */

@@ -231,6 +231,8 @@ def main():
     ap.add_argument("--keep-gap", type=float, default=0.14)
     ap.add_argument("--breath-gap", type=float, default=0.22)
     ap.add_argument("--breath-words", default="", help="comma-separated extra words keeping longer pause")
+    ap.add_argument("--formats", default="pcm_48000,mp3_44100_192,mp3_44100_128",
+                    help="comma-separated output_format candidates tried in order (free tier: mp3_44100_128)")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -268,7 +270,7 @@ def main():
 
     res = None
     chosen_fmt = None
-    for fmt in ("pcm_48000", "mp3_44100_192", "mp3_44100_128"):
+    for fmt in [f.strip() for f in args.formats.split(",") if f.strip()]:
         try:
             print(f"[tts] Trying output_format={fmt} ...")
             res = call_elevenlabs(full_text, voice_id, auth_headers, args.model, fmt, args.speed)

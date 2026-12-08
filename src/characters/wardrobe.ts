@@ -976,6 +976,46 @@ export function drawHeldProp2D(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "phone") {
+    // Slim smartphone with a glowing screen (bright but below bloom threshold after the card gain)
+    ctx.fillStyle = "#1A1C24";
+    ctx.beginPath();
+    ctx.roundRect(-22, -42, 44, 84, 7);
+    ctx.fill();
+    ctx.stroke();
+    const sg = ctx.createLinearGradient(0, -36, 0, 36);
+    sg.addColorStop(0, "#DDF6FF");
+    sg.addColorStop(1, "#8FC9E8");
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.roundRect(-17, -35, 34, 70, 3);
+    ctx.fill();
+    // Soft glow halo around the screen
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-over";
+    const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, 70);
+    halo.addColorStop(0, "rgba(170,225,255,0.42)");
+    halo.addColorStop(1, "rgba(170,225,255,0)");
+    ctx.fillStyle = halo;
+    ctx.fillRect(-80, -80, 160, 160);
+    ctx.restore();
+    // Clock digits on the lock screen
+    ctx.fillStyle = "#16202C";
+    ctx.font = "bold 22px 'Liberation Sans', 'DejaVu Sans', Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("10:17", 0, -12);
+  } else if (prop === "folded_cloth") {
+    // Stack of folded laundry (soft pastel cloth with crisp outline)
+    const cols = ["#C9A7D8", "#E8DCC8", "#9FBED6"];
+    for (let i = 0; i < 3; i++) {
+      const y = 14 - i * 16;
+      ctx.fillStyle = cols[i];
+      ctx.beginPath();
+      ctx.roundRect(-40 + i * 2, y - 8, 80 - i * 4, 16, 5);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
   ctx.restore();

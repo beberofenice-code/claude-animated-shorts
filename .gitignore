@@ -11,3 +11,8 @@ render_tmp/
 tmp_renders/
 *.tmp.png
 *.tmp.jpg
+
+# Large generated audio (regenerate: gen_voice_v4.py + templates/audio/mix.py; voice_archive.mp3 is the kept copy)
+voice/*.wav
+audio/*.wav
+.remotion-bundle-*/

@@ -50,7 +50,9 @@ const flashM = src.match(/export\s+const\s+FLASH_FRAMES\s*=\s*\[([^\]]*)\]/);
 const flashes = flashM
   ? flashM[1]
       .split(",")
-      .map((x) => Number(x.trim()))
+      .map((x) => x.trim())
+      .filter((x) => x.length > 0)
+      .map((x) => Number(x))
       .filter(Number.isFinite)
       .map((f) => ({ f, dur: 4 }))
   : [];
@@ -61,6 +63,17 @@ const evBlock = src.match(/export\s+const\s+SFX_EVENTS[^=]*=\s*\{([\s\S]*?)\};/)
 if (evBlock) {
   for (const m of evBlock[1].matchAll(/([A-Z0-9_]+)\s*:\s*(\d+)/g)) {
     events[m[1]] = Number(m[2]);
+  }
+}
+
+// Parse optional MUSIC_MOOD ("storybook" | "horror" | ...) and AMBIENCE beds [{ kind, a, b }]
+const moodM = src.match(/export\s+const\s+MUSIC_MOOD\s*=\s*["']([^"']+)["']/);
+const mood = moodM ? moodM[1] : "storybook";
+const ambience = [];
+const ambBlock = src.match(/export\s+const\s+AMBIENCE[^=]*=\s*\[([\s\S]*?)\];/);
+if (ambBlock) {
+  for (const m of ambBlock[1].matchAll(/\{[^{}]*\bkind\s*:\s*["']([^"']+)["'][^{}]*\ba\s*:\s*(\d+)[^{}]*\bb\s*:\s*(\d+)[^{}]*\}/g)) {
+    ambience.push({ kind: m[1], a: Number(m[2]), b: Number(m[3]) });
   }
 }
 
@@ -79,6 +92,8 @@ const timeline = {
   events,
   flashes,
   kicks,
+  mood,
+  ambience,
 };
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
@@ -94,5 +109,5 @@ fs.writeFileSync(qaPath, JSON.stringify(qaMeta, null, 2) + "\n", "utf8");
 
 const avgS = shots.length ? (totalFrames / fps / shots.length).toFixed(2) : "0";
 console.log(
-  `[export_timeline] Wrote ${outPath} (${shots.length} shots, avg ${avgS}s/shot, ${totalFrames}f = ${timeline.duration_s}s @ ${fps}fps)`
+  `[export_timeline] Wrote ${outPath} (${shots.length} shots, avg ${avgS}s/shot, ${totalFrames}f = ${timeline.duration_s}s @ ${fps}fps, mood=${mood}, ${ambience.length} ambience beds)`
 );
