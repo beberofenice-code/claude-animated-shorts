@@ -128,7 +128,7 @@ export function buildApartmentRoomEnvironment(): ApartmentRoomBundle {
 
   const ceiling = new THREE.Mesh(
     new THREE.PlaneGeometry(7, 7),
-    new THREE.MeshStandardMaterial({ color: "#2e3a4a", roughness: 0.94 })
+    new THREE.MeshStandardMaterial({ color: "#44536a", roughness: 0.92 })
   );
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0.1, 2.85, -0.2);
@@ -655,8 +655,12 @@ export function buildApartmentRoomEnvironment(): ApartmentRoomBundle {
   group.add(streetKey);
   group.add(streetKey.target);
 
-  const nightHemi = new THREE.HemisphereLight("#3a5a8c", "#121018", 1.35);
+  const nightHemi = new THREE.HemisphereLight("#3a5a8c", "#2a2634", 1.35);
   group.add(nightHemi);
+  // Streetlight bounce off the floor splash lights the low ceiling + fan from below (the "kisame" POV shot)
+  const ceilBounce = new THREE.PointLight("#ffb070", 11, 6.5, 1.5);
+  ceilBounce.position.set(0.9, 1.3, -1.3);
+  group.add(ceilBounce);
   const blueFill = new THREE.PointLight("#2f56a8", 9, 9, 1.5);
   blueFill.position.set(-1.2, 2.5, 0.8);
   group.add(blueFill);

@@ -1,0 +1,234 @@
+{
+  "fps": 30,
+  "width": 720,
+  "height": 1280,
+  "total_frames": 1500,
+  "duration_s": 50,
+  "shots": [
+    {
+      "id": 1,
+      "a": 0,
+      "b": 66,
+      "scene": "room",
+      "angleType": "low_dutch",
+      "xfade": 0,
+      "label": "hook_3am_bedroom_low_dutch"
+    },
+    {
+      "id": 2,
+      "a": 66,
+      "b": 132,
+      "scene": "room",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "phone_snooze_3_00_cu"
+    },
+    {
+      "id": 3,
+      "a": 132,
+      "b": 204,
+      "scene": "room",
+      "angleType": "wide_establish",
+      "xfade": 0,
+      "label": "ceiling_fan_red_ribbon_pov"
+    },
+    {
+      "id": 4,
+      "a": 204,
+      "b": 285,
+      "scene": "room",
+      "angleType": "medium_action",
+      "xfade": 0,
+      "label": "fan_stops_anak_listens"
+    },
+    {
+      "id": 5,
+      "a": 285,
+      "b": 366,
+      "scene": "room",
+      "angleType": "foreground_ots",
+      "xfade": 0,
+      "label": "ots_doorway_orange_street"
+    },
+    {
+      "id": 6,
+      "a": 366,
+      "b": 456,
+      "scene": "room",
+      "angleType": "low_dutch",
+      "xfade": 0,
+      "label": "doorway_jeepney_pagbalik_neon"
+    },
+    {
+      "id": 7,
+      "a": 456,
+      "b": 528,
+      "scene": "jeep",
+      "angleType": "medium_action",
+      "xfade": 0,
+      "label": "anak_boards_aisle"
+    },
+    {
+      "id": 8,
+      "a": 528,
+      "b": 606,
+      "scene": "jeep",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "tatay_pandesal_warm_cu"
+    },
+    {
+      "id": 9,
+      "a": 606,
+      "b": 690,
+      "scene": "jeep",
+      "angleType": "two_shot",
+      "xfade": 0,
+      "label": "two_shot_bakit_gising_liftoff"
+    },
+    {
+      "id": 10,
+      "a": 690,
+      "b": 774,
+      "scene": "sky",
+      "angleType": "wide_establish",
+      "xfade": 6,
+      "label": "jeepney_floats_over_manila"
+    },
+    {
+      "id": 11,
+      "a": 774,
+      "b": 852,
+      "scene": "jeep",
+      "angleType": "low_dutch",
+      "xfade": 0,
+      "label": "anak_alaala_pamasahe_low"
+    },
+    {
+      "id": 12,
+      "a": 852,
+      "b": 930,
+      "scene": "jeep",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "anak_tay_ang_hirap_cu"
+    },
+    {
+      "id": 13,
+      "a": 930,
+      "b": 1002,
+      "scene": "jeep",
+      "angleType": "foreground_ots",
+      "xfade": 0,
+      "label": "ots_memory_erased_flash"
+    },
+    {
+      "id": 14,
+      "a": 1002,
+      "b": 1080,
+      "scene": "jeep",
+      "angleType": "medium_action",
+      "xfade": 0,
+      "label": "tatay_hands_over_pandesal"
+    },
+    {
+      "id": 15,
+      "a": 1080,
+      "b": 1176,
+      "scene": "jeep",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "tatay_hindi_mo_kailangang_magbayad"
+    },
+    {
+      "id": 16,
+      "a": 1176,
+      "b": 1254,
+      "scene": "jeep",
+      "angleType": "two_shot",
+      "xfade": 0,
+      "label": "two_shot_from_estribo_jeep_stops"
+    },
+    {
+      "id": 17,
+      "a": 1254,
+      "b": 1326,
+      "scene": "room",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "dumilat_ka_cu"
+    },
+    {
+      "id": 18,
+      "a": 1326,
+      "b": 1410,
+      "scene": "room",
+      "angleType": "foreground_ots",
+      "xfade": 0,
+      "label": "pandesal_on_pillow_ots"
+    },
+    {
+      "id": 19,
+      "a": 1410,
+      "b": 1500,
+      "scene": "room",
+      "angleType": "wide_establish",
+      "xfade": 0,
+      "label": "window_rain_red_taillight_pullaway"
+    }
+  ],
+  "events": {
+    "PHONE_ALARM_CHIME": 70,
+    "FAN_STOP_SNAP": 252,
+    "COIN_CLINK_1": 300,
+    "COIN_CLINK_2": 314,
+    "JEEP_ENGINE_IMPACT": 330,
+    "NEON_FLICKER_CHIME": 404,
+    "FOOTSTEP_1": 462,
+    "FOOTSTEP_2": 480,
+    "FOOTSTEP_3": 498,
+    "BAG_RUSTLE_CLINK": 548,
+    "JEEP_LIFT_IMPACT": 660,
+    "FIREFLY_CHIME": 806,
+    "MEMORY_FLASH": 945,
+    "PANDESAL_HANDOFF_CHIME": 1034,
+    "RINGTONE_CHIME_1": 1200,
+    "RINGTONE_CHIME_2": 1216,
+    "JEEP_STOP_IMPACT": 1248,
+    "RAIN_START": 1254,
+    "EYES_OPEN_CHIME": 1268,
+    "PAYOFF_CHIME": 1440
+  },
+  "flashes": [
+    {
+      "f": 945,
+      "dur": 4
+    },
+    {
+      "f": 1254,
+      "dur": 4
+    }
+  ],
+  "kicks": [
+    [
+      252,
+      7
+    ],
+    [
+      330,
+      7
+    ],
+    [
+      660,
+      7
+    ],
+    [
+      945,
+      7
+    ],
+    [
+      1248,
+      7
+    ]
+  ]
+}
