@@ -104,7 +104,15 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "mix.wav"))
     ap.add_argument("--target-lufs", type=float, default=TARGET_LUFS)
     ap.add_argument("--ceil-dbtp", type=float, default=CEIL_DBTP)
+    ap.add_argument("--music-module", default="music", help="score module in templates/audio (e.g. horror_music)")
+    ap.add_argument("--sfx-module", default="sfx", help="SFX module in templates/audio (e.g. horror_sfx)")
+    ap.add_argument("--cues-out", default=os.path.join(HERE, "cues.md"))
     args = ap.parse_args()
+
+    import importlib
+    global M, S
+    M = importlib.import_module(args.music_module)
+    S = importlib.import_module(args.sfx_module)
 
     tl = json.load(open(args.timeline, encoding="utf-8"))
     dur = float(tl["duration_s"])
@@ -220,9 +228,9 @@ def main():
     lines.append(summary.strip())
     lines.append("```")
 
-    with open(os.path.join(HERE, "cues.md"), "w", encoding="utf-8") as f:
+    with open(args.cues_out, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    log("Wrote audio/cues.md")
+    log(f"Wrote {args.cues_out}")
 
 
 if __name__ == "__main__":

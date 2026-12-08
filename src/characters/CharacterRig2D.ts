@@ -163,6 +163,8 @@ export class CharacterRig2D {
       q(state.breathOffset, 4),
       q(state.browBounce, 10),
       state.anchorMode ?? "feet",
+      state.backView ? 1 : 0,
+      q(state.palmMark, 20),
       q(state.light.lightAngleDeg, 1),
       state.light.shadowColor,
       q(state.light.headShadeStrength, 20),

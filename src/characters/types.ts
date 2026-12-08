@@ -38,7 +38,9 @@ export type ExpressionName =
   | "worried_grimace"
   | "surprised_wide"
   | "skeptical_smirk"
-  | "warm_smile";
+  | "warm_smile"
+  | "spiral_eyes"
+  | "creepy_wide_smile";
 
 export type Phoneme = "rest" | "A" | "E" | "O" | "M";
 
@@ -48,7 +50,9 @@ export type PoseName =
   | "two_hand_hold_prop"
   | "point_or_present"
   | "sitting_bent_knees"
-  | "walk_stride";
+  | "walk_stride"
+  | "finger_to_lips"
+  | "palm_raised";
 
 export type HeldPropKind =
   | "none"
@@ -57,7 +61,11 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "photo"
+  | "bread_bag"
+  | "wooden_box"
+  | "salt_bowl";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */
@@ -95,6 +103,10 @@ export interface CharacterAppearance {
   facialHair?: FacialHairKind;
   facialHairColor?: string;
   headColor?: string;
+  /** Small diagonal scar crossing the left eyebrow (story identity mark). */
+  browScar?: boolean;
+  /** Backpack colour drawn over the torso when the character is seen from behind. */
+  backpackColor?: string;
   /** World standing height in meters (feet to crown, excluding tall hats). Default 1.78m. */
   heightMeters?: number;
 }
@@ -126,6 +138,10 @@ export interface CharacterFrameState {
   browBounce?: number;
   /** Sitting hip drop / seat anchor mode. */
   anchorMode?: "feet" | "seat";
+  /** Draw the character from behind (no face, hair covers back of head). */
+  backView?: boolean;
+  /** 0..1 intensity of the glowing red spiral mark drawn on the primary ball hand. */
+  palmMark?: number;
   /** Scene-matched 2D directional edge shading. */
   light: LightShading2D;
 }

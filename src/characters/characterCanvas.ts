@@ -1,5 +1,5 @@
 // High-DPI 2D vector canvas renderer for outlined characters in 3D space.
-import { drawFace2D } from "./expressions";
+import { drawFace2D, drawSpiral } from "./expressions";
 import { ArmChain, LegChain, solveCharacterSkeleton } from "./poseSolver";
 import { CharacterAppearance, CharacterFrameState, RIG_METRICS as M } from "./types";
 import { drawEyewear2D, drawHair2D, drawHat2D, drawHeldProp2D, drawOutfitDetails } from "./wardrobe";
@@ -156,6 +156,21 @@ export function renderCharacterCanvas(
 
   ctx.restore();
 
+  if (state.backView && app.backpackColor) {
+    ctx.save();
+    ctx.fillStyle = app.backpackColor;
+    ctx.strokeStyle = M.OUTLINE_COLOR;
+    ctx.lineWidth = M.OUTLINE_W * 0.8;
+    ctx.beginPath();
+    ctx.roundRect(tx - tw * 0.38, ty + th * 0.18, tw * 0.76, th * 0.56, 22);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(tx - tw * 0.26, ty + th * 0.46, tw * 0.52, th * 0.2, 10);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Thick uniform #141418 outline on pill torso
   drawPillPath(ctx, tx, ty, tw, th);
   ctx.strokeStyle = M.OUTLINE_COLOR;
@@ -227,7 +242,29 @@ export function renderCharacterCanvas(
 
   // 5. HAIR DOME (under hats if both set, otherwise standalone)
   const hair = app.hair ?? "none";
-  if (hair !== "none") {
+  if (state.backView && hair !== "none") {
+    // Back of head: hair mass covers the whole upper skull down past the ear line
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = app.hairColor ?? "#3A2921";
+    ctx.fillRect(hx - rx - 4, hy - ry - 4, rx * 2 + 8, ry * 1.62);
+    ctx.restore();
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = M.OUTLINE_COLOR;
+    ctx.lineWidth = M.OUTLINE_W;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(hx - rx * 0.97, hy + ry * 0.47);
+    ctx.quadraticCurveTo(hx, hy + ry * 0.68, hx + rx * 0.97, hy + ry * 0.47);
+    ctx.lineWidth = M.OUTLINE_W * 0.7;
+    ctx.stroke();
+    if (hair === "bun") {
+      drawHair2D(ctx, hair, app.hairColor ?? "#3A2921", hx, hy, facing, light);
+    }
+  } else if (hair !== "none") {
     drawHair2D(ctx, hair, app.hairColor ?? "#3A2921", hx, hy, facing, light);
   }
 
@@ -238,7 +275,7 @@ export function renderCharacterCanvas(
   }
 
   // 7. FACE EXPRESSIONS & LIP-SYNC (drawn crisp on top so brows stay readable)
-  drawFace2D(ctx, hx, hy, {
+  if (!state.backView) drawFace2D(ctx, hx, hy, {
     expression: state.expression,
     phoneme: state.phoneme ?? "rest",
     facing,
@@ -249,6 +286,7 @@ export function renderCharacterCanvas(
     hasBrimHat: hat !== "none",
     facialHair: app.facialHair ?? "none",
     facialHairColor: app.facialHairColor ?? "#3A261C",
+    browScar: Boolean(app.browScar),
   });
 
   // 8. EYEWEAR (forehead sunglasses perched on forehead/hair, or round spectacles)
@@ -266,6 +304,30 @@ export function renderCharacterCanvas(
   }
   if (skel.leftArm.inFront) drawArmChain(ctx, skel.leftArm, false);
   if (skel.rightArm.inFront) drawArmChain(ctx, skel.rightArm, false);
+
+  // 9b. Story palm mark: glowing red spiral burned into the primary ball hand
+  const pm = state.palmMark ?? 0;
+  if (pm > 0.01) {
+    const side = state.gestureSide ?? (facing === 0 ? 1 : facing);
+    const hand = side < 0 ? skel.leftArm.wrist : skel.rightArm.wrist;
+    ctx.save();
+    const glow = ctx.createRadialGradient(hand[0], hand[1], M.HAND_R * 0.6, hand[0], hand[1], M.HAND_R * 2.6);
+    glow.addColorStop(0, `rgba(255,60,50,${(0.55 * pm).toFixed(3)})`);
+    glow.addColorStop(1, "rgba(255,60,50,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(hand[0], hand[1], M.HAND_R * 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = M.OUTLINE_COLOR;
+    ctx.beginPath();
+    ctx.arc(hand[0], hand[1], M.HAND_R * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(255,70,58,${Math.min(1, pm * 1.1).toFixed(3)})`;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    drawSpiral(ctx, hand[0], hand[1], M.HAND_R * 1.05, 2.4, pm * 3.0);
+    ctx.restore();
+  }
 
   // 10. OPTIONAL GENTLE AMBIENT COHESION TINT (preserves crisp alpha & outlines)
   if (light.ambientTint && (light.ambientBlend ?? 0) > 0.005) {

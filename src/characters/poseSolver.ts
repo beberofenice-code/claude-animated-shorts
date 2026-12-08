@@ -259,7 +259,8 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
     const propCenterY = torsoTopY + (isSitting ? 168 : 158) + breath * 0.6;
     const propPt = rotatePoint([propCenterX, propCenterY], hipCenter, leanRad);
 
-    const gripHalfW = held === "clipboard" ? 36 : held === "rod" ? 32 : 25;
+    const gripHalfW =
+      held === "clipboard" ? 36 : held === "rod" ? 32 : held === "wooden_box" ? 50 : held === "salt_bowl" ? 34 : held === "photo" ? 30 : 25;
     const leftGrip: P2 = [propPt[0] - gripHalfW, propPt[1] + 8];
     const rightGrip: P2 = [propPt[0] + gripHalfW, propPt[1] + 6];
 
@@ -371,6 +372,29 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
         leftGrip: secTarget,
         rightGrip: secTarget,
       };
+    }
+  } else if (upperPose === "finger_to_lips" || upperPose === "palm_raised") {
+    // finger_to_lips: ball hand pressed over the mouth ("Shhh"); palm_raised: hand lifted in front of the
+    // chest/face so the palm faces the viewer (used for the spiral palm-mark reveal).
+    const primarySh = side < 0 ? shL : shR;
+    const fShift = facing * 23;
+    const target: P2 =
+      upperPose === "finger_to_lips"
+        ? rotatePoint([headCenter[0] + fShift, headCenter[1] + 50], chinPivot, 0)
+        : rotatePoint([M.CX + side * 150, torsoTopY + 14], hipCenter, leanRad);
+    const primaryIK = solveTwoBoneIK(primarySh, target, armL1, armL2, side < 0 ? 1 : -1);
+    const secSide = -side as -1 | 1;
+    const secSh = secSide < 0 ? shL : shR;
+    const secTarget = rotatePoint([M.CX + secSide * 104, torsoBottomY + 4], hipCenter, leanRad);
+    const secIK = solveTwoBoneIK(secSh, secTarget, armL1, armL2, secSide < 0 ? 1 : -1);
+    const primaryChain: ArmChain = { shoulder: primaryIK.root, elbow: primaryIK.mid, wrist: primaryIK.end, inFront: true };
+    const secChain: ArmChain = { shoulder: secIK.root, elbow: secIK.mid, wrist: secIK.end, inFront: false };
+    if (side < 0) {
+      leftArm = primaryChain;
+      rightArm = secChain;
+    } else {
+      leftArm = secChain;
+      rightArm = primaryChain;
     }
   } else if (upperPose === "walk_stride") {
     const sw = Math.sin(twoPi * phase);

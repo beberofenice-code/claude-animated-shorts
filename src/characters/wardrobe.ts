@@ -964,6 +964,121 @@ export function drawHeldProp2D(
     ctx.roundRect(-14, -14, 28, 34, 5);
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "photo") {
+    // Old sepia snapshot: two kids by the stone well, one face smeared into a spiral
+    ctx.fillStyle = "#F4ECD8";
+    ctx.beginPath();
+    ctx.roundRect(-34, -42, 68, 80, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#A98B62";
+    ctx.fillRect(-27, -35, 54, 56);
+    ctx.fillStyle = "#6E5538";
+    ctx.fillRect(-12, 2, 24, 16);
+    ctx.fillStyle = "#EFE4CC";
+    for (const kx of [-17, 17]) {
+      ctx.beginPath();
+      ctx.ellipse(kx, -14, 7, 6.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = "#3E2E22";
+    ctx.lineWidth = 2;
+    for (const kx of [-17, 17]) {
+      ctx.beginPath();
+      ctx.ellipse(kx, -14, 7, 6.3, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const a = i * 0.55;
+      const r = i * 0.26;
+      const x = 17 + Math.cos(a) * r;
+      const y = -14 + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  } else if (prop === "bread_bag") {
+    // Brown paper pandesal bag with folded top
+    ctx.fillStyle = "#C79A5E";
+    ctx.beginPath();
+    ctx.moveTo(-26, -34);
+    ctx.lineTo(26, -34);
+    ctx.lineTo(30, 38);
+    ctx.lineTo(-30, 38);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#B4864B";
+    ctx.beginPath();
+    ctx.roundRect(-28, -46, 56, 16, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#E9C88E";
+    for (const [bx, by] of [
+      [-8, -52],
+      [10, -54],
+    ]) {
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 11, 8, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (prop === "wooden_box") {
+    // Dusty old wooden box from the barangay hall, spiral carved on the lid
+    ctx.fillStyle = "#6F4A2E";
+    ctx.beginPath();
+    ctx.roundRect(-58, -36, 116, 72, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#86603F";
+    ctx.beginPath();
+    ctx.roundRect(-58, -36, 116, 20, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(220,210,190,0.35)";
+    ctx.lineWidth = 3;
+    for (const dy of [2, 16]) {
+      ctx.beginPath();
+      ctx.moveTo(-50, dy);
+      ctx.lineTo(50, dy + 2);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#2A1A10";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const a = i * 0.5;
+      const r = i * 0.36;
+      const x = Math.cos(a) * r;
+      const y = 10 + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  } else if (prop === "salt_bowl") {
+    // Small enamel bowl heaped with coarse white salt
+    ctx.fillStyle = "#FBFBF7";
+    ctx.beginPath();
+    ctx.ellipse(0, -10, 30, 15, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#3E6E9C";
+    ctx.beginPath();
+    ctx.moveTo(-38, -10);
+    ctx.lineTo(38, -10);
+    ctx.quadraticCurveTo(30, 22, 0, 22);
+    ctx.quadraticCurveTo(-30, 22, -38, -10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#E8EEF5";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-34, -4);
+    ctx.lineTo(34, -4);
+    ctx.stroke();
   } else if (prop === "gold_nugget") {
     ctx.fillStyle = "#F5C642";
     ctx.beginPath();

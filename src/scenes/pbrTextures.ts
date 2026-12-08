@@ -8,7 +8,7 @@ export interface PBRMapSet {
   normalMap: THREE.CanvasTexture;
 }
 
-function mulberry32(seed: number) {
+export function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
     a |= 0;
@@ -19,7 +19,7 @@ function mulberry32(seed: number) {
   };
 }
 
-function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+export function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -29,7 +29,7 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
 }
 
 /** Convert a grayscale height buffer (0..255) into a crisp tangent-space normal map CanvasTexture. */
-function heightToNormalTexture(
+export function heightToNormalTexture(
   heightData: Float32Array,
   w: number,
   h: number,
@@ -67,7 +67,7 @@ function heightToNormalTexture(
   return tex;
 }
 
-function finalizeTex(canvas: HTMLCanvasElement, isColor: boolean, repX: number, repY: number): THREE.CanvasTexture {
+export function finalizeTex(canvas: HTMLCanvasElement, isColor: boolean, repX: number, repY: number): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;

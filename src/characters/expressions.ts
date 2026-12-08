@@ -37,6 +37,23 @@ function drawTaperedBrow(
   ctx.fill();
 }
 
+function drawSpiral(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, turns: number, rot: number) {
+  ctx.beginPath();
+  const steps = 64;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const a = rot + t * turns * Math.PI * 2;
+    const rr = r * t;
+    const x = cx + Math.cos(a) * rr;
+    const y = cy + Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+export { drawSpiral };
+
 function drawFourPointStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, outerR: number, innerR: number) {
   ctx.beginPath();
   for (let i = 0; i < 8; i++) {
@@ -172,6 +189,7 @@ export function drawFace2D(
     hasBrimHat: boolean;
     facialHair: FacialHairKind;
     facialHairColor: string;
+    browScar?: boolean;
   }
 ) {
   const u = M.HEAD_W / 100; // 2.46 design px per % of head width
@@ -262,6 +280,40 @@ export function drawFace2D(
           ctx.fill();
           break;
         }
+        case "spiral_eyes": {
+          // Uncanny copy: no dark pupils, only two slowly turning spiral marks inside white sclera discs
+          ctx.fillStyle = WHITE;
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 3.0 * u;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 10.8 * u, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.lineWidth = 2.3 * u;
+          drawSpiral(ctx, ex, ey, 8.6 * u, 2.6, side * 1.3 + opts.lookX * 6);
+          break;
+        }
+        case "creepy_wide_smile": {
+          // Wide unblinking stare: white sclera, tiny pinprick pupils
+          ctx.fillStyle = WHITE;
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 3.0 * u;
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 10.4 * u, 9.4 * u, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = INK;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 1.7 * u, 0, Math.PI * 2);
+          ctx.fill();
+          // hollow under-eye bags
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.5 * u;
+          ctx.beginPath();
+          ctx.ellipse(ex, ey + 12.5 * u, 7.5 * u, 2.6 * u, 0, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+          break;
+        }
         case "surprised_wide": {
           // Big wide white sclera circles with bold outline and focused pupils
           ctx.fillStyle = WHITE;
@@ -304,6 +356,12 @@ export function drawFace2D(
     } else if (opts.expression === "surprised_wide") {
       innerOff = -7.0;
       outerOff = -5.5;
+    } else if (opts.expression === "spiral_eyes") {
+      innerOff = -1.0;
+      outerOff = -1.0;
+    } else if (opts.expression === "creepy_wide_smile") {
+      innerOff = -6.0;
+      outerOff = -4.2;
     }
 
     drawTaperedBrow(
@@ -315,6 +373,26 @@ export function drawFace2D(
       4.9 * u,
       2.6 * u
     );
+
+    // Story identity mark: small pale diagonal scar notch cutting through the screen-left eyebrow
+    if (opts.browScar && side === -1) {
+      const scx = ex - side * 3.5 * u;
+      const scy = browBaseY + (innerOff + outerOff) * 0.5 * u + 1.0 * u;
+      ctx.save();
+      ctx.strokeStyle = "#FCFBFA";
+      ctx.lineWidth = 1.9 * u;
+      ctx.beginPath();
+      ctx.moveTo(scx - 1.4 * u, scy - 2.8 * u);
+      ctx.lineTo(scx + 1.4 * u, scy + 2.8 * u);
+      ctx.stroke();
+      ctx.strokeStyle = "#C98088";
+      ctx.lineWidth = 0.9 * u;
+      ctx.beginPath();
+      ctx.moveTo(scx - 1.7 * u, scy - 1.2 * u);
+      ctx.lineTo(scx + 1.0 * u, scy + 4.6 * u);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   // ---------------- MOUTH & PHONEMES ----------------
@@ -424,6 +502,43 @@ export function drawFace2D(
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        break;
+      }
+      case "spiral_eyes": {
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = mw * 0.9;
+        ctx.beginPath();
+        ctx.moveTo(mx - 6.5 * u, my);
+        ctx.lineTo(mx + 6.5 * u, my);
+        ctx.stroke();
+        break;
+      }
+      case "creepy_wide_smile": {
+        // Too-wide crescent grin packed with flat teeth, corners hooked up toward the cheeks
+        ctx.fillStyle = WHITE;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3.3 * u;
+        ctx.beginPath();
+        ctx.moveTo(mx - 27 * u, my - 7 * u);
+        ctx.quadraticCurveTo(mx, my + 3 * u, mx + 27 * u, my - 7 * u);
+        ctx.quadraticCurveTo(mx, my + 20 * u, mx - 27 * u, my - 7 * u);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.lineWidth = 1.7 * u;
+        for (const k of [-16, -8, 0, 8, 16]) {
+          ctx.beginPath();
+          ctx.moveTo(mx + k * u, my - 1.5 * u + Math.abs(k) * -0.18 * u);
+          ctx.lineTo(mx + k * u, my + 8.5 * u - Math.abs(k) * 0.32 * u);
+          ctx.stroke();
+        }
+        ctx.lineWidth = 2.6 * u;
+        for (const sd of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(mx + sd * 27 * u, my - 7 * u);
+          ctx.lineTo(mx + sd * 30.5 * u, my - 11 * u);
+          ctx.stroke();
+        }
         break;
       }
       case "surprised_wide": {
