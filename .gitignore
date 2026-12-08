@@ -11,3 +11,6 @@ render_tmp/
 tmp_renders/
 *.tmp.png
 *.tmp.jpg
+stories/*/audio/*.wav
+stories/*/voice/*.wav
+stories/*/voice/raw_alignment.json

@@ -23,10 +23,11 @@ Fast **Three.js + Remotion** vertical (`720×1280`, `50 s` / `1,500` frames, `30
 | Path | What it is |
 |---|---|
 | `src/characters/` | High-DPI 2D character rig in 3D space: `CharacterRig2D.ts`, `characterCanvas.ts`, `poseSolver.ts` (2-bone IK/FK + micro-anim + lip-sync), `wardrobe.ts`, `expressions.ts`, `types.ts` |
-| `src/scenes/` | PBR texture/PMREM generators (`pbrTextures.ts`), Bokeh DOF + Selective Bloom + ACES (`postfx.tsx`), Camera Director (`cameraDirector.ts`), detailed 3D environments (`environments/GarageEnv.ts`, `MoodyRoomEnv.ts`, `DuskGoldMineEnv.ts`), `StarterShort.tsx`, `starterStory.ts`, `VerificationShowcase.tsx` |
+| `src/scenes/` | PBR texture/PMREM generators (`pbrTextures.ts`), Bokeh DOF + Selective Bloom + ACES (`postfx.tsx`), Camera Director (`cameraDirector.ts`), detailed 3D environments (`environments/GarageEnv.ts`, `MoodyRoomEnv.ts`, `DuskGoldMineEnv.ts`, `EskinitaDuskEnv.ts`, `KarinderyaEnv.ts`), `StarterShort.tsx` / `starterStory.ts`, `HapunanShort.tsx` / `hapunanStory.ts`, `VerificationShowcase.tsx` |
+| `stories/hapunan/` | "Ang Hapunan sa Dulo ng Eskinita" (Part 1): Tagalog `SCRIPT.md`, speaker-tagged `lines.json`, pipeline README (`HapunanShort` composition) |
 | `src/overlays/` | Centered lower-third `1–2` word `PopCaptions` and optional diegetic `CameraHUD` (`OverlayLayer.tsx`) |
-| `templates/scripts/` | `render.mjs`, `export_timeline.mjs`, `stitch_2k.py`, `short_qa.py`, `gen_voice_v4.py`, `make_review_grid.py` |
-| `templates/audio/` | `timeline.json`-driven BS.1770-4 `-14.0 LUFS` mixer (`mix.py`), procedural score (`music.py`), frame-synced SFX (`sfx.py`) |
+| `templates/scripts/` | `render.mjs`, `export_timeline.mjs`, `build_words.mjs` (speaker-tagged word timings from `lines.json` + voice timestamps), `stitch_2k.py`, `short_qa.py`, `gen_voice_v4.py`, `make_review_grid.py` |
+| `templates/audio/` | `timeline.json`-driven BS.1770-4 `-14.0 LUFS` mixer (`mix.py`), procedural score (`music.py`, moods: `storybook` / `suspense` via `MUSIC_MOOD`), frame-synced SFX (`sfx.py`) |
 | `templates/starter/` | Ready-to-copy starter config & script (`SCRIPT.md`, `pipeline.config.json`, `package.json`) |
 | `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `references/STYLE_BIBLE.md` | Production rules, character specs, strict visual split, camera grammar & locked specs |
 

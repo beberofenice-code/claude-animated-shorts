@@ -501,3 +501,254 @@ export function createProceduralEnvMap(
   pmrem.dispose();
   return rt.texture;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Additional procedural PBR sets for Filipino street / karinderya worlds (ZERO cartoon outlines).
+// ---------------------------------------------------------------------------------------------
+
+function hexToRgbStr(hex: string): string {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+}
+
+function canvasToHeight(ctx: CanvasRenderingContext2D, w: number, h: number): Float32Array {
+  const d = ctx.getImageData(0, 0, w, h).data;
+  const out = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) out[i] = d[i * 4];
+  return out;
+}
+
+/** Weathered painted steel with rust blooms & drip streaks (roll-up shutters, posts, roofing). */
+export function createRustedMetalPBR(
+  baseHex = "#7a8791",
+  rustHex = "#6a371b",
+  repX = 1,
+  repY = 1,
+  seed = 7731
+): PBRMapSet {
+  const S = 512;
+  const rnd = mulberry32(seed);
+  const [ac, actx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  const [hc, hctx] = makeCanvas(S, S);
+
+  actx.fillStyle = baseHex;
+  actx.fillRect(0, 0, S, S);
+  rctx.fillStyle = "#8a8a8a";
+  rctx.fillRect(0, 0, S, S);
+  hctx.fillStyle = "#808080";
+  hctx.fillRect(0, 0, S, S);
+
+  // Faded paint patches
+  for (let i = 0; i < 60; i++) {
+    const x = rnd() * S;
+    const y = rnd() * S;
+    const r = 30 + rnd() * 120;
+    const g = actx.createRadialGradient(x, y, 2, x, y, r);
+    g.addColorStop(0, `rgba(255,255,255,${0.04 + rnd() * 0.08})`);
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    actx.fillStyle = g;
+    actx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  // Rust blooms (rough + slightly raised/pitted)
+  const rust = hexToRgbStr(rustHex);
+  for (let i = 0; i < 150; i++) {
+    const x = rnd() * S;
+    const y = rnd() * S;
+    const r = 8 + rnd() * 70;
+    const a = 0.25 + rnd() * 0.6;
+    const g = actx.createRadialGradient(x, y, 1, x, y, r);
+    g.addColorStop(0, `rgba(${rust},${a})`);
+    g.addColorStop(0.6, `rgba(${rust},${a * 0.5})`);
+    g.addColorStop(1, `rgba(${rust},0)`);
+    actx.fillStyle = g;
+    actx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    const rg = rctx.createRadialGradient(x, y, 1, x, y, r);
+    rg.addColorStop(0, `rgba(235,235,235,${a})`);
+    rg.addColorStop(1, "rgba(235,235,235,0)");
+    rctx.fillStyle = rg;
+    rctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    const hg = hctx.createRadialGradient(x, y, 1, x, y, r * 0.8);
+    hg.addColorStop(0, `rgba(${rnd() > 0.5 ? "150,150,150" : "100,100,100"},${a * 0.7})`);
+    hg.addColorStop(1, "rgba(128,128,128,0)");
+    hctx.fillStyle = hg;
+    hctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  // Vertical rust drip streaks
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * S;
+    const y = rnd() * S * 0.8;
+    const len = 20 + rnd() * 160;
+    const w = 1 + rnd() * 4;
+    const g = actx.createLinearGradient(0, y, 0, y + len);
+    g.addColorStop(0, `rgba(${rust},0.55)`);
+    g.addColorStop(1, `rgba(${rust},0)`);
+    actx.fillStyle = g;
+    actx.fillRect(x, y, w, len);
+    rctx.fillStyle = "rgba(220,220,220,0.4)";
+    rctx.fillRect(x, y, w, len);
+  }
+  // Fine grain noise
+  for (let i = 0; i < 9000; i++) {
+    const x = rnd() * S;
+    const y = rnd() * S;
+    actx.fillStyle = `rgba(0,0,0,${rnd() * 0.08})`;
+    actx.fillRect(x, y, 1.5, 1.5);
+  }
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(canvasToHeight(hctx, S, S), S, S, 1.6, repX, repY),
+  };
+}
+
+/** Glazed ceramic floor tiles with grout lines (karinderya / sari-sari interiors). */
+export function createTileFloorPBR(
+  tileHexA = "#e9e2cf",
+  tileHexB = "#cfe0d2",
+  groutHex = "#8d8a7e",
+  tiles = 4,
+  repX = 4,
+  repY = 4
+): PBRMapSet {
+  const S = 512;
+  const rnd = mulberry32(5150);
+  const [ac, actx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  const [hc, hctx] = makeCanvas(S, S);
+  const cell = S / tiles;
+  const grout = Math.max(3, Math.round(cell * 0.045));
+
+  actx.fillStyle = groutHex;
+  actx.fillRect(0, 0, S, S);
+  rctx.fillStyle = "#e0e0e0";
+  rctx.fillRect(0, 0, S, S);
+  hctx.fillStyle = "#505050";
+  hctx.fillRect(0, 0, S, S);
+
+  for (let ty = 0; ty < tiles; ty++) {
+    for (let tx = 0; tx < tiles; tx++) {
+      const checker = (tx + ty) % 2 === 0;
+      const base = checker ? tileHexA : tileHexB;
+      const x0 = tx * cell + grout / 2;
+      const y0 = ty * cell + grout / 2;
+      const w = cell - grout;
+      actx.fillStyle = base;
+      actx.fillRect(x0, y0, w, w);
+      // Subtle glaze variation & worn specks
+      const g = actx.createLinearGradient(x0, y0, x0 + w, y0 + w);
+      g.addColorStop(0, `rgba(255,255,255,${0.05 + rnd() * 0.08})`);
+      g.addColorStop(1, `rgba(0,0,0,${0.04 + rnd() * 0.08})`);
+      actx.fillStyle = g;
+      actx.fillRect(x0, y0, w, w);
+      for (let k = 0; k < 14; k++) {
+        actx.fillStyle = `rgba(60,50,40,${rnd() * 0.12})`;
+        actx.fillRect(x0 + rnd() * w, y0 + rnd() * w, 1 + rnd() * 2, 1 + rnd() * 2);
+      }
+      // Glazed tile = low roughness; raised tile face
+      rctx.fillStyle = `rgb(${70 + Math.round(rnd() * 30)},${70 + Math.round(rnd() * 30)},${70 + Math.round(rnd() * 30)})`;
+      rctx.fillRect(x0, y0, w, w);
+      hctx.fillStyle = "#8c8c8c";
+      hctx.fillRect(x0, y0, w, w);
+      // Softly bevelled tile edge
+      hctx.fillStyle = "#707070";
+      hctx.fillRect(x0, y0, w, 2);
+      hctx.fillRect(x0, y0, 2, w);
+    }
+  }
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(canvasToHeight(hctx, S, S), S, S, 1.4, repX, repY),
+  };
+}
+
+/** Corrugated galvanized "yero" sheet (vertical ridges) with light rust staining. */
+export function createCorrugatedSheetPBR(baseHex = "#8d9aa3", repX = 2, repY = 1): PBRMapSet {
+  const S = 512;
+  const rnd = mulberry32(2024);
+  const [ac, actx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  const hBuf = new Float32Array(S * S);
+  const ridges = 12;
+  actx.fillStyle = baseHex;
+  actx.fillRect(0, 0, S, S);
+  for (let x = 0; x < S; x++) {
+    const ph = (x / S) * ridges * Math.PI * 2;
+    const hgt = 0.5 + 0.5 * Math.sin(ph);
+    const shade = 0.78 + 0.32 * hgt;
+    actx.fillStyle = `rgba(0,0,0,${Math.max(0, 1 - shade) * 0.6})`;
+    actx.fillRect(x, 0, 1, S);
+    rctx.fillStyle = `rgb(${Math.round(120 + 60 * (1 - hgt))},${Math.round(120 + 60 * (1 - hgt))},${Math.round(120 + 60 * (1 - hgt))})`;
+    rctx.fillRect(x, 0, 1, S);
+    for (let y = 0; y < S; y++) hBuf[y * S + x] = hgt * 255;
+  }
+  for (let i = 0; i < 80; i++) {
+    const x = rnd() * S;
+    const y = rnd() * S;
+    const len = 30 + rnd() * 200;
+    const g = actx.createLinearGradient(0, y, 0, y + len);
+    g.addColorStop(0, "rgba(120,60,30,0.5)");
+    g.addColorStop(1, "rgba(120,60,30,0)");
+    actx.fillStyle = g;
+    actx.fillRect(x, y, 2 + rnd() * 5, len);
+  }
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(hBuf, S, S, 2.4, repX, repY),
+  };
+}
+
+/** Printed signboard / tarpaulin texture with centered text lines (a 3D prop surface, never an outline pass). */
+export function createSignTexture(
+  lines: string[],
+  opts: {
+    width?: number;
+    height?: number;
+    bg?: string;
+    fg?: string;
+    border?: string;
+    fontPx?: number;
+    weight?: number;
+    worn?: boolean;
+  } = {}
+): THREE.CanvasTexture {
+  const w = opts.width ?? 512;
+  const h = opts.height ?? 256;
+  const [c, ctx] = makeCanvas(w, h);
+  ctx.fillStyle = opts.bg ?? "#f4efe0";
+  ctx.fillRect(0, 0, w, h);
+  if (opts.border) {
+    ctx.strokeStyle = opts.border;
+    ctx.lineWidth = Math.max(4, w * 0.02);
+    ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, w - ctx.lineWidth, h - ctx.lineWidth);
+  }
+  const fontPx = opts.fontPx ?? Math.floor(h / (lines.length + 1.2));
+  ctx.fillStyle = opts.fg ?? "#1c1a18";
+  ctx.font = `${opts.weight ?? 800} ${fontPx}px "Arial Black", Arial, Helvetica, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const total = lines.length * fontPx * 1.15;
+  for (let i = 0; i < lines.length; i++) {
+    const y = h / 2 - total / 2 + fontPx * 1.15 * (i + 0.5);
+    ctx.fillText(lines[i], w / 2, y);
+  }
+  if (opts.worn) {
+    const rnd = mulberry32(99);
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = `rgba(90,70,50,${rnd() * 0.18})`;
+      ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3);
+    }
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(1, "rgba(80,60,40,0.22)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}

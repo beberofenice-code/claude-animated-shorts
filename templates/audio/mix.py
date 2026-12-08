@@ -6,7 +6,7 @@ Mix standard:
   - Music +3 dB standard (~ -10.2 to -10.8 LU relative to voice after -3.0 dB speech ducking)
   - SFX -6 dB supportive under speech, un-ducked on story flash/kick impact moments
   - Master normalized to -14.0 LUFS integrated, 4x-oversampled look-ahead true-peak limit <= -1.2 dBTP
-  - Outputs: audio/mix.wav (48 kHz stereo 24-bit), stems, and audio/cues.md
+  - Outputs: <out-dir>/mix.wav (48 kHz stereo 24-bit), stems, and <out-dir>/cues.md
 """
 import argparse
 import glob
@@ -220,9 +220,10 @@ def main():
     lines.append(summary.strip())
     lines.append("```")
 
-    with open(os.path.join(HERE, "cues.md"), "w", encoding="utf-8") as f:
+    cues_path = os.path.join(out_dir, "cues.md")
+    with open(cues_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    log("Wrote audio/cues.md")
+    log(f"Wrote {cues_path}")
 
 
 if __name__ == "__main__":

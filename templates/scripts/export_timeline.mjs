@@ -64,6 +64,10 @@ if (evBlock) {
   }
 }
 
+// Parse optional MUSIC_MOOD ("storybook" | "suspense")
+const moodM = src.match(/export\s+const\s+MUSIC_MOOD\s*=\s*["']([^"']+)["']/);
+const musicMood = moodM ? moodM[1] : "storybook";
+
 const kicks = [];
 for (const s of shots) {
   for (const sf of s.shakeFrames) kicks.push([sf, 7]);
@@ -79,6 +83,7 @@ const timeline = {
   events,
   flashes,
   kicks,
+  music_mood: musicMood,
 };
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });

@@ -1,0 +1,16 @@
+[
+  { "t": 0.15, "segments": [ { "speaker": "narrator", "text": "Alas-sais y media na nang magising si Ran. Late na siya." } ] },
+  { "t": 4.0,  "segments": [ { "speaker": "narrator", "text": "Walang kape, walang pandesal, diretso takbo palabas ng bahay." } ] },
+  { "t": 7.2,  "segments": [ { "speaker": "narrator", "text": "Buong araw, kumakalam ang sikmura niya." } ] },
+  { "t": 9.6,  "segments": [ { "speaker": "narrator", "text": "Pagkatapos ng klase, dumiretso siya sa paboritong karinderya sa kanto." } ] },
+  { "t": 13.2, "segments": [ { "speaker": "narrator", "text": "Pero nakababa ang kalawanging pinto. Sarado ngayong araw." } ] },
+  { "t": 16.3, "segments": [ { "speaker": "narrator", "text": "Sa kabilang kalsada, isang maliit na kainan na iniiwasan ng lahat." } ] },
+  { "t": 20.1, "segments": [ { "speaker": "narrator", "text": "Mangkukulam daw ang matandang may-ari. Tsismis lang, pero sapat na." } ] },
+  { "t": 23.8, "segments": [ { "speaker": "narrator", "text": "Kumalam muli ang tiyan niya." }, { "speaker": "ran", "text": "Hindi nakakabusog ang haka-haka." } ] },
+  { "t": 27.2, "segments": [ { "speaker": "narrator", "text": "Maliwanag sa loob, amoy bagong luto, walang ibang customer." } ] },
+  { "t": 30.5, "segments": [ { "speaker": "ginang", "text": "Magandang gabi, hijo! Maupo ka, halatang gutom ka na." } ] },
+  { "t": 33.9, "segments": [ { "speaker": "narrator", "text": "Malumanay, maaliwalas. Unti-unting nawala ang kaba niya." } ] },
+  { "t": 36.7, "segments": [ { "speaker": "narrator", "text": "Sa isang kisap-mata, umuusok na kanin at ulam, at malamig na juice." } ] },
+  { "t": 40.9, "segments": [ { "speaker": "ginang", "text": "Inihanda ko talaga 'yan para sa'yo," }, { "speaker": "narrator", "text": "sabi nito, nakatayo sa gilid ng mesa." } ] },
+  { "t": 45.3, "segments": [ { "speaker": "narrator", "text": "Hahawak na si Ran ng kutsara... nang mapansin niyang hindi man lang kumukurap ang ginang." } ] }
+]
