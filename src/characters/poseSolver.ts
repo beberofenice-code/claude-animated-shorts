@@ -381,7 +381,7 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
     const target: P2 =
       upperPose === "finger_to_lips"
         ? rotatePoint([headCenter[0] + fShift, headCenter[1] + 50], chinPivot, 0)
-        : rotatePoint([M.CX + side * 150, torsoTopY + 14], hipCenter, leanRad);
+        : rotatePoint([M.CX + side * 178, torsoTopY + 64], hipCenter, leanRad);
     const primaryIK = solveTwoBoneIK(primarySh, target, armL1, armL2, side < 0 ? 1 : -1);
     const secSide = -side as -1 | 1;
     const secSh = secSide < 0 ? shL : shR;

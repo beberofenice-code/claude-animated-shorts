@@ -457,7 +457,7 @@ const forestSpec: ActSpec = {
       facing = 0;
       lookY = -0.9;
     } else if (shot.id === 19) {
-      mela.setPosition(-0.25, 0, 0.1);
+      mela.setPosition(-0.58, 0, 0.1);
       backView = true;
       facing = 0;
     } else if (shot.id === 21) {
