@@ -73,8 +73,10 @@ function detectEnv() {
   ].filter(Boolean);
   const browserExecutable = candidates.find((p) => fs.existsSync(p)) || undefined;
   const gl = getArg("--gl", process.env.REMOTION_GL || (process.platform === "linux" ? "swangle" : "angle"));
+  // swangle (SwiftShader) is CPU-bound: parallel tabs share one software GPU process, render slower overall,
+  // and can capture frames mid-postprocessing (tiled/dark frames). One tab is both faster and glitch-free.
   const concurrency = Number(
-    getArg("--concurrency", gl === "swangle" ? "2" : String(Math.max(1, Math.min(4, os.cpus().length >> 1))))
+    getArg("--concurrency", gl === "swangle" ? "1" : String(Math.max(1, Math.min(4, os.cpus().length >> 1))))
   );
   return { browserExecutable, gl, concurrency };
 }

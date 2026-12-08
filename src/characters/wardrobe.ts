@@ -111,6 +111,57 @@ export function drawOutfitDetails(
       break;
     }
 
+    case "plain_tee": {
+      // Soft worn sleep tee: crew neckline band directly under the chin + short sleeve seams
+      ctx.fillStyle = shadeHex(primary, 0.84);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk;
+      ctx.beginPath();
+      ctx.ellipse(cx, ty + 22, 46, 20, 0, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sleeve seams curving down from the shoulders
+      ctx.strokeStyle = shadeHex(primary, 0.62);
+      ctx.lineWidth = thinInk * 0.9;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(tx + s * tw * 0.36, ty + 34);
+        ctx.quadraticCurveTo(tx + s * tw * 0.44, ty + 78, tx + s * tw * 0.3, ty + 112);
+        ctx.stroke();
+      }
+
+      // Small faded chest print (sun emblem)
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk * 0.8;
+      ctx.beginPath();
+      ctx.arc(cx + 6, ty + 104, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + 6 + Math.cos(a) * 20, ty + 104 + Math.sin(a) * 20);
+        ctx.lineTo(cx + 6 + Math.cos(a) * 27, ty + 104 + Math.sin(a) * 27);
+        ctx.stroke();
+      }
+
+      // Faded short hem line near bottom of pill
+      ctx.strokeStyle = shadeHex(primary, 0.62);
+      ctx.lineWidth = thinInk * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(tx - tw, ty + th - 58);
+      ctx.lineTo(tx + tw, ty + th - 58);
+      ctx.stroke();
+      ctx.fillStyle = secondary;
+      ctx.fillRect(tx - tw, ty + th - 58, tw * 2, 80);
+      break;
+    }
+
     case "sheriff_uniform": {
       // Lower darker uniform trousers strip below duty belt
       const by = ty + th - 70;
@@ -963,6 +1014,63 @@ export function drawHeldProp2D(
     ctx.beginPath();
     ctx.roundRect(-14, -14, 28, 34, 5);
     ctx.fill();
+    ctx.stroke();
+  } else if (prop === "paper_bag") {
+    // Warm brown paper bag of fresh pandesal (soft steam wisps rising from the open top)
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 244, 222, 0.5)";
+    ctx.lineWidth = 4.2;
+    for (const dx of [-14, 4, 18]) {
+      ctx.beginPath();
+      ctx.moveTo(dx, -44);
+      ctx.bezierCurveTo(dx - 8, -62, dx + 9, -76, dx - 3, -96);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Golden pandesal rolls peeking from the open bag
+    ctx.fillStyle = "#D9A25B";
+    ctx.lineWidth = OW * 0.62;
+    for (const [bx, by, br] of [
+      [-16, -40, 17],
+      [12, -44, 18],
+      [-2, -36, 15],
+    ]) {
+      ctx.beginPath();
+      ctx.ellipse(bx, by, br, br * 0.78, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#F0C78A";
+      ctx.beginPath();
+      ctx.ellipse(bx - 3, by - 5, br * 0.5, br * 0.3, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#D9A25B";
+    }
+
+    // Bag body (crinkled kraft paper)
+    const g = ctx.createLinearGradient(-30, -30, 30, 36);
+    g.addColorStop(0, "#C89A62");
+    g.addColorStop(0.55, "#B07F4C");
+    g.addColorStop(1, "#8E6239");
+    ctx.fillStyle = g;
+    ctx.lineWidth = OW * 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-31, -30);
+    ctx.lineTo(31, -30);
+    ctx.lineTo(28, 40);
+    ctx.quadraticCurveTo(0, 46, -28, 40);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Crinkle fold lines
+    ctx.strokeStyle = "rgba(60, 36, 16, 0.55)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-18, -24);
+    ctx.lineTo(-12, 20);
+    ctx.moveTo(14, -22);
+    ctx.lineTo(9, 26);
     ctx.stroke();
   } else if (prop === "gold_nugget") {
     ctx.fillStyle = "#F5C642";

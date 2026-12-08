@@ -9,7 +9,8 @@ export type OutfitKind =
   | "hospital_gown"
   | "patterned_robe"
   | "armor_tunic"
-  | "mechanic_jacket";
+  | "mechanic_jacket"
+  | "plain_tee";
 
 export type HatKind =
   | "none"
@@ -57,7 +58,8 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "paper_bag";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */

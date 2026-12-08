@@ -23,6 +23,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 from dsp import SR, ns, st, dbg, read_wav, write_wav, integrated, lra, true_peak
+import importlib
 import music as M
 import sfx as S
 
@@ -104,7 +105,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "mix.wav"))
     ap.add_argument("--target-lufs", type=float, default=TARGET_LUFS)
     ap.add_argument("--ceil-dbtp", type=float, default=CEIL_DBTP)
+    ap.add_argument("--music-module", default="music", help="score module name inside templates/audio (e.g. music_pagbalik)")
     args = ap.parse_args()
+    global M
+    if args.music_module != "music":
+        M = importlib.import_module(args.music_module)
+        log(f"Using score module: {args.music_module}")
 
     tl = json.load(open(args.timeline, encoding="utf-8"))
     dur = float(tl["duration_s"])

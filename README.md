@@ -19,14 +19,20 @@ Fast **Three.js + Remotion** vertical (`720×1280`, `50 s` / `1,500` frames, `30
 | :---: | :---: | :---: |
 | ![Garage Two-Shot](test_renders/v2_garage_two_shot.jpg) | ![Sitting Coffee Room](test_renders/v2_sitting_coffee_room.jpg) | ![Dusk Foreground Trio](test_renders/v2_dusk_foreground_trio.jpg) |
 
+## Produced Shorts
+| Short | Where | Notes |
+|---|---|---|
+| **Pagbalik** (Tagalog dream short: 3 AM apartment → ghost jeepney → Manila rooftops) | `shorts/pagbalik/` + `src/scenes/pagbalik/` | 19 cuts, new `ApartmentRoomEnv` / `JeepneyInteriorEnv` / `SkyFlightEnv` + `JeepneyModel`, story score `templates/audio/music_pagbalik.py` |
+
 ## Repository Structure
 | Path | What it is |
 |---|---|
 | `src/characters/` | High-DPI 2D character rig in 3D space: `CharacterRig2D.ts`, `characterCanvas.ts`, `poseSolver.ts` (2-bone IK/FK + micro-anim + lip-sync), `wardrobe.ts`, `expressions.ts`, `types.ts` |
 | `src/scenes/` | PBR texture/PMREM generators (`pbrTextures.ts`), Bokeh DOF + Selective Bloom + ACES (`postfx.tsx`), Camera Director (`cameraDirector.ts`), detailed 3D environments (`environments/GarageEnv.ts`, `MoodyRoomEnv.ts`, `DuskGoldMineEnv.ts`), `StarterShort.tsx`, `starterStory.ts`, `VerificationShowcase.tsx` |
 | `src/overlays/` | Centered lower-third `1–2` word `PopCaptions` and optional diegetic `CameraHUD` (`OverlayLayer.tsx`) |
-| `templates/scripts/` | `render.mjs`, `export_timeline.mjs`, `stitch_2k.py`, `short_qa.py`, `gen_voice_v4.py`, `make_review_grid.py` |
-| `templates/audio/` | `timeline.json`-driven BS.1770-4 `-14.0 LUFS` mixer (`mix.py`), procedural score (`music.py`), frame-synced SFX (`sfx.py`) |
+| `templates/scripts/` | `render.mjs`, `export_timeline.mjs`, `stitch_2k.py`, `short_qa.py`, `gen_voice_v4.py`, `voice_words_to_ts.mjs` (ElevenLabs words.json -> typed story timings with speakers), `make_review_grid.py` |
+| `templates/audio/` | `timeline.json`-driven BS.1770-4 `-14.0 LUFS` mixer (`mix.py`, `--music-module` picks a story score), procedural score (`music.py`, `music_pagbalik.py`), frame-synced SFX (`sfx.py`: whooshes, footsteps, clinks, engine idle, neon buzz, fan wind-down, paper rustle, ringtone, rain bed) |
+| `shorts/<slug>/` | Finished productions: `SCRIPT.md`, final MP4, stills grid, QA + mix reports |
 | `templates/starter/` | Ready-to-copy starter config & script (`SCRIPT.md`, `pipeline.config.json`, `package.json`) |
 | `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `references/STYLE_BIBLE.md` | Production rules, character specs, strict visual split, camera grammar & locked specs |
 

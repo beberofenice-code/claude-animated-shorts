@@ -40,10 +40,11 @@ Fast **Three.js + Remotion** rendering pipeline built for the viral **2D Minimal
 1. **Bootstrap environment:** `bash env-setup.sh` (verifies Node 18+, installs npm deps, verifies Chrome/Chromium, FFmpeg, Python 3.10+ with `numpy`/`scipy`/`pillow`).
 2. **Script (`SCRIPT.md`):** Target `~125–145` spoken words (`~50 s`, voice starts at frame `1–4`, zero intro/outro).
 3. **Voiceover (`voice/`):** `python3 templates/scripts/gen_voice_v4.py --script SCRIPT.md --out-dir voice --model eleven_v4 --speed 1.15` (never log API keys).
-4. **Timeline export:** `node templates/scripts/export_timeline.mjs --story src/scenes/starterStory.ts --out out/starter/timeline.json`
+   - After a successful take, convert the real word timestamps into the story module so captions + lip-sync follow the voice: `node templates/scripts/voice_words_to_ts.mjs --words voice/words.json --story src/scenes/<slug>/<slug>Story.ts --out src/scenes/<slug>/<slug>VoiceWords.ts`. Until then the story falls back to estimated per-line timings (`SCRIPT_LINES`).
+4. **Timeline export:** `node templates/scripts/export_timeline.mjs --story src/scenes/starterStory.ts --out out/starter/timeline.json` (the exporter parses numeric literals only: keep `a`/`b`/`shakeFrames`/`SFX_EVENTS`/`FLASH_FRAMES` as plain numbers).
 5. **Visual Gate (Stills):** `node templates/scripts/render.mjs stills --comp StarterShort --timeline out/starter/timeline.json` -> inspect contact sheet (`python3 templates/scripts/make_review_grid.py`).
-6. **Audio Mix (`-14.0 LUFS`):** `python3 templates/audio/mix.py --timeline out/starter/timeline.json --out audio/mix.wav`
-7. **Per-Shot Render & CFR Stitch:** `node templates/scripts/render.mjs render-shots --comp StarterShort --timeline out/starter/timeline.json --audio audio/mix.wav --out out/starter/starter-720p.mp4`
+6. **Audio Mix (`-14.0 LUFS`):** `python3 templates/audio/mix.py --timeline out/starter/timeline.json --out audio/mix.wav` (add `--music-module music_<slug>` for a story-specific score module in `templates/audio/`; SFX event names route by keyword: `FOOTSTEP`, `COIN/GOLD`, `MUG/CUP`, `CLINK/LANTERN`, `ENGINE`, `LIFT`, `NEON`, `FAN`, `RUSTLE/BAG`, `RINGTONE`, `RAIN`, `IMPACT/FLASH/SNAP`, else chime)
+7. **Per-Shot Render & CFR Stitch:** `node templates/scripts/render.mjs render-shots --comp StarterShort --timeline out/starter/timeline.json --audio audio/mix.wav --out out/starter/starter-720p.mp4` (on Linux/swangle keep `--concurrency 1`: parallel tabs are slower and can capture tiled/dark frames mid-postprocessing)
 8. **QA Gate:** `python3 templates/scripts/short_qa.py out/starter/starter-720p.mp4 out/starter/qa out/starter/shots_qa.json`
 
 Style-reference rule:
