@@ -26,6 +26,8 @@ function extractNum(name, def) {
 const fps = extractNum("FPS", 30);
 const durationS = extractNum("DURATION_S", 50);
 const totalFrames = extractNum("TOTAL_FRAMES", fps * durationS);
+const moodM = src.match(/export\s+const\s+MOOD\s*=\s*["']([^"']+)["']/);
+const mood = moodM ? moodM[1] : "storybook";
 
 // Parse STARTER_SHOTS or SHOTS array entries
 const shots = [];
@@ -64,6 +66,15 @@ if (evBlock) {
   }
 }
 
+// Programmatic clock-tick events (export const CLOCK_TICK_START/STEP/END)
+const tickStart = extractNum("CLOCK_TICK_START", -1);
+const tickStep = extractNum("CLOCK_TICK_STEP", 0);
+const tickEnd = extractNum("CLOCK_TICK_END", -1);
+if (tickStart >= 0 && tickStep > 0 && tickEnd >= tickStart) {
+  let i = 1;
+  for (let f = tickStart; f <= tickEnd; f += tickStep, i++) events[`CLOCK_TICK_${String(i).padStart(2, "0")}`] = f;
+}
+
 const kicks = [];
 for (const s of shots) {
   for (const sf of s.shakeFrames) kicks.push([sf, 7]);
@@ -75,6 +86,7 @@ const timeline = {
   height: 1280,
   total_frames: totalFrames,
   duration_s: Number((totalFrames / fps).toFixed(3)),
+  mood,
   shots: shots.map(({ shakeFrames: _s, ...rest }) => rest),
   events,
   flashes,

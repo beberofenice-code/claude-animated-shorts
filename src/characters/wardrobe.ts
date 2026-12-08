@@ -519,6 +519,43 @@ export function drawHair2D(
     ctx.quadraticCurveTo(hx, hy - ry * 0.32, hx - rx * 0.98, hy - ry * 0.16);
     ctx.closePath();
     fillWithShade();
+  } else if (hair === "long_straight") {
+    // Long straight hair with blunt bangs: dome over crown + two long side falls framing the face (Mela)
+    ctx.beginPath();
+    ctx.moveTo(hx - rx * 1.02, hy + ry * 1.55);
+    ctx.lineTo(hx - rx * 1.04, hy - ry * 0.12);
+    ctx.bezierCurveTo(hx - rx * 1.06, hy - ry * 0.9, hx - rx * 0.52, hy - ry * 1.22, hx, hy - ry * 1.2);
+    ctx.bezierCurveTo(hx + rx * 0.52, hy - ry * 1.22, hx + rx * 1.06, hy - ry * 0.9, hx + rx * 1.04, hy - ry * 0.12);
+    ctx.lineTo(hx + rx * 1.02, hy + ry * 1.55);
+    ctx.quadraticCurveTo(hx + rx * 0.9, hy + ry * 1.62, hx + rx * 0.76, hy + ry * 1.5);
+    ctx.lineTo(hx + rx * 0.72, hy + ry * 0.1);
+    ctx.quadraticCurveTo(hx + rx * 0.5, hy - ry * 0.3, hx + dir * 16, hy - ry * 0.46);
+    ctx.quadraticCurveTo(hx - rx * 0.42, hy - ry * 0.34, hx - rx * 0.72, hy + ry * 0.1);
+    ctx.lineTo(hx - rx * 0.76, hy + ry * 1.5);
+    ctx.quadraticCurveTo(hx - rx * 0.9, hy + ry * 1.62, hx - rx * 1.02, hy + ry * 1.55);
+    ctx.closePath();
+    fillWithShade();
+  } else if (hair === "messy_spiky") {
+    // Tousled spiky boy hair (Frank): jagged crown silhouette with a few flicked tufts
+    ctx.beginPath();
+    ctx.moveTo(hx - rx * 0.99, hy - ry * 0.1);
+    ctx.lineTo(hx - rx * 1.08, hy - ry * 0.62);
+    ctx.lineTo(hx - rx * 0.78, hy - ry * 0.78);
+    ctx.lineTo(hx - rx * 0.72, hy - ry * 1.22);
+    ctx.lineTo(hx - rx * 0.36, hy - ry * 1.02);
+    ctx.lineTo(hx - rx * 0.18, hy - ry * 1.34);
+    ctx.lineTo(hx + rx * 0.12, hy - ry * 1.06);
+    ctx.lineTo(hx + rx * 0.4, hy - ry * 1.3);
+    ctx.lineTo(hx + rx * 0.5, hy - ry * 0.98);
+    ctx.lineTo(hx + rx * 0.9, hy - ry * 1.08);
+    ctx.lineTo(hx + rx * 0.84, hy - ry * 0.7);
+    ctx.lineTo(hx + rx * 1.08, hy - ry * 0.56);
+    ctx.lineTo(hx + rx * 0.99, hy - ry * 0.1);
+    ctx.quadraticCurveTo(hx + rx * 0.6, hy - ry * 0.3, hx + dir * 22, hy - ry * 0.5);
+    ctx.lineTo(hx + dir * 4, hy - ry * 0.3);
+    ctx.quadraticCurveTo(hx - rx * 0.5, hy - ry * 0.34, hx - rx * 0.99, hy - ry * 0.1);
+    ctx.closePath();
+    fillWithShade();
   }
 
   ctx.restore();
@@ -975,6 +1012,106 @@ export function drawHeldProp2D(
     ctx.lineTo(-16, 20);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+  } else if (prop === "water_glass") {
+    // Clear drinking glass of water (held two-handed); the water surface carries a faint swirl
+    ctx.fillStyle = "rgba(214, 236, 250, 0.55)";
+    ctx.beginPath();
+    ctx.moveTo(-24, -34);
+    ctx.lineTo(24, -34);
+    ctx.lineTo(19, 34);
+    ctx.lineTo(-19, 34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(120, 180, 222, 0.62)";
+    ctx.beginPath();
+    ctx.moveTo(-21, -8);
+    ctx.lineTo(21, -8);
+    ctx.lineTo(18, 31);
+    ctx.lineTo(-18, 31);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(40, 70, 110, 0.75)";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 5; a += 0.25) {
+      const rr = 1.5 + a * 1.05;
+      const px = Math.cos(a) * rr;
+      const py = -8 + Math.sin(a) * rr * 0.32;
+      if (a === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = OW * 0.72;
+    ctx.beginPath();
+    ctx.ellipse(0, -34, 24, 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (prop === "old_photo") {
+    // Faded old family photograph: three figures, the middle child's face scratched out, spiral mark in the corner
+    ctx.fillStyle = "#e9dcc0";
+    ctx.beginPath();
+    ctx.roundRect(-46, -36, 92, 72, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#b9a98a";
+    ctx.fillRect(-40, -30, 80, 60);
+    ctx.fillStyle = "#6f6352";
+    for (const [px, r, h] of [
+      [-22, 9, 30],
+      [0, 7, 22],
+      [22, 9, 30],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(px, -4 - h * 0.35, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(px - r, -4 - h * 0.35 + r, r * 2, h * 0.6);
+    }
+    ctx.strokeStyle = "#f3ead8";
+    ctx.lineWidth = 2.6;
+    for (let i = 0; i < 7; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-9 + i * 2.6, -20);
+      ctx.lineTo(-4 + i * 2.2, -2);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#3a2d24";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 4.5; a += 0.3) {
+      const rr = 0.8 + a * 0.62;
+      const px = 30 + Math.cos(a) * rr;
+      const py = 20 + Math.sin(a) * rr;
+      if (a === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  } else if (prop === "notebook") {
+    // Small notebook with a hand-drawn spiral sketch
+    ctx.fillStyle = "#f6f1e4";
+    ctx.beginPath();
+    ctx.roundRect(-34, -44, 68, 88, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#8c93a0";
+    ctx.lineWidth = 2.2;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-26, -30 + i * 13);
+      ctx.lineTo(26, -30 + i * 13);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#2a2a30";
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 5; a += 0.3) {
+      const rr = 1 + a * 1.2;
+      const px = Math.cos(a) * rr;
+      const py = 2 + Math.sin(a) * rr;
+      if (a === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
     ctx.stroke();
   }
 

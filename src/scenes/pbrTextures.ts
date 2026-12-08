@@ -435,7 +435,7 @@ export function createCanyonDirtPBR(repX = 6, repY = 6): PBRMapSet {
 /** Generate a realistic procedural PMREM environment map for glossy clearcoat cars, gold & chrome. */
 export function createProceduralEnvMap(
   renderer: THREE.WebGLRenderer,
-  preset: "garage_night" | "moody_blue_room" | "dusk_gold"
+  preset: "garage_night" | "moody_blue_room" | "dusk_gold" | "moonlit_night" | "dim_wood_room" | "daylight_classroom"
 ): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
@@ -475,6 +475,48 @@ export function createProceduralEnvMap(
     wg.addColorStop(1, "rgba(255,190,100,0)");
     ctx.fillStyle = wg;
     ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "moonlit_night") {
+    // Cold indigo night sky with a single bright moon hotspot and faint warm village glow at the horizon
+    g.addColorStop(0.0, "#070b18");
+    g.addColorStop(0.46, "#101a33");
+    g.addColorStop(0.52, "#1c2334");
+    g.addColorStop(1.0, "#05070c");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    const mg = ctx.createRadialGradient(336, 58, 4, 336, 58, 58);
+    mg.addColorStop(0, "rgba(230,240,255,1.0)");
+    mg.addColorStop(0.25, "rgba(170,195,235,0.6)");
+    mg.addColorStop(1, "rgba(120,150,210,0)");
+    ctx.fillStyle = mg;
+    ctx.fillRect(0, 0, 512, 256);
+    const vg = ctx.createRadialGradient(110, 128, 6, 110, 128, 70);
+    vg.addColorStop(0, "rgba(255,170,90,0.5)");
+    vg.addColorStop(1, "rgba(255,170,90,0)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "dim_wood_room") {
+    // Dim amber-lit wooden interior: warm bulb hotspot, dark brown surroundings
+    g.addColorStop(0.0, "#1a120c");
+    g.addColorStop(0.5, "#2c1d12");
+    g.addColorStop(0.55, "#1b120b");
+    g.addColorStop(1.0, "#0b0705");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    const bg = ctx.createRadialGradient(256, 70, 6, 256, 70, 80);
+    bg.addColorStop(0, "rgba(255,200,120,1.0)");
+    bg.addColorStop(1, "rgba(255,170,90,0)");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "daylight_classroom") {
+    // Bright overcast tropical daylight through louvered windows: cool sky, warm cream walls below
+    g.addColorStop(0.0, "#9fc4e8");
+    g.addColorStop(0.45, "#d8e6f2");
+    g.addColorStop(0.52, "#d2c7a8");
+    g.addColorStop(1.0, "#5c5040");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = "#ffffff";
+    for (let x = 40; x < 480; x += 96) ctx.fillRect(x, 88, 58, 40);
   } else {
     // dusk_gold
     g.addColorStop(0.0, "#1d1a46");
