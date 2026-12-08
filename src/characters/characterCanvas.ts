@@ -2,7 +2,15 @@
 import { drawFace2D } from "./expressions";
 import { ArmChain, LegChain, solveCharacterSkeleton } from "./poseSolver";
 import { CharacterAppearance, CharacterFrameState, RIG_METRICS as M } from "./types";
-import { drawEyewear2D, drawHair2D, drawHat2D, drawHeldProp2D, drawOutfitDetails } from "./wardrobe";
+import {
+  drawEyewear2D,
+  drawHair2D,
+  drawHairBack2D,
+  drawHat2D,
+  drawHeldProp2D,
+  drawOutfitBack,
+  drawOutfitDetails,
+} from "./wardrobe";
 
 function hexToRgba(hex: string, alpha: number): string {
   const clean = hex.replace("#", "");
@@ -115,7 +123,8 @@ export function renderCharacterCanvas(
   drawPillPath(ctx, tx, ty, tw, th);
   ctx.clip();
 
-  drawOutfitDetails(ctx, app, tx, ty, tw, th, facing);
+  if (state.backView) drawOutfitBack(ctx, app, tx, ty, tw, th);
+  else drawOutfitDetails(ctx, app, tx, ty, tw, th, facing);
 
   // Directional soft shading across pill torso (lit side -> shadow side)
   const tcx = tx;
@@ -227,7 +236,9 @@ export function renderCharacterCanvas(
 
   // 5. HAIR DOME (under hats if both set, otherwise standalone)
   const hair = app.hair ?? "none";
-  if (hair !== "none") {
+  if (state.backView) {
+    drawHairBack2D(ctx, app.hairColor ?? "#2A211C", hx, hy);
+  } else if (hair !== "none") {
     drawHair2D(ctx, hair, app.hairColor ?? "#3A2921", hx, hy, facing, light);
   }
 
@@ -238,7 +249,7 @@ export function renderCharacterCanvas(
   }
 
   // 7. FACE EXPRESSIONS & LIP-SYNC (drawn crisp on top so brows stay readable)
-  drawFace2D(ctx, hx, hy, {
+  if (!state.backView) drawFace2D(ctx, hx, hy, {
     expression: state.expression,
     phoneme: state.phoneme ?? "rest",
     facing,
@@ -253,7 +264,7 @@ export function renderCharacterCanvas(
 
   // 8. EYEWEAR (forehead sunglasses perched on forehead/hair, or round spectacles)
   const eyewear = app.eyewear ?? "none";
-  if (eyewear !== "none") {
+  if (eyewear !== "none" && !state.backView) {
     drawEyewear2D(ctx, eyewear, app.sunglassTint ?? "#16202E", hx, hy, facing);
   }
 

@@ -125,6 +125,19 @@ export class CharacterRig2D {
     this.group.add(this.contactBlob);
   }
 
+  /** Scale the unlit card colour (night scenes: characters dim as they leave the lamp light). */
+  setBrightness(k: number, tint: [number, number, number] = [1, 1, 1]): this {
+    const v = 1.08 * Math.max(0, k);
+    this.cardMat.color.setRGB(v * tint[0], v * tint[1], v * tint[2]);
+    return this;
+  }
+
+  /** Show/hide the whole rig (card, shadow caster, contact blob). */
+  setVisible(v: boolean): this {
+    this.group.visible = v;
+    return this;
+  }
+
   /** Set world anchor position (sole center for standing, seat edge for sitting). */
   setPosition(x: number, y: number, z: number): this {
     this.group.position.set(x, y, z);
@@ -171,6 +184,10 @@ export class CharacterRig2D {
       q(state.light.rimStrength, 20),
       state.light.ambientTint ?? "",
       q(state.light.ambientBlend, 20),
+      state.backView ? 1 : 0,
+      state.carrySide ?? 0,
+      q(state.carryDrop, 1),
+      q(state.carrySwing, 40),
     ].join("|");
 
     if (key !== this.lastKey) {

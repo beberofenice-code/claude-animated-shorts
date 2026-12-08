@@ -98,7 +98,7 @@ export function solveTwoBoneIK(
 }
 
 /** Compute an angled L-bend foot tip (35–45 deg ankle bend from lower shin direction). */
-function computeFootToe(knee: P2, ankle: P2, dirSign: -1 | 1, bendDeg = 40, footLen = M.FOOT_LEN): P2 {
+function computeFootToe(knee: P2, ankle: P2, dirSign: -1 | 1, bendDeg = 40, footLen: number = M.FOOT_LEN): P2 {
   const sx = ankle[0] - knee[0];
   const sy = ankle[1] - knee[1];
   const shinAngle = Math.atan2(sy, sx); // typically ~90 deg (+PI/2 straight down)
@@ -123,7 +123,10 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
   const phase = state.walkPhase ?? 0;
   const twoPi = Math.PI * 2;
   const breath = state.breathOffset ?? 0;
-  const leanRad = deg2rad(state.torsoLeanDeg ?? 0);
+  const carrying = state.heldProp === "black_bag";
+  const carrySide = (state.carrySide ?? 1) as -1 | 1;
+  // A heavy hanging bag drops that shoulder: lean the pill a few degrees toward the carrying side.
+  const leanRad = deg2rad((state.torsoLeanDeg ?? 0) + (carrying ? carrySide * 3.5 : 0));
   const headTiltRad = deg2rad(state.headTiltDeg ?? 0);
 
   const isSitting = pose === "sitting_bent_knees";
@@ -175,6 +178,21 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
       toe: computeFootToe(kneeR, ankleR, sitDir, 38),
       isFar: sitDir < 0,
     };
+  } else if (pose === "walk_stride" && facing === 0) {
+    // Frontal / back-view walk (toward or away from camera): feet stay under the hips and
+    // alternate lifting, knees flex forward, a little side-to-side weight shift.
+    const sL = Math.sin(twoPi * phase);
+    const liftL = Math.max(0, sL) * 40;
+    const liftR = Math.max(0, -sL) * 40;
+    const shift = sL * 7;
+    const hipL: P2 = [M.CX - 28 + shift, torsoBottomY - 16];
+    const hipR: P2 = [M.CX + 28 + shift, torsoBottomY - 16];
+    const ankleL: P2 = [M.CX - 34, M.SOLE_Y - 8 - liftL];
+    const ankleR: P2 = [M.CX + 34, M.SOLE_Y - 8 - liftR];
+    const kneeL: P2 = [(hipL[0] + ankleL[0]) * 0.5 - 6 - liftL * 0.25, (hipL[1] + ankleL[1]) * 0.5 - liftL * 0.2];
+    const kneeR: P2 = [(hipR[0] + ankleR[0]) * 0.5 + 6 + liftR * 0.25, (hipR[1] + ankleR[1]) * 0.5 - liftR * 0.2];
+    leftLeg = { hip: hipL, knee: kneeL, ankle: ankleL, toe: computeFootToe(kneeL, ankleL, -1, 40, M.FOOT_LEN * 0.7), isFar: false };
+    rightLeg = { hip: hipR, knee: kneeR, ankle: ankleR, toe: computeFootToe(kneeR, ankleR, 1, 40, M.FOOT_LEN * 0.7), isFar: false };
   } else if (pose === "walk_stride") {
     const strideDir = (facing !== 0 ? facing : 1) as -1 | 1;
     const sL = Math.sin(twoPi * phase);
@@ -394,6 +412,25 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
     const ikR = solveTwoBoneIK(shR, tgtR, armL1, armL2, -1);
     leftArm = { shoulder: ikL.root, elbow: ikL.mid, wrist: ikL.end, inFront: isSitting };
     rightArm = { shoulder: ikR.root, elbow: ikR.mid, wrist: ikR.end, inFront: isSitting };
+  }
+
+  // Heavy hanging bag: the carrying arm hangs nearly straight down, slightly out from the pill,
+  // the bag knot sits in the ball hand and the bag hangs below it.
+  if (carrying) {
+    const drop = state.carryDrop ?? 0;
+    const sh = carrySide < 0 ? shL : shR;
+    const wrist: P2 = [M.CX + carrySide * (M.TORSO_W * (facing === 0 ? 0.6 : 0.3)), torsoBottomY + 24 + drop];
+    const ik = solveTwoBoneIK(sh, wrist, armL1, armL2, carrySide < 0 ? 1 : -1);
+    const chain: ArmChain = { shoulder: ik.root, elbow: ik.mid, wrist: ik.end, inFront: true };
+    if (carrySide < 0) leftArm = chain;
+    else rightArm = chain;
+    prop = {
+      x: ik.end[0],
+      y: ik.end[1],
+      angleRad: state.carrySwing ?? 0,
+      leftGrip: ik.end,
+      rightGrip: ik.end,
+    };
   }
 
   return {

@@ -435,7 +435,7 @@ export function createCanyonDirtPBR(repX = 6, repY = 6): PBRMapSet {
 /** Generate a realistic procedural PMREM environment map for glossy clearcoat cars, gold & chrome. */
 export function createProceduralEnvMap(
   renderer: THREE.WebGLRenderer,
-  preset: "garage_night" | "moody_blue_room" | "dusk_gold"
+  preset: "garage_night" | "moody_blue_room" | "dusk_gold" | "night_alley"
 ): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
@@ -462,6 +462,28 @@ export function createProceduralEnvMap(
     wg.addColorStop(1, "rgba(255,180,90,0)");
     ctx.fillStyle = wg;
     ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "night_alley") {
+    // Overcast night sky glow above a narrow alley: deep blue-black, warm sodium lamp blobs,
+    // a couple of lit windows (gives wet concrete & the plastic bag their reflections).
+    g.addColorStop(0.0, "#0a0f1c");
+    g.addColorStop(0.42, "#1a2236");
+    g.addColorStop(0.52, "#141821");
+    g.addColorStop(1.0, "#07080b");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    for (const [x, y, rad, col] of [
+      [96, 62, 26, "rgba(255,196,120,0.95)"],
+      [300, 58, 30, "rgba(255,232,190,1.0)"],
+      [430, 70, 22, "rgba(255,190,110,0.8)"],
+      [180, 118, 16, "rgba(255,186,110,0.7)"],
+      [360, 120, 14, "rgba(140,170,255,0.55)"],
+    ] as Array<[number, number, number, string]>) {
+      const lg = ctx.createRadialGradient(x, y, 2, x, y, rad);
+      lg.addColorStop(0, col);
+      lg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, 0, 512, 256);
+    }
   } else if (preset === "moody_blue_room") {
     g.addColorStop(0.0, "#12213d");
     g.addColorStop(0.5, "#1e365e");

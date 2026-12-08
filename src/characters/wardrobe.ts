@@ -440,8 +440,138 @@ export function drawOutfitDetails(
       ctx.stroke();
       break;
     }
+    case "faded_jacket": {
+      // Plain washed-out zip jacket: dull inner tee strip, zipper, soft collar, two slash pockets,
+      // ribbed hem. Sun-faded patches keep it worn and anonymous (no badges, no logos).
+      ctx.fillStyle = secondary;
+      ctx.fillRect(cx - 14, ty + 10, 28, 46);
+      ctx.fillStyle = "rgba(255,255,255,0.07)";
+      ctx.beginPath();
+      ctx.ellipse(cx - 34, ty + 120, 40, 70, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk;
+      ctx.beginPath();
+      ctx.moveTo(cx, ty + 50);
+      ctx.lineTo(cx, ty + th - 30);
+      ctx.stroke();
+      ctx.fillStyle = shadeHex(primary, 0.86);
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + s * 14, ty + 8);
+        ctx.quadraticCurveTo(cx + s * 50, ty + 16, cx + s * 58, ty + 40);
+        ctx.lineTo(cx + s * 6, ty + 58);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + s * 30, ty + 150);
+        ctx.lineTo(cx + s * 52, ty + 186);
+        ctx.stroke();
+      }
+      ctx.fillStyle = shadeHex(primary, 0.78);
+      ctx.fillRect(tx - tw, ty + th - 30, tw * 2, 30);
+      ctx.beginPath();
+      ctx.moveTo(tx - tw, ty + th - 30);
+      ctx.lineTo(tx + tw, ty + th - 30);
+      ctx.stroke();
+      break;
+    }
   }
 
+  ctx.restore();
+}
+
+/** Plain back of an outfit (seen from behind): center back seam, shoulder yoke, hem band. */
+export function drawOutfitBack(
+  ctx: CanvasRenderingContext2D,
+  app: CharacterAppearance,
+  tx: number,
+  ty: number,
+  tw: number,
+  th: number
+) {
+  const primary = app.outfitColor;
+  ctx.save();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = OW * 0.42;
+  ctx.lineCap = "round";
+  ctx.fillStyle = shadeHex(primary, 0.88);
+  ctx.fillRect(tx - tw, ty, tw * 2, 44);
+  ctx.beginPath();
+  ctx.moveTo(tx - tw, ty + 44);
+  ctx.quadraticCurveTo(tx, ty + 56, tx + tw, ty + 44);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(tx, ty + 52);
+  ctx.lineTo(tx, ty + th - 30);
+  ctx.stroke();
+  ctx.fillStyle = shadeHex(primary, 0.76);
+  ctx.fillRect(tx - tw, ty + th - 30, tw * 2, 30);
+  ctx.beginPath();
+  ctx.moveTo(tx - tw, ty + th - 30);
+  ctx.lineTo(tx + tw, ty + th - 30);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Back of the head: the hair covers the whole skull except a thin nape band and the ears. */
+export function drawHairBack2D(ctx: CanvasRenderingContext2D, color: string, hx: number, hy: number) {
+  const rx = M.HEAD_RX * 1.03;
+  const ry = M.HEAD_RY * 1.03;
+  ctx.save();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = OW * 0.94;
+  ctx.lineJoin = "round";
+  // ears peeking out at the sides
+  ctx.fillStyle = "#F2EEEA";
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(hx + s * rx * 0.97, hy + ry * 0.1, 15, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  // hair covers the whole back of the skull...
+  ctx.beginPath();
+  ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2);
+  const g = ctx.createLinearGradient(hx, hy - ry, hx, hy + ry);
+  g.addColorStop(0, shadeHex(color, 1.3));
+  g.addColorStop(1, shadeHex(color, 0.85));
+  ctx.fillStyle = g;
+  ctx.fill();
+  // ...except a small skin nape at the bottom
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(hx, hy, rx * 0.985, ry * 0.985, 0, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = "#EDE8E2";
+  ctx.beginPath();
+  ctx.moveTo(hx - rx * 0.42, hy + ry);
+  ctx.quadraticCurveTo(hx - rx * 0.36, hy + ry * 0.62, hx - rx * 0.1, hy + ry * 0.7);
+  ctx.quadraticCurveTo(hx, hy + ry * 0.6, hx + rx * 0.1, hy + ry * 0.7);
+  ctx.quadraticCurveTo(hx + rx * 0.36, hy + ry * 0.62, hx + rx * 0.42, hy + ry);
+  ctx.closePath();
+  ctx.fill();
+  ctx.lineWidth = OW * 0.45;
+  ctx.stroke();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.lineWidth = OW * 0.94;
+  ctx.stroke();
+  // crown whorl
+  ctx.lineWidth = OW * 0.35;
+  ctx.beginPath();
+  ctx.arc(hx + 8, hy - ry * 0.35, 16, 0.4, Math.PI * 1.6);
+  ctx.stroke();
+  // a couple of hair strand ticks
+  ctx.lineWidth = OW * 0.35;
+  ctx.beginPath();
+  ctx.moveTo(hx - 30, hy + ry * 0.5);
+  ctx.lineTo(hx - 22, hy + ry * 0.64);
+  ctx.moveTo(hx + 28, hy + ry * 0.5);
+  ctx.lineTo(hx + 20, hy + ry * 0.64);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -964,6 +1094,61 @@ export function drawHeldProp2D(
     ctx.roundRect(-14, -14, 28, 34, 5);
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "black_bag") {
+    // Heavy black plastic bag hanging from the ball hand: tied knot ears at the top (in the fist),
+    // a pinched neck, and a heavy round bulge at the bottom. Glossy plastic sheen + crease ticks.
+    ctx.lineWidth = OW * 0.8;
+    ctx.fillStyle = "#16161b";
+    // knot ears
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.quadraticCurveTo(s * 34, -40, s * 18, -8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    // body
+    ctx.beginPath();
+    ctx.moveTo(-10, 12);
+    ctx.bezierCurveTo(-30, 40, -82, 80, -78, 150);
+    ctx.bezierCurveTo(-74, 212, -30, 232, 4, 230);
+    ctx.bezierCurveTo(46, 230, 84, 206, 80, 148);
+    ctx.bezierCurveTo(76, 84, 30, 42, 10, 12);
+    ctx.closePath();
+    const bg = ctx.createRadialGradient(-26, 120, 8, 0, 150, 110);
+    bg.addColorStop(0, "#3a3a44");
+    bg.addColorStop(0.45, "#1c1c22");
+    bg.addColorStop(1, "#0b0b0e");
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.stroke();
+    // glossy sheen streaks
+    ctx.strokeStyle = "rgba(205,215,235,0.55)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-50, 112);
+    ctx.quadraticCurveTo(-58, 160, -36, 196);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(205,215,235,0.28)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(30, 70);
+    ctx.quadraticCurveTo(52, 96, 56, 124);
+    ctx.stroke();
+    // creases pulled by the weight
+    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+    ctx.lineWidth = 3.5;
+    for (const [x0, y0, x1, y1] of [
+      [-6, 30, -24, 92],
+      [6, 30, 22, 96],
+      [0, 40, 2, 104],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    }
   } else if (prop === "gold_nugget") {
     ctx.fillStyle = "#F5C642";
     ctx.beginPath();

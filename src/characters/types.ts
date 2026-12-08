@@ -9,7 +9,8 @@ export type OutfitKind =
   | "hospital_gown"
   | "patterned_robe"
   | "armor_tunic"
-  | "mechanic_jacket";
+  | "mechanic_jacket"
+  | "faded_jacket";
 
 export type HatKind =
   | "none"
@@ -57,7 +58,8 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "black_bag";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */
@@ -128,6 +130,14 @@ export interface CharacterFrameState {
   anchorMode?: "feet" | "seat";
   /** Scene-matched 2D directional edge shading. */
   light: LightShading2D;
+  /** Draw the character from behind (no face, hair covers the head, plain outfit back). */
+  backView?: boolean;
+  /** Screen side (-1 left / +1 right) of the hand carrying a hanging prop such as black_bag. */
+  carrySide?: -1 | 1;
+  /** Extra downward reach (design px) of the carrying hand, e.g. when lowering a bag to the ground. */
+  carryDrop?: number;
+  /** Swing angle (radians) of a hanging prop. */
+  carrySwing?: number;
 }
 
 export interface WordTiming {
