@@ -689,8 +689,8 @@ const BedroomAct: React.FC<{ shot: DirectorShot; frame: number }> = ({ shot, fra
     baseState(realAnim, "deadpan_half_lid", BULB_LIGHT, {
       pose: "two_hand_hold_prop",
       heldProp: "coffee_cup",
-      facing: -1,
-      lookX: -0.5,
+      facing: 1,
+      lookX: 0.5,
       lookY: 0.4,
       phoneme: "rest",
     }),
