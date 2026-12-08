@@ -307,7 +307,7 @@ function stitchChunksFfmpeg(chunks, fps, audioFile, finalOut, totalFrames) {
   const withAudio = audioFile && fs.existsSync(audioFile);
   if (withAudio) ffArgs.push("-i", audioFile);
   ffArgs.push("-filter_complex", parts.join(";"), "-map", finalLabel);
-  if (withAudio) ffArgs.push("-map", `${chunks.length}:a:0`, "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2");
+  if (withAudio) ffArgs.push("-map", `${chunks.length}:a:0`, "-c:a", "aac", "-aac_pns", "0", "-b:a", "256k", "-ar", "48000", "-ac", "2");
   else ffArgs.push("-an");
   ffArgs.push(
     "-frames:v",

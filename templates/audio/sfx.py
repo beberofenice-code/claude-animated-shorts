@@ -95,7 +95,7 @@ def sfx_glass_shatter(r):
     dur = 0.9
     t = tt(dur)
     n = len(t)
-    crack = hp(r.standard_normal(n), 2500) * np.exp(-t / 0.012) * 0.9
+    crack = hp(r.standard_normal(n), 2500) * np.exp(-t / 0.012) * 0.55
     shards = modal(dur, [(4200.0, 0.8, 0.22), (5600.0, 0.6, 0.18), (7300.0, 0.45, 0.14), (3100.0, 0.5, 0.3)], r)
     spray = bp(r.standard_normal(n), 3000, 11000, 2) * np.exp(-t / 0.12) * 0.4
     skitter = bp(r.standard_normal(n), 2500, 9000, 2) * (0.5 + 0.5 * np.sin(TAU * 23 * t)) * np.exp(-t / 0.3) * 0.18
@@ -193,7 +193,7 @@ def render_sfx(tl):
         elif "SWIRL" in up or "WATER" in up:
             add(sfx_water_swirl(r), t_s, name.lower(), 0.6, 0.05, 0.3)
         elif "SHATTER" in up or "GLASS" in up:
-            add(sfx_glass_shatter(r), t_s, name.lower(), 0.95, -0.05, 0.4)
+            add(sfx_glass_shatter(r), t_s, name.lower(), 0.7, -0.05, 0.4)
         elif "PAGE" in up or "FLIP" in up or "PAPER" in up:
             add(sfx_page_flip(r), t_s, name.lower(), 0.6, 0.1 if idx % 2 else -0.1, 0.22)
         elif "CREAK" in up or "DOOR" in up:

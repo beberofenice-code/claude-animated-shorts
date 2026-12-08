@@ -82,7 +82,7 @@ def main():
         "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
     ]
     if has_audio:
-        cmd += ["-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2"]
+        cmd += ["-c:a", "aac", "-aac_pns", "0", "-b:a", "256k", "-ar", "48000", "-ac", "2"]
     cmd += ["-movflags", "+faststart", args.out]
 
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
