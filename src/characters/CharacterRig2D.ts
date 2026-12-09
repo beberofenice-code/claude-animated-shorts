@@ -125,6 +125,13 @@ export class CharacterRig2D {
     this.group.add(this.contactBlob);
   }
 
+  /** Scale the unlit card brightness (1.0 = default; ~0.8–0.9 for night scenes so faces sit in the lighting). */
+  setCardGain(g: number): this {
+    const k = 1.08 * g;
+    this.cardMat.color.setRGB(k, k, k);
+    return this;
+  }
+
   /** Set world anchor position (sole center for standing, seat edge for sitting). */
   setPosition(x: number, y: number, z: number): this {
     this.group.position.set(x, y, z);
@@ -176,6 +183,7 @@ export class CharacterRig2D {
     if (key !== this.lastKey) {
       this.lastKey = key;
       const { anchorY } = renderCharacterCanvas(this.ctx, this.appearance, state);
+      if (this.appearance.silhouette) this.applySilhouette(state);
       this.texture.needsUpdate = true;
 
       // Shift plane vertically so design pixel `anchorY` sits cleanly at local y = 0
@@ -211,6 +219,32 @@ export class CharacterRig2D {
     // Contact shadow only when standing on ground
     const isSitting = state.pose === "sitting_bent_knees" || state.anchorMode === "seat";
     this.contactBlob.visible = !isSitting;
+  }
+
+  /** Flood the rendered rig with a flat silhouette color (keeps the exact 2D cut-out shape). */
+  private applySilhouette(state: CharacterFrameState) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = this.appearance.silhouette!;
+    ctx.fillRect(0, 0, M.CANVAS_W, M.CANVAS_H);
+    ctx.restore();
+    const eyes = this.appearance.silhouetteEyes;
+    if (eyes && !state.blink) {
+      // Faint eye glints at the head center (head sits ~ crown + HEAD_RY above the torso top)
+      const sole = state.anchorMode === "seat" ? M.SEAT_Y : M.SOLE_Y;
+      const headCY = sole - STANDING_DESIGN_HEIGHT + M.HEAD_RY + 6 + (state.breathOffset ?? 0);
+      ctx.save();
+      ctx.fillStyle = eyes;
+      ctx.shadowColor = eyes;
+      ctx.shadowBlur = 10;
+      for (const ex of [-34, 34]) {
+        ctx.beginPath();
+        ctx.ellipse(M.CX + ex, headCY, 9, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 
   dispose() {

@@ -57,7 +57,9 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "flashlight"
+  | "house_key";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */
@@ -97,6 +99,13 @@ export interface CharacterAppearance {
   headColor?: string;
   /** World standing height in meters (feet to crown, excluding tall hats). Default 1.78m. */
   heightMeters?: number;
+  /**
+   * Optional silhouette fill (sRGB hex). When set, the whole rendered rig (outline, face, outfit,
+   * limbs) is flooded with this color, leaving a crisp flat 2D cut-out shape for reveals/cliffhangers.
+   */
+  silhouette?: string;
+  /** Optional faint eye-glint color drawn on top of a silhouette (e.g. "#b8c4d8"). */
+  silhouetteEyes?: string;
 }
 
 export interface CharacterFrameState {

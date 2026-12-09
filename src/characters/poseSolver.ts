@@ -396,6 +396,11 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
     rightArm = { shoulder: ikR.root, elbow: ikR.mid, wrist: ikR.end, inFront: isSitting };
   }
 
+  // Flashlights always aim their lens toward the facing direction (screen-left when facing < 0)
+  if (prop && held === "flashlight" && facing < 0) {
+    prop = { ...prop, angleRad: prop.angleRad + Math.PI };
+  }
+
   return {
     hipCenter,
     torsoCenter,

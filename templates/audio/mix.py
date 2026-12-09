@@ -40,6 +40,14 @@ def log(*a):
     print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
 
 
+def load_module(path, name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, os.path.abspath(path))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def speech_spans(words, merge=0.28):
     sp = []
     for w in words:
@@ -104,7 +112,18 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "mix.wav"))
     ap.add_argument("--target-lufs", type=float, default=TARGET_LUFS)
     ap.add_argument("--ceil-dbtp", type=float, default=CEIL_DBTP)
+    ap.add_argument("--music-module", default="", help="optional per-story music .py (render_music, build_sections, MUSIC_TARGET)")
+    ap.add_argument("--sfx-module", default="", help="optional per-story SFX .py (render_sfx)")
+    ap.add_argument("--cues-out", default=os.path.join(HERE, "cues.md"))
     args = ap.parse_args()
+
+    global M, S
+    if args.music_module:
+        M = load_module(args.music_module, "story_music")
+        log(f"Using story music module: {args.music_module}")
+    if args.sfx_module:
+        S = load_module(args.sfx_module, "story_sfx")
+        log(f"Using story SFX module: {args.sfx_module}")
 
     tl = json.load(open(args.timeline, encoding="utf-8"))
     dur = float(tl["duration_s"])
@@ -220,9 +239,9 @@ def main():
     lines.append(summary.strip())
     lines.append("```")
 
-    with open(os.path.join(HERE, "cues.md"), "w", encoding="utf-8") as f:
+    with open(args.cues_out, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    log("Wrote audio/cues.md")
+    log(f"Wrote {args.cues_out}")
 
 
 if __name__ == "__main__":

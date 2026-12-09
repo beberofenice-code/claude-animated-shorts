@@ -964,6 +964,69 @@ export function drawHeldProp2D(
     ctx.roundRect(-14, -14, 28, 34, 5);
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "flashlight") {
+    // Black rubberized flashlight pointing forward (lens toward +x after rotation) with glowing lens
+    ctx.fillStyle = "#2A2D34";
+    ctx.beginPath();
+    ctx.roundRect(-44, -11, 70, 22, 7);
+    ctx.fill();
+    ctx.stroke();
+    // Wider head bezel
+    ctx.fillStyle = "#3A3E48";
+    ctx.beginPath();
+    ctx.moveTo(24, -13);
+    ctx.lineTo(44, -20);
+    ctx.lineTo(44, 20);
+    ctx.lineTo(24, 13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Bright warm-white lens
+    ctx.fillStyle = "#FFF6D8";
+    ctx.beginPath();
+    ctx.ellipse(45, 0, 5, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Grip ridges + switch
+    ctx.strokeStyle = "#555B66";
+    ctx.lineWidth = 3;
+    for (const gx of [-34, -26, -18]) {
+      ctx.beginPath();
+      ctx.moveTo(gx, -8);
+      ctx.lineTo(gx, 8);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#C9402E";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = OW * 0.4;
+    ctx.beginPath();
+    ctx.roundRect(-4, -17, 14, 8, 3);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "house_key") {
+    // Old brass skeleton key dangling from a ring
+    ctx.fillStyle = "#D8A93E";
+    ctx.beginPath();
+    ctx.arc(0, -26, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(0,0,0,0)";
+    ctx.beginPath();
+    ctx.arc(0, -26, 6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#D8A93E";
+    ctx.beginPath();
+    ctx.roundRect(-5, -12, 10, 52, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(4, 22, 16, 8, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(4, 32, 11, 7, 2);
+    ctx.fill();
+    ctx.stroke();
   } else if (prop === "gold_nugget") {
     ctx.fillStyle = "#F5C642";
     ctx.beginPath();

@@ -11,15 +11,15 @@ import { BuiltEnvironment } from "./GarageEnv";
 export const ROOM_BED_SEAT_Y = 0.62;
 
 /** Soft translucent volumetric window light-beam shader (warm golden shaft with subtle dust-mote rays). */
-function createSunbeamMaterial(): THREE.ShaderMaterial {
+function createSunbeamMaterial(color = "#ffd87c", opacity = 0.44): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
     uniforms: {
-      uColor: { value: new THREE.Color("#ffd87c") },
-      uOpacity: { value: 0.44 },
+      uColor: { value: new THREE.Color(color) },
+      uOpacity: { value: opacity },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -44,16 +44,22 @@ function createSunbeamMaterial(): THREE.ShaderMaterial {
   });
 }
 
-export function buildMoodyRoomEnvironment(): BuiltEnvironment {
+export interface MoodyRoomOptions {
+  /** Midnight variant: cold moonlit window & moonbeam, bedside lamp off, sleeping partner under the duvet. */
+  night?: boolean;
+}
+
+export function buildMoodyRoomEnvironment(opts: MoodyRoomOptions = {}): BuiltEnvironment {
+  const night = Boolean(opts.night);
   const group = new THREE.Group();
   group.name = "env_moody_blue_room";
   const disposables: Array<{ dispose: () => void }> = [];
 
   // Rich twilight sapphire-blue walls so the moody blue atmosphere reads unmistakably!
-  const wallPBR = createPaintedWallPBR("#284b88", 3, 2);
+  const wallPBR = createPaintedWallPBR(night ? "#1d3766" : "#284b88", 3, 2);
   const floorWood = createWoodPlankPBR("#5e4332", "#2e1d13", 4, 4);
   const bedWood = createWoodPlankPBR("#764f38", "#3b2214", 2, 2);
-  const duvetPBR = createFabricPBR("#345a94", "#223d69", 3, 3);
+  const duvetPBR = night ? createFabricPBR("#6b4a6e", "#4a3050", 3, 3) : createFabricPBR("#345a94", "#223d69", 3, 3);
   const sheetPBR = createFabricPBR("#e2ebf8", "#c2d2ea", 4, 4);
   disposables.push(
     wallPBR.map,
@@ -216,6 +222,23 @@ export function buildMoodyRoomEnvironment(): BuiltEnvironment {
     pillow.receiveShadow = true;
     bed.add(pillow);
   }
+  if (night) {
+    // Sleeping partner: a long body-shaped lump under the duvet on the far half of the bed
+    const lumpGeo = new THREE.CapsuleGeometry(0.2, 1.05, 6, 14);
+    lumpGeo.rotateX(Math.PI / 2);
+    lumpGeo.scale(1.25, 0.62, 1);
+    const lump = new THREE.Mesh(lumpGeo, duvetMat);
+    lump.position.set(0.5, 0.68, 0.02);
+    lump.rotation.y = 0.06;
+    lump.castShadow = true;
+    lump.receiveShadow = true;
+    bed.add(lump);
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), duvetMat);
+    shoulder.scale.set(1.3, 0.75, 1);
+    shoulder.position.set(0.52, 0.7, -0.5);
+    shoulder.castShadow = true;
+    bed.add(shoulder);
+  }
   group.add(bed);
 
   // 4. Bedside nightstand + warm glowing lamp (soft right-background bokeh depth)
@@ -239,7 +262,7 @@ export function buildMoodyRoomEnvironment(): BuiltEnvironment {
     new THREE.MeshStandardMaterial({
       color: "#fff0d2",
       emissive: "#ffb85c",
-      emissiveIntensity: 2.8,
+      emissiveIntensity: night ? 0.0 : 2.8,
       roughness: 0.85,
       side: THREE.DoubleSide,
     })
@@ -271,9 +294,9 @@ export function buildMoodyRoomEnvironment(): BuiltEnvironment {
   winGroup.rotation.y = Math.PI / 2;
 
   const winGlowMat = new THREE.MeshStandardMaterial({
-    color: "#fff7de",
-    emissive: "#ffc966",
-    emissiveIntensity: 4.5,
+    color: night ? "#9fb6ea" : "#fff7de",
+    emissive: night ? "#86a6ff" : "#ffc966",
+    emissiveIntensity: night ? 1.9 : 4.5,
     roughness: 0.2,
   });
   const winPane = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 1.85), winGlowMat);
@@ -300,7 +323,7 @@ export function buildMoodyRoomEnvironment(): BuiltEnvironment {
   group.add(winGroup);
 
   // Vivid diagonal volumetric golden window sunbeam slicing across the moody blue room & character!
-  const beamMat = createSunbeamMaterial();
+  const beamMat = night ? createSunbeamMaterial("#8fb0ff", 0.17) : createSunbeamMaterial();
   disposables.push(beamMat);
   for (const [zOff, rotY] of [
     [-0.55, 18],
@@ -321,8 +344,8 @@ export function buildMoodyRoomEnvironment(): BuiltEnvironment {
   patchCanvas.height = 256;
   const pctx = patchCanvas.getContext("2d")!;
   const pg = pctx.createRadialGradient(128, 128, 12, 128, 128, 124);
-  pg.addColorStop(0, "rgba(255, 218, 134, 0.55)");
-  pg.addColorStop(0.55, "rgba(255, 190, 92, 0.22)");
+  pg.addColorStop(0, night ? "rgba(150, 180, 255, 0.28)" : "rgba(255, 218, 134, 0.55)");
+  pg.addColorStop(0.55, night ? "rgba(120, 150, 240, 0.1)" : "rgba(255, 190, 92, 0.22)");
   pg.addColorStop(1, "rgba(255, 186, 92, 0)");
   pctx.fillStyle = pg;
   pctx.fillRect(0, 0, 256, 256);
@@ -345,7 +368,7 @@ export function buildMoodyRoomEnvironment(): BuiltEnvironment {
 
   // 6. Lighting: Golden Window Sunbeam vs Luminous Moody Blue Room Fill!
   const keyLightPos = new THREE.Vector3(-4.0, 3.3, 0.6);
-  const windowSun = new THREE.DirectionalLight("#ffc36e", 3.6);
+  const windowSun = new THREE.DirectionalLight(night ? "#8eaaf2" : "#ffc36e", night ? 1.55 : 3.6);
   windowSun.position.copy(keyLightPos);
   windowSun.target.position.set(0.4, 0.4, 0.0);
   windowSun.castShadow = true;
@@ -363,20 +386,20 @@ export function buildMoodyRoomEnvironment(): BuiltEnvironment {
   group.add(windowSun.target);
 
   // Rich sapphire-blue moody interior ambient hemisphere!
-  const moodyBlueHemi = new THREE.HemisphereLight("#4a84e0", "#13274f", 1.75);
+  const moodyBlueHemi = new THREE.HemisphereLight(night ? "#2c4f96" : "#4a84e0", night ? "#0a1226" : "#13274f", night ? 0.85 : 1.75);
   group.add(moodyBlueHemi);
 
   // Moody blue wall-wash lights so walls & bedding radiate atmospheric deep blue
-  const blueWash1 = new THREE.PointLight("#2f6ad4", 16, 12, 1.4);
+  const blueWash1 = new THREE.PointLight("#2f6ad4", night ? 6 : 16, 12, 1.4);
   blueWash1.position.set(1.6, 2.7, -1.6);
   group.add(blueWash1);
 
-  const blueWash2 = new THREE.PointLight("#2557b8", 11, 10, 1.5);
+  const blueWash2 = new THREE.PointLight("#2557b8", night ? 4 : 11, 10, 1.5);
   blueWash2.position.set(-0.6, 2.8, 1.9);
   group.add(blueWash2);
 
   // Warm bedside lamp practical point light
-  const lampPt = new THREE.PointLight("#ffb054", 7.5, 5.5, 1.8);
+  const lampPt = new THREE.PointLight("#ffb054", night ? 0 : 7.5, 5.5, 1.8);
   lampPt.position.set(1.62, 1.05, -1.25);
   group.add(lampPt);
 
