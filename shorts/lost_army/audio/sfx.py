@@ -144,7 +144,8 @@ def render_sfx(tl):
         t = a
         k = 0
         while t < b - 0.1:
-            add(column_stomp(r, intensity=0.8, foot=k % 2, boots=20, boom_gain=0.3), t, "march_stomp", 0.32, -0.1 if k % 2 else 0.1, 0.12)
+            cs, pre = column_stomp(r, intensity=0.8, foot=k % 2, boots=20, boom_gain=0.3)
+            add(cs, max(0.0, t - pre), "march_stomp", 0.32, -0.1 if k % 2 else 0.1, 0.12)
             t += 0.5
             k += 1
 

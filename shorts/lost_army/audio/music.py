@@ -89,7 +89,7 @@ def render_music(tl):
 
     # ---------------- STORM: dissonant swell + drum roll, then silence ----------------
     sdur = T_LUCK - T_STORM
-    add(pad([m2f(38), m2f(39), m2f(45), m2f(51)], sdur, 0.75, r, att=sdur * 0.7, rel=0.08, warm=1400, trem=7.0), T_STORM, 0.55, 0.0, 0.35)
+    add(pad([m2f(38), m2f(39), m2f(45), m2f(51)], sdur, 0.75, r, att=sdur * 0.7, rel=0.08, warm=1400, trem=lambda t: 1 - 0.35 * (0.5 + 0.5 * np.sin(2 * np.pi * 7.0 * t))), T_STORM, 0.55, 0.0, 0.35)
     for rt, rv in snare_roll(0.0, sdur - 0.15, 0.15, 0.95, r):
         add(snare(rv, r, dur=0.12, buzz=True), T_STORM + rt, 0.16, 0.0, 0.25)
     t = T_STORM
