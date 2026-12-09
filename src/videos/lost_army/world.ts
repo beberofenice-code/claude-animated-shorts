@@ -40,8 +40,8 @@ export const LIGHTS: Record<LightPresetName, LightPreset> = {
   day: {
     sunColor: "#fff0d8",
     sunIntensity: 3.1,
-    az: 125,
-    el: 52,
+    az: 60,
+    el: 50,
     hemiSky: "#a8c8f0",
     hemiGround: "#c79a62",
     hemiIntensity: 1.05,
@@ -152,7 +152,7 @@ export const LIGHTS: Record<LightPresetName, LightPreset> = {
   dusty: {
     sunColor: "#ffe4c0",
     sunIntensity: 2.4,
-    az: 140,
+    az: 70,
     el: 36,
     hemiSky: "#d8c8b0",
     hemiGround: "#b08a5c",
@@ -1040,7 +1040,7 @@ export function buildWorld(kind: WorldKind, presetName: LightPresetName): WorldB
       const cp = new THREE.Vector3();
       cam.getWorldPosition(cp);
       // front of the arc sits at z = -dist (world); it passes the cameras (z ~ +2..+6) near full storm
-      const dist = THREE.MathUtils.lerp(150, -12, Math.pow(s, 0.9));
+      const dist = THREE.MathUtils.lerp(85, -12, Math.pow(s, 0.9));
       wall.mesh.position.set(0, 18, -dist - 60);
       wall.mesh.visible = s > 0.001 && s < 0.995;
       wall.mat.uniforms.uOpacity.value = THREE.MathUtils.clamp(s * 6, 0, 1);
@@ -1073,33 +1073,36 @@ export function buildWorld(kind: WorldKind, presetName: LightPresetName): WorldB
   if (kind === "buried") {
     addFarMesas();
     const r = rng(31);
-    for (let i = 0; i < 18; i++) {
+    // a field of spear tips poking out of fresh sand, receding along the camera's view
+    for (let i = 0; i < 26; i++) {
+      const z = 0.4 - i * 0.55 - r() * 0.3;
+      const spread = 0.6 + Math.abs(z) * 0.32;
+      const x = 0.4 + (r() - 0.5) * 2 * spread;
       const sp = buildSpear3D(kit);
-      const x = (r() - 0.5) * 14;
-      const z = -r() * 22 + 2;
-      sp.position.set(x, -0.7 - r() * 0.6, z);
-      sp.rotation.set((r() - 0.5) * 0.6, r() * 3, (r() - 0.5) * 0.7);
+      sp.scale.set(2.2, 1, 2.2);
+      sp.position.set(x, -0.85 - r() * 0.6, z);
+      sp.rotation.set((r() - 0.5) * 0.5, r() * 3, (r() - 0.5) * 0.6);
       group.add(sp);
     }
     const helm = buildHelmet3D(kit);
-    helm.position.set(0.35, -0.02, 0.9);
+    helm.position.set(0.9, -0.03, 1.2);
     helm.rotation.z = 0.25;
     helm.scale.setScalar(1.7);
     group.add(helm);
     const helm2 = buildHelmet3D(kit);
-    helm2.position.set(-1.6, -0.05, -1.6);
-    helm2.scale.setScalar(1.6);
+    helm2.position.set(-0.4, -0.05, -1.2);
     helm2.rotation.z = -0.4;
+    helm2.scale.setScalar(1.6);
     group.add(helm2);
     const sh = buildShield3D(kit);
-    sh.position.set(-0.9, 0.04, 0.2);
+    sh.position.set(0.1, 0.04, 0.0);
     sh.rotation.set(0.25, 0, 0.18);
     group.add(sh);
     const bowl = mesh(
       kit.track(new THREE.SphereGeometry(0.16, 16, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5)),
       kit.std({ color: "#b0603a", roughness: 0.7, side: THREE.DoubleSide })
     );
-    bowl.position.set(1.0, 0.1, 0.4);
+    bowl.position.set(1.4, 0.1, 0.85);
     bowl.rotation.z = 0.5;
     group.add(bowl);
     // sand drift mounds over buried men
@@ -1241,8 +1244,8 @@ export function buildWorld(kind: WorldKind, presetName: LightPresetName): WorldB
     const dais = mesh(kit.track(new THREE.BoxGeometry(3.2, 0.3, 2)), stone);
     dais.position.set(-0.6, 0.15, -1.4);
     group.add(dais);
-    const throne = mesh(kit.track(new THREE.BoxGeometry(1.0, 1.7, 0.7)), kit.std({ color: "#c89a3a", metalness: 0.7, roughness: 0.35 }));
-    throne.position.set(-1.3, 1.15, -2.0);
+    const throne = mesh(kit.track(new THREE.BoxGeometry(1.0, 1.7, 0.7)), kit.std({ color: "#c89a3a", metalness: 0.25, roughness: 0.5 }));
+    throne.position.set(-0.9, 1.15, -2.3);
     group.add(throne);
     const rug = mesh(kit.track(new THREE.PlaneGeometry(2.2, 6)), kit.std({ map: kit.track(stripeTexture("#8a2a2a", "#a83a30", 6)), roughness: 1 }), false, true);
     rug.rotation.x = -Math.PI / 2;
@@ -1290,7 +1293,7 @@ export function buildWorld(kind: WorldKind, presetName: LightPresetName): WorldB
     });
     const skull = mesh(kit.track(new THREE.SphereGeometry(0.12, 16, 12)), boneMat);
     skull.scale.set(1, 0.85, 1.15);
-    skull.position.set(-0.15, 0.06, 0.6);
+    skull.position.set(0.35, 0.06, -0.4);
     group.add(skull);
     for (let i = 0; i < 6; i++) {
       const a = buildArrowhead3D(kit);

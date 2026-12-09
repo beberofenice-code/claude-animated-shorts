@@ -115,8 +115,8 @@ export const SHOTS: StoryShot[] = [
     fov: 38, dutchDeg: -2, bokehStrength: 10, focusPoint: [0.0, 1.4, -1.0], label: "oracle_fine_priests" },
   // "Unluckily, it was the only thing that was."
   { id: 12, a: 646, b: 720, scene: "buried", world: "buried", light: "dusty", angleType: "low_dutch",
-    posFrom: [2.2, 1.05, 3.7], posTo: [1.9, 0.98, 3.1], lookFrom: [-0.3, 0.25, -2.5], lookTo: [-0.3, 0.22, -2.5],
-    fov: 40, dutchDeg: 6.5, bokehStrength: 11, focusPoint: [0.35, 0.1, 0.9], label: "buried_helmet_low" },
+    posFrom: [2.3, 1.1, 3.9], posTo: [2.0, 1.02, 3.3], lookFrom: [0.3, 0.3, -2.5], lookTo: [0.3, 0.27, -2.5],
+    fov: 40, dutchDeg: 6.5, bokehStrength: 6, focusPoint: [0.4, 0.6, -2.5], label: "buried_helmet_low" },
   // "But experts say sandstorms don't kill armies."
   { id: 13, a: 720, b: 802, scene: "dig", world: "dig", light: "day", angleType: "medium_action",
     posFrom: [0.8, 1.42, 4.5], posTo: [0.62, 1.4, 3.9], lookFrom: [0.12, 1.28, 0.6], lookTo: [0.1, 1.28, 0.6],
@@ -131,8 +131,8 @@ export const SHOTS: StoryShot[] = [
     fov: 36, dutchDeg: -3.5, bokehStrength: 12, focusPoint: [0.3, 1.5, -0.6], label: "petubastis_cu" },
   // "His theory: rebels ambushed the army,"
   { id: 16, a: 966, b: 1043, scene: "ambush", world: "ambush", light: "day", angleType: "medium_action",
-    posFrom: [-1.6, 1.35, 4.6], posTo: [-1.35, 1.32, 4.0], lookFrom: [1.0, 1.05, -2.0], lookTo: [1.05, 1.08, -2.0],
-    fov: 42, dutchDeg: 4, shakeFrames: [1003], shakeAmp: 0.07, bokehStrength: 6, focusPoint: [0.2, 1.2, -0.4], label: "rebel_ambush" },
+    posFrom: [0.25, 1.35, 5.9], posTo: [0.2, 1.33, 5.3], lookFrom: [0.35, 1.1, -1.5], lookTo: [0.38, 1.12, -1.5],
+    fov: 42, dutchDeg: 4, shakeFrames: [1003], shakeAmp: 0.07, bokehStrength: 6, focusPoint: [-0.3, 1.3, 1.2], label: "rebel_ambush" },
   // "and a later king blamed the weather. Like showing up late and blaming traffic."
   { id: 17, a: 1043, b: 1144, scene: "palace", world: "palace", light: "day", angleType: "two_shot",
     posFrom: [0.25, 1.6, 5.6], posTo: [0.1, 1.7, 4.6], lookFrom: [0.0, 2.1, -0.6], lookTo: [0.0, 2.12, -0.6],
@@ -143,7 +143,7 @@ export const SHOTS: StoryShot[] = [
     fov: 42, dutchDeg: 0, bokehStrength: 3, focusPoint: [0, 1, -0.5], label: "treasure_hunters_wide" },
   // "Bones, arrowheads, nothing proven."
   { id: 19, a: 1210, b: 1277, scene: "hunt", world: "hunt", light: "day", angleType: "low_dutch",
-    posFrom: [0.25, 0.98, 3.1], posTo: [0.15, 0.95, 2.7], lookFrom: [0.1, 0.78, -0.8], lookTo: [0.1, 0.8, -0.8],
+    posFrom: [0.25, 0.98, 3.1], posTo: [0.15, 0.95, 2.7], lookFrom: [0.1, 0.45, -0.8], lookTo: [0.1, 0.47, -0.8],
     fov: 44, dutchDeg: -6, bokehStrength: 10, focusPoint: [0.1, 0.1, 0.9], label: "bones_arrowheads_low" },
   // "And the oracle? Two centuries later,"
   { id: 20, a: 1277, b: 1358, scene: "oracle_golden", world: "oracle", light: "golden", angleType: "wide_establish",

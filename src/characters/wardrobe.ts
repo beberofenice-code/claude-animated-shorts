@@ -1030,10 +1030,10 @@ export function drawHat2D(
     ctx.stroke();
     ctx.fillStyle = "#B5242C";
     ctx.beginPath();
-    ctx.moveTo(hx - 30, crownY - 52);
-    ctx.quadraticCurveTo(hx - 40, crownY - 168, hx + 6, crownY - 182);
-    ctx.quadraticCurveTo(hx + back * 120, crownY - 170, hx + back * 132, crownY - 46);
-    ctx.quadraticCurveTo(hx + back * 96, crownY - 92, hx + 30, crownY - 52);
+    ctx.moveTo(hx - 34, crownY - 52);
+    ctx.quadraticCurveTo(hx - 52, crownY - 210, hx + 8, crownY - 226);
+    ctx.quadraticCurveTo(hx + back * 150, crownY - 214, hx + back * 168, crownY - 30);
+    ctx.quadraticCurveTo(hx + back * 118, crownY - 100, hx + 34, crownY - 52);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();

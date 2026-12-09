@@ -498,7 +498,7 @@ export function buildScene(key: string, shot: StoryShot): SceneRuntime {
   }
 
   if (key === "ambush") {
-    const hero = addRig(rig(SOLDIER_HERO, -0.6, 0, 0.6));
+    const hero = addRig(rig(SOLDIER_HERO, -0.6, 0, 1.2));
     const persians = addCrowd(
       new CrowdCards(SOLDIER_VARIANTS, [
         { x: -1.5, z: -0.3, variant: 1 },
@@ -508,11 +508,10 @@ export function buildScene(key: string, shot: StoryShot): SceneRuntime {
       ])
     );
     const rebelInst: CrowdInstance[] = [
-      { x: 0.2, z: -2.6, variant: 0 },
-      { x: 0.9, z: -2.95, variant: 1 },
-      { x: 1.6, z: -2.55, variant: 2 },
-      { x: 2.3, z: -3.0, variant: 0 },
-      { x: 3.0, z: -2.6, variant: 1 },
+      { x: -0.05, z: -2.6, variant: 0 },
+      { x: 0.5, z: -2.95, variant: 1 },
+      { x: 1.05, z: -2.55, variant: 2 },
+      { x: 1.6, z: -2.9, variant: 0 },
     ];
     const rebels = addCrowd(new CrowdCards(REBEL_VARIANTS, rebelInst));
     const rebelsW = wordFrame("rebels");
@@ -520,8 +519,8 @@ export function buildScene(key: string, shot: StoryShot): SceneRuntime {
     update = (frame, s, cam) => {
       const L = cardLight(P, cam);
       const walking = frame < amb;
-      const dx = (Math.min(frame, amb) - 966) / FPS * 0.7;
-      hero.setPosition(-0.6 + dx, 0, 0.6);
+      const dx = ((Math.min(frame, amb) - 966) / FPS) * 0.4;
+      hero.setPosition(-0.6 + dx, 0, 1.2);
       persians.place((i, inst) => [inst.x + dx, 0, inst.z]);
       rebels.place((i, inst) => {
         const t0 = rebelsW - 6 + i * 3;
