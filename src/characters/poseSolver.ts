@@ -470,10 +470,10 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
     const ps = (state.gestureSide ?? (facing === 0 ? 1 : facing)) as -1 | 1;
     const r = Math.max(0, Math.min(1, state.phoneRaise ?? 0));
     const sh = ps < 0 ? shL : shR;
-    const front = rotatePoint([M.CX + ps * 26, torsoTopY + 58], hipCenter, leanRad);
-    const ear: P2 = [headCenter[0] + ps * (M.HEAD_RX - 14), headCenter[1] + 30];
+    const front = rotatePoint([M.CX + ps * 46, torsoTopY + 128], hipCenter, leanRad);
+    const ear: P2 = [headCenter[0] + ps * (M.HEAD_RX + 4), headCenter[1] + 40];
     const tgt: P2 = [front[0] + (ear[0] - front[0]) * r, front[1] + (ear[1] - front[1]) * r];
-    const ik = solveTwoBoneIK(sh, tgt, armL1, armL2, ps < 0 ? 1 : -1);
+    const ik = solveTwoBoneIK(sh, tgt, armL1, armL2, ps < 0 ? (r > 0.5 ? -1 : 1) : r > 0.5 ? 1 : -1);
     const chain: ArmChain = { shoulder: ik.root, elbow: ik.mid, wrist: ik.end, inFront: true };
     if (ps < 0) leftArm = chain;
     else rightArm = chain;

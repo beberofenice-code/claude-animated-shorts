@@ -324,7 +324,7 @@ export function buildPhonePile(): PhonePile {
   ringTex.colorSpace = THREE.SRGBColorSpace;
   ringTex.anisotropy = 8;
   const ringMat = track(
-    new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: ringTex, emissiveIntensity: 1.3, roughness: 0.15 })
+    new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: ringTex, emissiveIntensity: 1.1, roughness: 0.3 })
   );
   const ringPhone = makePhone(ringMat, { day: "BIYERNES", date: "11/20", time: "10:00 PM" }, 77);
   const ringBase = new THREE.Vector3(BAG_SPOT.x + 0.02, 0.335, BAG_SPOT.z + 0.07);
@@ -332,7 +332,7 @@ export function buildPhonePile(): PhonePile {
   ringPhone.rotation.set(0.5, 0.15, 0.04);
   group.add(ringPhone);
   const ringLight = new THREE.PointLight("#9fe2ff", 0, 1.6, 2);
-  ringLight.position.set(ringBase.x, ringBase.y + 0.12, ringBase.z + 0.08);
+  ringLight.position.set(ringBase.x + 0.15, ringBase.y + 0.4, ringBase.z + 0.1);
   group.add(ringLight);
 
   // ---------- phones laid out on the concrete (right of the bag) ----------
@@ -367,7 +367,7 @@ export function buildPhonePile(): PhonePile {
   handTex.colorSpace = THREE.SRGBColorSpace;
   handTex.anisotropy = 8;
   const handMat = track(
-    new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: handTex, emissiveIntensity: 1.25, roughness: 0.15 })
+    new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: handTex, emissiveIntensity: 1.0, roughness: 0.3 })
   );
   const handPhone = makePhone(handMat);
   const handPos = new THREE.Vector3(BAG_SPOT.x, 0.86, BAG_SPOT.z + 0.42);
@@ -376,7 +376,7 @@ export function buildPhonePile(): PhonePile {
   handPhone.rotation.set(Math.PI / 2 - 0.45, 0, 0);
   group.add(handPhone);
   const handLight = new THREE.PointLight("#9fe2ff", 0, 1.2, 2);
-  handLight.position.set(handPos.x, handPos.y + 0.05, handPos.z + 0.12);
+  handLight.position.set(handPos.x + 0.2, handPos.y + 0.35, handPos.z - 0.1);
   group.add(handLight);
   let lastSec = -1;
 
@@ -390,13 +390,13 @@ export function buildPhonePile(): PhonePile {
       const j = (k: number) => Math.sin(frame * k) * b;
       ringPhone.position.set(ringBase.x + j(9.7) * 0.004, ringBase.y + Math.abs(j(14.1)) * 0.003, ringBase.z + j(7.9) * 0.003);
       ringPhone.rotation.set(0.5 + j(12.3) * 0.03, 0.15 + j(6.1) * 0.05, 0.04);
-      ringMat.emissiveIntensity = 0.25 + 1.25 * o.ringGlow;
-      ringLight.intensity = 0.9 * o.ringGlow;
+      ringMat.emissiveIntensity = 0.2 + 0.95 * o.ringGlow;
+      ringLight.intensity = 0.35 * o.ringGlow;
     }
     handPhone.visible = o.handPhone;
     handLight.visible = o.handPhone;
     if (o.handPhone) {
-      handLight.intensity = 0.7;
+      handLight.intensity = 0.25;
       const sec = Math.floor(o.callSeconds);
       if (sec !== lastSec) {
         lastSec = sec;

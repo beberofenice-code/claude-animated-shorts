@@ -220,7 +220,9 @@ function buildBag(): {
   body.receiveShadow = true;
   group.add(body);
   // Neck + knot ears
-  const neck = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 14), mat);
+  // neck tapers up into the knot (plain plastic: the phone glow never shows through the knot)
+  const neckMat = new THREE.MeshPhysicalMaterial({ color: "#0e0e12", roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 1.1 });
+  const neck = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 14, 1, true), neckMat);
   neck.position.y = 0.38;
   neck.rotation.x = Math.PI;
   neck.castShadow = true;
@@ -760,7 +762,7 @@ export function buildNightAlleyEnvironment(): NightAlleyEnv {
         ear.position.set(sgn * (0.03 + 0.05 * u), 0.45 - 0.05 * u, 0);
         ear.scale.set(0.32 + 0.25 * u, 0.62, 0.16 + 0.1 * u);
       });
-      bag.neck.scale.set(1 + 1.6 * u, 1 - 0.3 * u, 1 + 1.6 * u);
+      bag.neck.scale.set(1 + 0.4 * u, 1 - 0.35 * u, 1 + 0.4 * u);
     }
   };
 

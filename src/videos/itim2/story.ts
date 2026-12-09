@@ -35,12 +35,12 @@ export const SHOTS: DirectorShot[] = [
   { id: 14, a: 844, b: 898, scene: "alley", angleType: "wide_establish", posFrom: [1.1, 3.1, -9.4], posTo: [1.0, 2.9, -9.8], lookFrom: [-0.3, 0.4, -12.9], lookTo: [-0.3, 0.4, -12.9], fov: 42, dutchDeg: 0, bokehStrength: 3, focusPoint: [-0.4, 0.5, -12.6], label: "every_night_i_came_home" },
   // THE CALL
   { id: 15, a: 898, b: 996, scene: "alley", angleType: "medium_action", posFrom: [-0.15, 0.8, -12.55], posTo: [-0.36, 0.52, -12.75], lookFrom: [-0.4, 0.33, -12.98], lookTo: [-0.4, 0.34, -12.98], fov: 34, dutchDeg: -4, bokehStrength: 12, focusPoint: [-0.4, 0.34, -12.98], label: "only_one_rings_tonight" },
-  { id: 16, a: 996, b: 1050, scene: "alley", angleType: "closeup_reaction", posFrom: [-0.3, 1.0, -13.45], posTo: [-0.33, 1.02, -13.28], lookFrom: [-0.42, 1.0, -12.45], lookTo: [-0.42, 1.0, -12.45], fov: 34, dutchDeg: 3, shakeFrames: [1001], shakeAmp: 0.008, bokehStrength: 12, focusPoint: [-0.42, 1.0, -12.45], label: "answers" },
+  { id: 16, a: 996, b: 1050, scene: "alley", angleType: "closeup_reaction", posFrom: [-0.3, 0.95, -13.85], posTo: [-0.34, 0.96, -13.65], lookFrom: [-0.48, 0.9, -12.45], lookTo: [-0.48, 0.9, -12.45], fov: 36, dutchDeg: 3, shakeFrames: [1001], shakeAmp: 0.008, bokehStrength: 12, focusPoint: [-0.42, 1.0, -12.45], label: "answers" },
   { id: 17, a: 1050, b: 1112, scene: "alley", angleType: "foreground_ots", posFrom: [-0.42, 1.08, -12.36], posTo: [-0.42, 1.02, -12.42], lookFrom: [-0.42, 0.86, -12.63], lookTo: [-0.42, 0.86, -12.63], fov: 34, dutchDeg: -3, bokehStrength: 12, focusPoint: [-0.42, 0.86, -12.63], label: "screen_says_ako" },
   { id: 18, a: 1112, b: 1208, scene: "alley", angleType: "closeup_reaction", posFrom: [-0.3, 1.04, -14.0], posTo: [-0.46, 1.03, -13.75], lookFrom: [-0.54, 1.02, -12.45], lookTo: [-0.54, 1.02, -12.45], fov: 40, dutchDeg: -2, bokehStrength: 12, focusPoint: [-0.42, 1.04, -12.45], label: "breathing_close" },
-  { id: 19, a: 1208, b: 1279, scene: "alley", angleType: "closeup_reaction", posFrom: [-0.42, 1.06, -13.02], posTo: [-0.42, 1.06, -12.94], lookFrom: [-0.42, 1.08, -12.45], lookTo: [-0.42, 1.08, -12.45], fov: 28, dutchDeg: -6, bokehStrength: 14, focusPoint: [-0.42, 1.08, -12.45], label: "my_own_voice" },
+  { id: 19, a: 1208, b: 1279, scene: "alley", angleType: "closeup_reaction", posFrom: [-0.42, 1.07, -13.72], posTo: [-0.42, 1.07, -13.58], lookFrom: [-0.42, 1.08, -12.45], lookTo: [-0.42, 1.08, -12.45], fov: 28, dutchDeg: -6, bokehStrength: 14, focusPoint: [-0.42, 1.08, -12.45], label: "my_own_voice" },
   { id: 20, a: 1279, b: 1347, scene: "alley", angleType: "two_shot", posFrom: [-0.62, 0.72, -14.2], posTo: [-0.58, 0.76, -14.0], lookFrom: [-0.32, 1.12, -11.4], lookTo: [-0.32, 1.14, -11.4], fov: 40, dutchDeg: 4, bokehStrength: 8, focusPoint: [-0.42, 1.05, -12.45], label: "dont_look_back" },
-  { id: 21, a: 1347, b: 1408, scene: "alley", angleType: "low_dutch", posFrom: [0.35, 0.28, -10.15], posTo: [0.3, 0.26, -10.35], lookFrom: [-0.28, 0.42, -12.1], lookTo: [-0.28, 0.42, -12.1], fov: 44, dutchDeg: -5, shakeFrames: [1380], shakeAmp: 0.012, bokehStrength: 9, focusPoint: [-0.15, 0.4, -11.3], label: "rustle_behind" },
+  { id: 21, a: 1347, b: 1408, scene: "alley", angleType: "low_dutch", posFrom: [0.4, 0.6, -9.5], posTo: [0.34, 0.56, -9.75], lookFrom: [-0.25, 0.6, -12.0], lookTo: [-0.25, 0.6, -12.0], fov: 40, dutchDeg: -5, shakeFrames: [1380], shakeAmp: 0.012, bokehStrength: 9, focusPoint: [-0.15, 0.4, -11.3], label: "rustle_behind" },
   { id: 22, a: 1408, b: 1500, scene: "alley", angleType: "wide_establish", posFrom: [-0.95, 1.55, -14.25], posTo: [-0.85, 1.45, -13.95], lookFrom: [-0.3, 1.05, -11.6], lookTo: [-0.3, 1.08, -11.6], fov: 40, dutchDeg: -3, bokehStrength: 5, focusPoint: [-0.35, 1.1, -12.0], label: "new_black_bag" },
 ];
 
@@ -159,13 +159,13 @@ export const STAGE: Record<number, ShotStage & { wet: boolean; rain: boolean }> 
     ...OPEN,
     phoneLit: true,
     N: { from: NC, to: NC, facing: 0, crouch: true, expr: "surprised_wide", prop: "phone_lit", gestureSide: 1, phoneRaise: 1, lookX: -0.7, lookY: 0.1 },
-    M: { from: [-0.12, -10.95], to: [-0.12, -10.95], facing: 0, expr: "deadpan_half_lid", lookY: 0.9, bag: true, carrySide: 1, dim: 0.55 },
+    M: { from: [0.3, -10.9], to: [0.3, -10.9], facing: 0, expr: "deadpan_half_lid", lookY: 0.9, bag: true, carrySide: 1, dim: 0.55 },
   },
   21: {
     ...RAIN,
     ...OPEN,
     N: { from: NC, to: NC, facing: 0, back: true, crouch: true, expr: "surprised_wide" },
-    M: { from: [-0.12, -10.75], to: [-0.18, -11.45], moveA: 1350, moveB: 1392, facing: 0, back: true, expr: "deadpan_half_lid", bag: true, carrySide: 1, dim: 0.7 },
+    M: { from: [0.3, -10.75], to: [-0.18, -11.45], moveA: 1350, moveB: 1392, facing: 0, back: true, expr: "deadpan_half_lid", bag: true, carrySide: 1, dim: 0.7 },
   },
   22: {
     ...RAIN,
