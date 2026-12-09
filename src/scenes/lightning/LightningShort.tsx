@@ -122,12 +122,17 @@ const SceneAct: React.FC<{ scene: LightningScene; shot: DirectorShot; frame: num
     return { root, world, interior, keyLightPos, roy, fireLight, strikes, cloud, rain, coworkers, bear };
   }, [scene]);
 
-  useEffect(() => {
-    const envMap = createProceduralEnvMap(gl, ENV_PRESET[scene]);
+  // Environment, background & fog are applied synchronously (not in an effect) so the very first frame a
+  // fresh render tab captures is already lit — effects run after the frame and caused dark/glitched first frames.
+  const envMap = useMemo(() => createProceduralEnvMap(gl, ENV_PRESET[scene]), [gl, scene]);
+  if (s3.environment !== envMap) {
     s3.environment = envMap;
     const [bg, fogC, near, far] = BG[scene];
     s3.background = new THREE.Color(bg);
     s3.fog = new THREE.Fog(fogC, near, far);
+  }
+
+  useEffect(() => {
     return () => {
       envMap.dispose();
       bundle.world?.dispose();
@@ -139,7 +144,7 @@ const SceneAct: React.FC<{ scene: LightningScene; shot: DirectorShot; frame: num
       bundle.coworkers.forEach((c) => c.dispose());
       bundle.bear?.dispose();
     };
-  }, [gl, s3, scene, bundle]);
+  }, [envMap, bundle]);
 
   const cam = camera as THREE.PerspectiveCamera;
   const camEval = evaluateShotCamera(shot, frame, FPS);
