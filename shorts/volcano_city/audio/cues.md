@@ -1,7 +1,7 @@
 # Audio Mix & Cue Sheet
 - Duration: 50.000 s (2400000 samples @ 48000 Hz stereo 24-bit)
-- Integrated Loudness: -14.11 LUFS (target -14.0 LUFS)
-- LRA: 1.47 LU | True Peak: -1.20 dBTP | Max Limiter GR: -5.46 dB
+- Integrated Loudness: -14.13 LUFS (target -14.0 LUFS)
+- LRA: 1.49 LU | True Peak: -1.50 dBTP | Max Limiter GR: -5.82 dB
 - Stems: voice=-14.40 LUFS, music=-24.88 LUFS, sfx=-27.37 LUFS
 
 ## Music Sections
@@ -72,10 +72,10 @@ Summary:
 
   Loudness range:
     LRA:         1.5 LU
-    Threshold: -34.1 LUFS
+    Threshold: -34.2 LUFS
     LRA low:   -14.9 LUFS
     LRA high:  -13.4 LUFS
 
   True peak:
-    Peak:       -1.2 dBFS
+    Peak:       -1.5 dBFS
 ```
