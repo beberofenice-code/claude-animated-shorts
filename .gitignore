@@ -11,3 +11,8 @@ render_tmp/
 tmp_renders/
 *.tmp.png
 *.tmp.jpg
+
+# Generated audio stems & voiceover WAVs (regenerate via gen_voice_v4.py / mix.py)
+audio/*.wav
+voice/*.wav
+voice/raw_alignment.json

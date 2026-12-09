@@ -435,7 +435,7 @@ export function createCanyonDirtPBR(repX = 6, repY = 6): PBRMapSet {
 /** Generate a realistic procedural PMREM environment map for glossy clearcoat cars, gold & chrome. */
 export function createProceduralEnvMap(
   renderer: THREE.WebGLRenderer,
-  preset: "garage_night" | "moody_blue_room" | "dusk_gold"
+  preset: "garage_night" | "moody_blue_room" | "dusk_gold" | "island_day" | "shore_dusk"
 ): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
@@ -475,6 +475,35 @@ export function createProceduralEnvMap(
     wg.addColorStop(1, "rgba(255,190,100,0)");
     ctx.fillStyle = wg;
     ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "island_day") {
+    // Bright Pacific Northwest noon: blue sky, white cloud haze, green meadow bounce
+    g.addColorStop(0.0, "#3f7fd6");
+    g.addColorStop(0.42, "#9cc7ef");
+    g.addColorStop(0.5, "#e8f1f6");
+    g.addColorStop(0.56, "#6f9a4a");
+    g.addColorStop(1.0, "#2f4a24");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    const sg = ctx.createRadialGradient(150, 48, 6, 150, 48, 90);
+    sg.addColorStop(0, "rgba(255,252,235,1.0)");
+    sg.addColorStop(1, "rgba(255,240,200,0)");
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "shore_dusk") {
+    // Cold blue-steel dusk over a strait: indigo zenith, amber-rose horizon band, dark water
+    g.addColorStop(0.0, "#141a3e");
+    g.addColorStop(0.36, "#3a4a86");
+    g.addColorStop(0.48, "#e39a6a");
+    g.addColorStop(0.52, "#ffd49a");
+    g.addColorStop(0.58, "#2a3650");
+    g.addColorStop(1.0, "#0e1424");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    const sg = ctx.createRadialGradient(330, 124, 6, 330, 124, 80);
+    sg.addColorStop(0, "rgba(255,230,180,1.0)");
+    sg.addColorStop(1, "rgba(255,170,90,0)");
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, 512, 256);
   } else {
     // dusk_gold
     g.addColorStop(0.0, "#1d1a46");
@@ -500,4 +529,113 @@ export function createProceduralEnvMap(
   equirect.dispose();
   pmrem.dispose();
   return rt.texture;
+}
+
+/** Lush Pacific Northwest meadow grass: blade clumps, clover patches, soft dirt gaps (matte, non-reflective). */
+export function createMeadowGrassPBR(repX = 8, repY = 8): PBRMapSet {
+  const S = 512;
+  const rand = mulberry32(9013);
+  const [ac, actx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  const hBuf = new Float32Array(S * S);
+
+  actx.fillStyle = "#4f7a2e";
+  actx.fillRect(0, 0, S, S);
+  rctx.fillStyle = "rgb(236,236,236)";
+  rctx.fillRect(0, 0, S, S);
+
+  // Broad tonal patches (sun-dried straw vs lush clover)
+  for (let i = 0; i < 70; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const rad = 30 + rand() * 120;
+    const g = actx.createRadialGradient(x, y, 2, x, y, rad);
+    g.addColorStop(0, rand() > 0.5 ? "rgba(140,170,70,0.30)" : "rgba(38,74,28,0.34)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    actx.fillStyle = g;
+    actx.fillRect(0, 0, S, S);
+  }
+  // Thousands of tiny grass blades
+  actx.lineCap = "round";
+  for (let i = 0; i < 5200; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const len = 4 + rand() * 9;
+    const ang = -Math.PI / 2 + (rand() - 0.5) * 1.1;
+    const light = rand() > 0.5;
+    actx.strokeStyle = light ? `rgba(${150 + rand() * 60 | 0},${190 + rand() * 40 | 0},70,0.55)` : "rgba(30,62,22,0.55)";
+    actx.lineWidth = 1 + rand() * 1.4;
+    actx.beginPath();
+    actx.moveTo(x, y);
+    actx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    actx.stroke();
+  }
+  // Scattered dirt specks & tiny white clover flowers
+  for (let i = 0; i < 160; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const r = 1 + rand() * 2.2;
+    actx.fillStyle = rand() > 0.72 ? "rgba(246,240,220,0.8)" : "rgba(70,50,30,0.5)";
+    actx.beginPath();
+    actx.arc(x, y, r, 0, Math.PI * 2);
+    actx.fill();
+  }
+
+  const img = actx.getImageData(0, 0, S, S);
+  const d = img.data;
+  for (let i = 0; i < S * S; i++) {
+    const n = (rand() - 0.5) * 22;
+    const idx = i * 4;
+    d[idx] = Math.max(0, Math.min(255, d[idx] + n * 0.8));
+    d[idx + 1] = Math.max(0, Math.min(255, d[idx + 1] + n));
+    d[idx + 2] = Math.max(0, Math.min(255, d[idx + 2] + n * 0.5));
+    hBuf[i] = 0.5 + (n / 255) * 3.0;
+  }
+  actx.putImageData(img, 0, 0);
+
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(hBuf, S, S, 2.4, repX, repY),
+  };
+}
+
+/** Calm strait water: layered sine ripples + fine chop in the normal map, glossy roughness map. */
+export function createWaterRipplePBR(repX = 10, repY = 10): PBRMapSet {
+  const S = 256;
+  const rand = mulberry32(4471);
+  const [ac, actx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  const hBuf = new Float32Array(S * S);
+
+  actx.fillStyle = "#1d3a5a";
+  actx.fillRect(0, 0, S, S);
+  rctx.fillStyle = "rgb(40,40,40)";
+  rctx.fillRect(0, 0, S, S);
+
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = (x / S) * Math.PI * 2;
+      const v = (y / S) * Math.PI * 2;
+      let h = Math.sin(u * 3 + v * 1.5) * 0.5 + Math.sin(u * 7 - v * 4 + 1.3) * 0.25 + Math.sin(v * 11 + u * 2) * 0.15;
+      h += (rand() - 0.5) * 0.18;
+      hBuf[y * S + x] = 0.5 + h * 0.5;
+    }
+  }
+  const img = actx.getImageData(0, 0, S, S);
+  const d = img.data;
+  for (let i = 0; i < S * S; i++) {
+    const t = hBuf[i];
+    const idx = i * 4;
+    d[idx] = Math.round(22 + t * 18);
+    d[idx + 1] = Math.round(52 + t * 26);
+    d[idx + 2] = Math.round(82 + t * 30);
+  }
+  actx.putImageData(img, 0, 0);
+
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(hBuf, S, S, 1.6, repX, repY),
+  };
 }

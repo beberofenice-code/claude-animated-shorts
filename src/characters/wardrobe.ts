@@ -964,6 +964,66 @@ export function drawHeldProp2D(
     ctx.roundRect(-14, -14, 28, 34, 5);
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "musket") {
+    // Long 1850s percussion musket gripped across two hands: walnut stock + iron barrel + trigger guard
+    ctx.fillStyle = "#6E4424";
+    ctx.beginPath();
+    ctx.moveTo(-14, 118);
+    ctx.lineTo(16, 118);
+    ctx.lineTo(12, 34);
+    ctx.lineTo(9, -30);
+    ctx.lineTo(-9, -30);
+    ctx.lineTo(-12, 34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Iron barrel extending far past the stock
+    ctx.fillStyle = "#5A606C";
+    ctx.beginPath();
+    ctx.roundRect(-6, -168, 12, 142, 4);
+    ctx.fill();
+    ctx.stroke();
+    // Barrel band + front sight glint
+    ctx.fillStyle = "#C9D1DB";
+    ctx.beginPath();
+    ctx.roundRect(-8, -92, 16, 10, 3);
+    ctx.fill();
+    ctx.stroke();
+    // Hammer & trigger guard loop
+    ctx.fillStyle = "#3A3C44";
+    ctx.beginPath();
+    ctx.roundRect(8, 2, 14, 18, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-14, 44, 11, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.stroke();
+  } else if (prop === "ledger") {
+    // Leather-bound company ledger / bill with a bold "$100" demand
+    ctx.fillStyle = "#5A2A22";
+    ctx.beginPath();
+    ctx.roundRect(-44, -52, 88, 104, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#F6F0E0";
+    ctx.lineWidth = OW * 0.42;
+    ctx.beginPath();
+    ctx.roundRect(-34, -42, 70, 84, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#1E1E24";
+    ctx.font = "900 34px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("$100", 0, -6);
+    ctx.strokeStyle = "#8C93A0";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-22, 16 + i * 12);
+      ctx.lineTo(22, 16 + i * 12);
+      ctx.stroke();
+    }
   } else if (prop === "gold_nugget") {
     ctx.fillStyle = "#F5C642";
     ctx.beginPath();
