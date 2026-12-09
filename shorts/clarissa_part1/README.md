@@ -30,3 +30,11 @@ python3 templates/scripts/short_qa.py out/clarissa_part1/clarissa_part1-720p.mp4
 
 **Render note:** under `swangle`, concurrency ≥2 garbled ~15 % of frames (the top slice of the image tiled
 down the frame). Concurrency 1 is clean and no slower here (~0.7 fps, ~36 min for 1500 frames).
+
+**Audio delivery note:** the AAC encode overshoots `mix.wav`'s −1.20 dBTP to about −1.0. The delivered file re-muxes
+the mix with a −0.15 dB trim, measuring −14.2 LUFS / −1.2 dBTP:
+
+```bash
+ffmpeg -i out/clarissa_part1/clarissa_part1-720p.mp4 -i out/clarissa_part1/audio/mix.wav -map 0:v -map 1:a -c:v copy \
+  -af volume=-0.15dB -c:a aac -b:a 256k -ar 48000 -ac 2 -shortest -movflags +faststart out/clarissa_part1/final.mp4
+```
