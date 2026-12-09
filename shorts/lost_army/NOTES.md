@@ -1,6 +1,6 @@
 # The Army That Vanished — production notes
 
-**Output:** `out/lost_army/lost_army-720p.mp4` (gitignored). Spec per repo CLAUDE.md: 720×1280, 50 s / 1500 f, 30 fps CFR, -14 LUFS / -1.2 dBTP, centered 1–2 word captions.
+**Output:** `out/lost_army/lost_army_vanished_army_720p.mp4` (gitignored). Spec per repo CLAUDE.md: 720×1280, 50 s / 1500 f, 30 fps CFR, -14 LUFS / -1.2 dBTP, centered 1–2 word captions.
 Composition: `LostArmyShort` (`src/videos/lost_army/`).
 
 ## Story (137 words, see SCRIPT.md for sources)
@@ -28,3 +28,8 @@ son of a god (331 BC), Alexander conquers Persia.
 - The swangle render at concurrency 2 drops random corrupted frames (top quarter tiled 4x, captions missing). Detect
   isolated single-frame spikes after the render and re-render those frames in short `renderMedia` windows, then splice.
 - AAC encoding adds ~0.1 dB of true peak: the final audio gets a 0.83 limiter (-14.1 LUFS / -1.4 dBTP).
+
+## Final QA
+1500 f / 50.000 s / 30 fps CFR / 720x1280 · -14.1 LUFS, -1.4 dBTP · no black, white or frozen frames.
+~100 random tiled frames per full render were found with `templates/scripts/find_tiled_frames.py`, re-rendered with
+`templates/scripts/fix_frames.mjs` (concurrency 1) and spliced with `templates/scripts/splice_frames.py` (two passes).
