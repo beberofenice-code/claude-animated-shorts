@@ -72,8 +72,8 @@ def sfx_thunder(r, dur=3.2, close=True):
     """Lightning strike: sharp electrical crack + tearing mid snap + long low rolling rumble."""
     t = tt(dur)
     n = len(t)
-    crack = hp(r.standard_normal(n), 1800) * np.exp(-t / (0.012 if close else 0.05)) * (1.0 if close else 0.25)
-    tear = bp(r.standard_normal(n), 300, 4000, 2) * np.exp(-t / 0.18) * smooth_noise(n, r, 30.0) * (0.75 if close else 0.3)
+    crack = hp(r.standard_normal(n), 1800) * np.exp(-t / (0.012 if close else 0.05)) * (0.4 if close else 0.15)
+    tear = bp(r.standard_normal(n), 300, 4000, 2) * np.exp(-t / 0.18) * smooth_noise(n, r, 30.0) * (0.5 if close else 0.25)
     rumble_env = (1 - np.exp(-t / 0.08)) * np.exp(-t / (1.1 if close else 1.6))
     rumble = lp(r.standard_normal(n), 140, 4) * rumble_env * (0.5 + 0.5 * smooth_noise(n, r, 3.0)) * 3.2
     boom = np.sin(TAU * (55 * np.exp(-t / 0.4) + 32) * t) * np.exp(-t / 0.5) * (0.7 if close else 0.2)
