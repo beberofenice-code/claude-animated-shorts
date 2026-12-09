@@ -20,18 +20,26 @@ function findShot(frame: number): StoryShot {
 const Act: React.FC<{ sceneKey: string; shot: StoryShot; frame: number }> = ({ sceneKey, shot, frame }) => {
   const { camera, scene, gl } = useThree();
   const rt = useMemo(() => buildScene(sceneKey, shot), [sceneKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Environment, background and fog are created with the scene and applied during render (not in an effect),
+  // so the very first frame drawn after a cut already has them. An effect runs too late for frame-accurate renders.
+  const env = useMemo(() => {
+    const p = rt.world.preset;
+    return {
+      map: createDesertEnvMap(gl, p.envTop, p.envHorizon, p.envGround, p.sunDisc),
+      background: new THREE.Color(p.skyHorizon),
+      fog: new THREE.Fog(rt.world.fogColor.clone(), rt.world.fogNear, rt.world.fogFar),
+    };
+  }, [gl, rt]);
+  if (scene.environment !== env.map) scene.environment = env.map;
+  if (scene.background !== env.background) scene.background = env.background;
+  if (scene.fog !== env.fog) scene.fog = env.fog;
 
   useEffect(() => {
-    const p = rt.world.preset;
-    const env = createDesertEnvMap(gl, p.envTop, p.envHorizon, p.envGround, p.sunDisc);
-    scene.environment = env;
-    scene.background = new THREE.Color(p.skyHorizon);
-    scene.fog = new THREE.Fog(rt.world.fogColor.clone(), rt.world.fogNear, rt.world.fogFar);
     return () => {
-      env.dispose();
+      env.map.dispose();
       rt.dispose();
     };
-  }, [gl, scene, rt]);
+  }, [env, rt]);
 
   const cam = camera as THREE.PerspectiveCamera;
   const ev = evaluateShotCamera(shot, frame, FPS);
