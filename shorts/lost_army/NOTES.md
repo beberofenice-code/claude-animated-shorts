@@ -23,3 +23,8 @@ son of a god (331 BC), Alexander conquers Persia.
 - `render.mjs stills` reuses the cached bundle: pass `--rebundle` after editing code, or stills show the old scene.
 - Thin props (spears) vanish under strong bokeh at 720p; scale them up and focus on them.
 - Two big jewels on a crown read as a second pair of eyes.
+- Scene setup (env map, fog, background) done in `useEffect` lands AFTER the first rendered frame: every cut started with
+  2 unlit/unfogged frames, and single stills showed that wrong look. Apply it during render instead (LostArmyShort.tsx).
+- The swangle render at concurrency 2 drops random corrupted frames (top quarter tiled 4x, captions missing). Detect
+  isolated single-frame spikes after the render and re-render those frames in short `renderMedia` windows, then splice.
+- AAC encoding adds ~0.1 dB of true peak: the final audio gets a 0.83 limiter (-14.1 LUFS / -1.4 dBTP).
