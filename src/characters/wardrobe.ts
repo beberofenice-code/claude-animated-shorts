@@ -393,6 +393,141 @@ export function drawOutfitDetails(
       break;
     }
 
+    case "persian_scale": {
+      // Persian infantry: coloured tunic with bronze scale-armour bib and a sash belt
+      const bibTop = ty + 30;
+      const bibH = 120;
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk;
+      ctx.beginPath();
+      ctx.roundRect(cx - tw * 0.42, bibTop, tw * 0.84, bibH, 22);
+      ctx.fill();
+      ctx.stroke();
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(cx - tw * 0.42, bibTop, tw * 0.84, bibH, 22);
+      ctx.clip();
+      ctx.strokeStyle = shadeHex(accent.startsWith("#") ? accent : "#B8873A", 0.55);
+      ctx.lineWidth = 3;
+      for (let row = 0; row < 8; row++) {
+        const yy = bibTop + 8 + row * 15;
+        for (let col = -5; col <= 5; col++) {
+          const xx = cx + col * 16 + (row % 2) * 8;
+          ctx.beginPath();
+          ctx.arc(xx, yy, 8, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      const by = ty + th - 80;
+      ctx.fillStyle = secondary;
+      ctx.fillRect(tx - tw, by, tw * 2, 26);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk;
+      ctx.beginPath();
+      ctx.moveTo(tx - tw, by);
+      ctx.lineTo(tx + tw, by);
+      ctx.moveTo(tx - tw, by + 26);
+      ctx.lineTo(tx + tw, by + 26);
+      ctx.stroke();
+      break;
+    }
+
+    case "royal_robe": {
+      // Achaemenid royal robe: rich base, wide gold-trimmed centre panel with rosettes
+      ctx.fillStyle = secondary;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk;
+      ctx.beginPath();
+      ctx.rect(cx - 30, ty - 4, 60, th + 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      for (let i = 0; i < 5; i++) {
+        const yy = ty + 40 + i * 44;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2;
+          const r = k % 2 === 0 ? 14 : 7;
+          const px = cx + Math.cos(a) * r;
+          const py = yy + Math.sin(a) * r;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      // gold collar
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.ellipse(cx, ty + 4, tw * 0.46, 30, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.stroke();
+      break;
+    }
+
+    case "linen_collar": {
+      // Egyptian white linen with a broad beaded collar (wesekh)
+      const colCy = ty + 2;
+      const rings = [accent, secondary, accent, "#2F6FA8"];
+      for (let i = rings.length - 1; i >= 0; i--) {
+        ctx.fillStyle = rings[i];
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = thinInk;
+        ctx.beginPath();
+        ctx.ellipse(cx, colCy, tw * 0.52 - i * 4, 46 + i * 16, 0, 0, Math.PI);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#F4EFE2";
+      ctx.beginPath();
+      ctx.ellipse(cx, colCy, tw * 0.36, 30, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.stroke();
+      const by = ty + th - 78;
+      ctx.fillStyle = accent;
+      ctx.fillRect(tx - tw, by, tw * 2, 18);
+      ctx.strokeRect(tx - tw, by, tw * 2, 18);
+      break;
+    }
+
+    case "greek_cuirass": {
+      // Bronze muscled cuirass with red cloak edge and leather pteruges
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk;
+      ctx.beginPath();
+      ctx.roundRect(cx - tw * 0.4, ty + 18, tw * 0.8, th - 86, 26);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = shadeHex("#C8973E", 0.6);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx - 24, ty + 78, 22, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.arc(cx + 24, ty + 78, 22, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.moveTo(cx, ty + 104);
+      ctx.lineTo(cx, ty + 150);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(cx - 34, ty + 70, 10, 40, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      // pteruges strips
+      const py0 = ty + th - 70;
+      for (let i = -3; i <= 3; i++) {
+        ctx.fillStyle = i % 2 === 0 ? secondary : shadeHex("#7A4A2A", 1);
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = thinInk;
+        ctx.beginPath();
+        ctx.rect(cx + i * 22 - 10, py0, 20, 70);
+        ctx.fill();
+        ctx.stroke();
+      }
+      break;
+    }
+
     case "mechanic_jacket": {
       // Open casual mechanic/varsity jacket over inner graphic/solid tee + belt
       ctx.fillStyle = secondary;
@@ -548,6 +683,14 @@ export function drawHat2D(
       ? "#23324D"
       : hat === "wide_brim_hat"
       ? "#C7A370"
+      : hat === "persian_crown"
+      ? "#E2B448"
+      : hat === "soldier_cap"
+      ? "#C9B48C"
+      : hat === "nemes"
+      ? "#E8C15A"
+      : hat === "greek_helmet"
+      ? "#C9963E"
       : "#C8A464");
 
   ctx.save();
@@ -741,6 +884,190 @@ export function drawHat2D(
       ctx.lineTo(hx + s * 170, brimY + 12);
       ctx.stroke();
     }
+  } else if (hat === "persian_crown") {
+    // Tall crenellated Achaemenid royal crown with jewels
+    const baseY = crownY + 40;
+    const topY = crownY - 92;
+    ctx.fillStyle = makeGrad(hx - 84, topY, hx + 84, baseY, baseCol);
+    ctx.beginPath();
+    ctx.moveTo(hx - 76, baseY);
+    ctx.lineTo(hx - 86, topY + 18);
+    const merlons = 5;
+    const span = 172;
+    for (let i = 0; i < merlons; i++) {
+      const x0 = hx - 86 + (span / merlons) * i;
+      const x1 = x0 + span / merlons;
+      ctx.lineTo(x0, topY);
+      ctx.lineTo(x0 + (x1 - x0) * 0.62, topY);
+      ctx.lineTo(x0 + (x1 - x0) * 0.62, topY + 18);
+      ctx.lineTo(x1, topY + 18);
+    }
+    ctx.lineTo(hx + 76, baseY);
+    ctx.quadraticCurveTo(hx, baseY + 14, hx - 76, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // band + jewels
+    ctx.fillStyle = shadeHex(baseCol, 0.7);
+    ctx.beginPath();
+    ctx.moveTo(hx - 80, baseY - 26);
+    ctx.quadraticCurveTo(hx, baseY - 14, hx + 80, baseY - 26);
+    ctx.lineTo(hx + 76, baseY);
+    ctx.quadraticCurveTo(hx, baseY + 14, hx - 76, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // one ruby above a row of small gold studs (never two big dots: they read as a second pair of eyes)
+    ctx.lineWidth = OW * 0.4;
+    ctx.fillStyle = shadeHex(baseCol, 1.15);
+    for (const jx of [-58, -30, 30, 58]) {
+      ctx.beginPath();
+      ctx.arc(hx + jx, baseY - 13, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#C8283C";
+    ctx.beginPath();
+    ctx.moveTo(hx, crownY - 52);
+    ctx.lineTo(hx + 11, crownY - 38);
+    ctx.lineTo(hx, crownY - 24);
+    ctx.lineTo(hx - 11, crownY - 38);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (hat === "soldier_cap") {
+    // Soft Persian felt cap (tiara) with peak flopping forward and ear flaps
+    ctx.fillStyle = shadeHex(baseCol, 0.86);
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.roundRect(hx + sx * (rx - 14) - 20, crownY + 40, 40, 120, 18);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = makeGrad(hx - 130, crownY - 70, hx + 130, crownY + 60, baseCol);
+    ctx.beginPath();
+    ctx.moveTo(hx - 128, crownY + 58);
+    ctx.quadraticCurveTo(hx - 136, crownY - 46, hx + facing * 30 - 10, crownY - 72);
+    ctx.quadraticCurveTo(hx + facing * 60 + 30, crownY - 82, hx + facing * 70 + 20, crownY - 50);
+    ctx.quadraticCurveTo(hx + 134, crownY - 30, hx + 128, crownY + 58);
+    ctx.quadraticCurveTo(hx, crownY + 30, hx - 128, crownY + 58);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = shadeHex(baseCol, 0.55);
+    ctx.lineWidth = OW * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(hx - 118, crownY + 44);
+    ctx.quadraticCurveTo(hx, crownY + 18, hx + 118, crownY + 44);
+    ctx.stroke();
+  } else if (hat === "nemes") {
+    // Striped Egyptian nemes headcloth with lappets and gold uraeus
+    const stripe = shadeHex(baseCol, 0.42);
+    const drawStriped = (path: () => void, x0: number, x1: number, y0: number, y1: number) => {
+      ctx.save();
+      path();
+      ctx.fillStyle = baseCol;
+      ctx.fill();
+      ctx.clip();
+      ctx.strokeStyle = stripe;
+      ctx.lineWidth = 9;
+      for (let yy = y0; yy < y1; yy += 22) {
+        ctx.beginPath();
+        ctx.moveTo(x0, yy);
+        ctx.lineTo(x1, yy);
+        ctx.stroke();
+      }
+      ctx.restore();
+      path();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = OW * 0.94;
+      ctx.stroke();
+    };
+    for (const sx of [-1, 1]) {
+      drawStriped(
+        () => {
+          ctx.beginPath();
+          ctx.moveTo(hx + sx * (rx - 20), crownY + 50);
+          ctx.lineTo(hx + sx * (rx + 26), hy + 120);
+          ctx.lineTo(hx + sx * (rx - 30), hy + 128);
+          ctx.lineTo(hx + sx * (rx - 54), crownY + 70);
+          ctx.closePath();
+        },
+        hx - rx - 40,
+        hx + rx + 40,
+        crownY + 40,
+        hy + 140
+      );
+    }
+    drawStriped(
+      () => {
+        ctx.beginPath();
+        ctx.moveTo(hx - rx - 14, crownY + 72);
+        ctx.quadraticCurveTo(hx - rx - 6, crownY - 34, hx, crownY - 38);
+        ctx.quadraticCurveTo(hx + rx + 6, crownY - 34, hx + rx + 14, crownY + 72);
+        ctx.lineTo(hx + rx - 30, crownY + 60);
+        ctx.quadraticCurveTo(hx, crownY + 40, hx - rx + 30, crownY + 60);
+        ctx.closePath();
+      },
+      hx - rx - 30,
+      hx + rx + 30,
+      crownY - 40,
+      crownY + 80
+    );
+    ctx.fillStyle = "#F2C54A";
+    ctx.lineWidth = OW * 0.55;
+    ctx.beginPath();
+    ctx.ellipse(hx + facing * 8, crownY + 22, 11, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (hat === "greek_helmet") {
+    // Bronze Attic helmet with cheek pieces and a tall horsehair plume on a stalk
+    const back = -(facing || 1);
+    ctx.fillStyle = shadeHex(baseCol, 0.7);
+    ctx.beginPath();
+    ctx.roundRect(hx - 9, crownY - 58, 18, 40, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#B5242C";
+    ctx.beginPath();
+    ctx.moveTo(hx - 30, crownY - 52);
+    ctx.quadraticCurveTo(hx - 40, crownY - 168, hx + 6, crownY - 182);
+    ctx.quadraticCurveTo(hx + back * 120, crownY - 170, hx + back * 132, crownY - 46);
+    ctx.quadraticCurveTo(hx + back * 96, crownY - 92, hx + 30, crownY - 52);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(60,8,12,0.55)";
+    ctx.lineWidth = 3.5;
+    for (let i = 0; i < 7; i++) {
+      const k = i / 6;
+      ctx.beginPath();
+      ctx.moveTo(hx - 20 + k * 40, crownY - 60);
+      ctx.quadraticCurveTo(hx + back * (10 + k * 50), crownY - 160 + k * 20, hx + back * (40 + k * 84), crownY - 70 - (1 - k) * 40);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = OW * 0.94;
+    ctx.fillStyle = shadeHex(baseCol, 0.85);
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(hx + sx * (rx + 6), crownY + 40);
+      ctx.quadraticCurveTo(hx + sx * (rx + 10), hy + 56, hx + sx * (rx - 30), hy + 70);
+      ctx.lineTo(hx + sx * (rx - 44), hy + 10);
+      ctx.lineTo(hx + sx * (rx - 40), crownY + 56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = makeGrad(hx - 130, crownY - 40, hx + 130, crownY + 60, baseCol);
+    ctx.beginPath();
+    ctx.moveTo(hx - rx - 8, crownY + 60);
+    ctx.quadraticCurveTo(hx - rx - 4, crownY - 32, hx, crownY - 34);
+    ctx.quadraticCurveTo(hx + rx + 4, crownY - 32, hx + rx + 8, crownY + 60);
+    ctx.quadraticCurveTo(hx, crownY + 30, hx - rx - 8, crownY + 60);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
 
   ctx.restore();
@@ -974,6 +1301,171 @@ export function drawHeldProp2D(
     ctx.lineTo(10, 22);
     ctx.lineTo(-16, 20);
     ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "spear") {
+    ctx.fillStyle = "#7B5030";
+    ctx.beginPath();
+    ctx.roundRect(-6, -300, 12, 440, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#C99A46";
+    ctx.beginPath();
+    ctx.moveTo(0, -372);
+    ctx.quadraticCurveTo(20, -330, 9, -296);
+    ctx.lineTo(-9, -296);
+    ctx.quadraticCurveTo(-20, -330, 0, -372);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 142, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "torch") {
+    ctx.fillStyle = "#6E4428";
+    ctx.beginPath();
+    ctx.roundRect(-9, -70, 18, 150, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#3A2A20";
+    ctx.beginPath();
+    ctx.roundRect(-15, -86, 30, 26, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#FF8A1E";
+    ctx.beginPath();
+    ctx.moveTo(0, -190);
+    ctx.bezierCurveTo(36, -140, 34, -96, 0, -84);
+    ctx.bezierCurveTo(-34, -96, -36, -140, 0, -190);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#FFE27A";
+    ctx.beginPath();
+    ctx.moveTo(0, -150);
+    ctx.bezierCurveTo(18, -122, 16, -100, 0, -94);
+    ctx.bezierCurveTo(-16, -100, -18, -122, 0, -150);
+    ctx.fill();
+  } else if (prop === "flatbread") {
+    ctx.fillStyle = "#E0B670";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 46, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#A9733A";
+    for (const [dx, dy] of [
+      [-18, -8],
+      [8, -14],
+      [20, 8],
+      [-6, 12],
+      [-24, 10],
+    ]) {
+      ctx.beginPath();
+      ctx.ellipse(dx, dy, 6, 4, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (prop === "brush") {
+    ctx.fillStyle = "#B97E44";
+    ctx.beginPath();
+    ctx.roundRect(-7, -20, 14, 90, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#3B2B22";
+    ctx.beginPath();
+    ctx.moveTo(-16, -20);
+    ctx.lineTo(16, -20);
+    ctx.lineTo(20, -60);
+    ctx.lineTo(-20, -60);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "metal_detector") {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(-10, -40);
+    ctx.lineTo(70, 250);
+    ctx.stroke();
+    ctx.strokeStyle = "#9AA4B0";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-10, -40);
+    ctx.lineTo(70, 250);
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = OW * 0.72;
+    ctx.fillStyle = "#2B3340";
+    ctx.beginPath();
+    ctx.roundRect(-24, -30, 34, 46, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#59D36B";
+    ctx.beginPath();
+    ctx.arc(-7, -8, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#E0A21E";
+    ctx.beginPath();
+    ctx.ellipse(76, 262, 52, 18, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "scroll") {
+    ctx.fillStyle = "#EED9A6";
+    ctx.beginPath();
+    ctx.roundRect(-34, -44, 68, 92, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#B8915A";
+    for (const yy of [-50, 46]) {
+      ctx.beginPath();
+      ctx.roundRect(-42, yy - 8, 84, 16, 8);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#7A5A36";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-20, -24 + i * 16);
+      ctx.lineTo(20, -24 + i * 16);
+      ctx.stroke();
+    }
+  } else if (prop === "bone") {
+    ctx.fillStyle = "#F1E9D6";
+    ctx.beginPath();
+    ctx.roundRect(-10, -50, 20, 100, 8);
+    ctx.fill();
+    ctx.stroke();
+    for (const yy of [-54, 54]) {
+      for (const xx of [-11, 11]) {
+        ctx.beginPath();
+        ctx.arc(xx, yy, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    ctx.beginPath();
+    ctx.roundRect(-9, -48, 18, 96, 8);
+    ctx.fill();
+  } else if (prop === "crown_held") {
+    ctx.fillStyle = "#E8B940";
+    ctx.beginPath();
+    ctx.moveTo(-50, 30);
+    ctx.lineTo(-56, -40);
+    for (let i = 0; i < 4; i++) {
+      const x0 = -56 + 28 * i;
+      ctx.lineTo(x0, -60);
+      ctx.lineTo(x0 + 16, -60);
+      ctx.lineTo(x0 + 16, -44);
+      ctx.lineTo(x0 + 28, -44);
+    }
+    ctx.lineTo(56, -40);
+    ctx.lineTo(50, 30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#C8283C";
+    ctx.beginPath();
+    ctx.arc(0, -6, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }

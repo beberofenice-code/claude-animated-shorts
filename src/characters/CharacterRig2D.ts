@@ -43,6 +43,7 @@ export class CharacterRig2D {
   private worldW: number;
   private worldH: number;
   private lastKey = "";
+  private contactOverride = true;
 
   constructor(appearance: CharacterAppearance) {
     this.appearance = appearance;
@@ -98,10 +99,15 @@ export class CharacterRig2D {
 
     // Light-aligned invisible shadow proxy: writes nothing to main color/depth buffers,
     // but casts a full-width anatomically accurate 3D shadow in Three.js shadow passes!
+    // NOTE: three's WebGLShadowMap copies `map` + `alphaTest` from the mesh's OWN material onto the
+    // custom depth material, so the proxy material must carry the silhouette too, otherwise the
+    // proxy casts a solid rectangular shadow.
     const proxyMat = new THREE.MeshBasicMaterial({
       colorWrite: false,
       depthWrite: false,
       side: THREE.DoubleSide,
+      map: this.texture,
+      alphaTest: 0.42,
     });
     this.shadowProxy = new THREE.Mesh(geo, proxyMat);
     this.shadowProxy.castShadow = true;
@@ -123,6 +129,18 @@ export class CharacterRig2D {
     this.contactBlob.position.y = 0.008;
     this.contactBlob.renderOrder = 1;
     this.group.add(this.contactBlob);
+  }
+
+  /** Multiply the unlit card colour (1.08 = default day; lower for storms / night so cards sit in the scene light). */
+  setCardTint(r: number, g = r, b = r): this {
+    this.cardMat.color.setRGB(r, g, b);
+    return this;
+  }
+
+  /** Show / hide the soft contact blob under the feet. */
+  setContactShadow(on: boolean): this {
+    this.contactOverride = on;
+    return this;
   }
 
   /** Set world anchor position (sole center for standing, seat edge for sitting). */
@@ -210,7 +228,7 @@ export class CharacterRig2D {
 
     // Contact shadow only when standing on ground
     const isSitting = state.pose === "sitting_bent_knees" || state.anchorMode === "seat";
-    this.contactBlob.visible = !isSitting;
+    this.contactBlob.visible = !isSitting && this.contactOverride;
   }
 
   dispose() {

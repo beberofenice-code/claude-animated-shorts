@@ -446,7 +446,32 @@ export function drawFace2D(
       : opts.expression === "happy_mustache_laugh"
       ? "mustache_bushy"
       : "none";
-  if (activeFacialHair !== "none") {
+  if (activeFacialHair === "beard_chin") {
+    // Jaw-hugging crescent beard under the mouth: keeps every expression readable
+    const rx = M.HEAD_RX;
+    const ry = M.HEAD_RY;
+    const a1 = 0.06 * Math.PI;
+    const a2 = 0.94 * Math.PI;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a1) * rx, cy + Math.sin(a1) * ry);
+    ctx.ellipse(cx, cy, rx + 6, ry + 6, 0, a1, a2);
+    ctx.lineTo(cx + Math.cos(a2) * rx, cy + Math.sin(a2) * ry);
+    ctx.quadraticCurveTo(fx, cy + 142, cx + Math.cos(a1) * rx, cy + Math.sin(a1) * ry);
+    ctx.closePath();
+    ctx.fillStyle = opts.facialHairColor;
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.4 * u;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a2) * rx, cy + Math.sin(a2) * ry);
+    ctx.quadraticCurveTo(fx, cy + 142, cx + Math.cos(a1) * rx, cy + Math.sin(a1) * ry);
+    ctx.stroke();
+    ctx.restore();
+  } else if (activeFacialHair !== "none") {
     drawFacialHair(ctx, activeFacialHair, mx, my - 2.5 * u, opts.facialHairColor, u);
   }
 

@@ -9,7 +9,11 @@ export type OutfitKind =
   | "hospital_gown"
   | "patterned_robe"
   | "armor_tunic"
-  | "mechanic_jacket";
+  | "mechanic_jacket"
+  | "persian_scale"
+  | "royal_robe"
+  | "linen_collar"
+  | "greek_cuirass";
 
 export type HatKind =
   | "none"
@@ -17,7 +21,11 @@ export type HatKind =
   | "top_hat"
   | "captain_cap"
   | "wide_brim_hat"
-  | "conical_hat";
+  | "conical_hat"
+  | "persian_crown"
+  | "soldier_cap"
+  | "nemes"
+  | "greek_helmet";
 
 export type HairKind = "none" | "dome_short" | "swept_tuft" | "parted" | "bun";
 
@@ -28,7 +36,8 @@ export type FacialHairKind =
   | "mustache_bushy"
   | "mustache_handlebar"
   | "mustache_chevron"
-  | "beard_full";
+  | "beard_full"
+  | "beard_chin";
 
 export type ExpressionName =
   | "deadpan_half_lid"
@@ -57,7 +66,15 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "spear"
+  | "torch"
+  | "flatbread"
+  | "brush"
+  | "metal_detector"
+  | "scroll"
+  | "bone"
+  | "crown_held";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */

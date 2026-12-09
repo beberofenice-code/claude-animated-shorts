@@ -501,3 +501,268 @@ export function createProceduralEnvMap(
   pmrem.dispose();
   return rt.texture;
 }
+
+/** Wind-rippled desert sand: warm albedo, fine grain, ripple height -> normal map. */
+export function createSandPBR(repX = 40, repY = 40, baseHex = "#d8b07a"): PBRMapSet {
+  const S = 512;
+  const rand = mulberry32(9127);
+  const [ac, actx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  const hBuf = new Float32Array(S * S);
+  actx.fillStyle = baseHex;
+  actx.fillRect(0, 0, S, S);
+  rctx.fillStyle = "rgb(236,236,236)";
+  rctx.fillRect(0, 0, S, S);
+  for (let i = 0; i < 60; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const rad = 30 + rand() * 110;
+    const g = actx.createRadialGradient(x, y, 2, x, y, rad);
+    g.addColorStop(0, rand() > 0.5 ? "rgba(236,196,140,0.30)" : "rgba(170,120,72,0.22)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    actx.fillStyle = g;
+    actx.fillRect(0, 0, S, S);
+  }
+  const img = actx.getImageData(0, 0, S, S);
+  const d = img.data;
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const i = y * S + x;
+      // tileable wavy ripples (integer frequencies keep the tile seamless)
+      const u = (x / S) * Math.PI * 2;
+      const v = (y / S) * Math.PI * 2;
+      const warp = Math.sin(u * 2 + Math.sin(v * 3) * 0.8) * 0.9;
+      const r = Math.sin(v * 22 + warp * 2.2 + Math.sin(u * 5) * 0.6);
+      const ripple = Math.pow(0.5 + 0.5 * r, 1.6);
+      const n = (rand() - 0.5) * 18;
+      const idx = i * 4;
+      const shade = (ripple - 0.5) * 16;
+      d[idx] = Math.max(0, Math.min(255, d[idx] + n + shade));
+      d[idx + 1] = Math.max(0, Math.min(255, d[idx + 1] + n * 0.9 + shade));
+      d[idx + 2] = Math.max(0, Math.min(255, d[idx + 2] + n * 0.75 + shade * 0.8));
+      hBuf[i] = ripple * 0.9 + n / 255;
+    }
+  }
+  actx.putImageData(img, 0, 0);
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(hBuf, S, S, 1.6, repX, repY),
+  };
+}
+
+/** Weathered sandstone ashlar blocks; optional carved hieroglyph columns (recessed in the height map). */
+export function createSandstonePBR(
+  repX = 2,
+  repY = 2,
+  opts: { baseHex?: string; glyphs?: boolean; cartouche?: boolean; seed?: number; rows?: number } = {}
+): PBRMapSet {
+  const S = 512;
+  const rand = mulberry32(opts.seed ?? 4411);
+  const base = opts.baseHex ?? "#c9a477";
+  const [ac, actx] = makeCanvas(S, S);
+  const [hc, hctx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  actx.fillStyle = base;
+  actx.fillRect(0, 0, S, S);
+  hctx.fillStyle = "rgb(150,150,150)";
+  hctx.fillRect(0, 0, S, S);
+  rctx.fillStyle = "rgb(222,222,222)";
+  rctx.fillRect(0, 0, S, S);
+
+  // stains / weathering
+  for (let i = 0; i < 70; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const rad = 14 + rand() * 70;
+    const g = actx.createRadialGradient(x, y, 1, x, y, rad);
+    g.addColorStop(0, rand() > 0.5 ? "rgba(235,205,160,0.28)" : "rgba(120,86,52,0.22)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    actx.fillStyle = g;
+    actx.fillRect(0, 0, S, S);
+  }
+  // block courses (seams painted as dark tints, recessed in height)
+  const rows = opts.rows ?? 4;
+  const rowH = S / rows;
+  actx.strokeStyle = "rgba(70,48,28,0.55)";
+  hctx.strokeStyle = "rgb(40,40,40)";
+  actx.lineWidth = 3;
+  hctx.lineWidth = 5;
+  for (let r = 0; r <= rows; r++) {
+    const y = r * rowH;
+    actx.beginPath();
+    actx.moveTo(0, y);
+    actx.lineTo(S, y);
+    actx.stroke();
+    hctx.beginPath();
+    hctx.moveTo(0, y);
+    hctx.lineTo(S, y);
+    hctx.stroke();
+    const off = (r % 2) * 0.5;
+    for (let k = 0; k <= 2; k++) {
+      const x = ((k + off) / 2) * S;
+      actx.beginPath();
+      actx.moveTo(x, y);
+      actx.lineTo(x, y + rowH);
+      actx.stroke();
+      hctx.beginPath();
+      hctx.moveTo(x, y);
+      hctx.lineTo(x, y + rowH);
+      hctx.stroke();
+    }
+  }
+
+  if (opts.glyphs) {
+    const drawGlyph = (g: CanvasRenderingContext2D, kind: number, x: number, y: number, s: number) => {
+      g.beginPath();
+      switch (kind) {
+        case 0: // ankh
+          g.ellipse(x, y - s * 0.45, s * 0.22, s * 0.3, 0, 0, Math.PI * 2);
+          g.moveTo(x - s * 0.4, y - s * 0.05);
+          g.lineTo(x + s * 0.4, y - s * 0.05);
+          g.moveTo(x, y - s * 0.15);
+          g.lineTo(x, y + s * 0.6);
+          break;
+        case 1: // eye
+          g.ellipse(x, y, s * 0.45, s * 0.2, 0, 0, Math.PI * 2);
+          g.moveTo(x + s * 0.1, y);
+          g.arc(x, y, s * 0.1, 0, Math.PI * 2);
+          g.moveTo(x - s * 0.1, y + s * 0.2);
+          g.lineTo(x - s * 0.2, y + s * 0.5);
+          break;
+        case 2: // water
+          for (let k = 0; k < 2; k++) {
+            const yy = y - s * 0.15 + k * s * 0.3;
+            g.moveTo(x - s * 0.5, yy);
+            for (let j = 1; j <= 6; j++) g.lineTo(x - s * 0.5 + (j * s) / 6, yy + (j % 2 ? -s * 0.1 : s * 0.1));
+          }
+          break;
+        case 3: // bird
+          g.ellipse(x, y, s * 0.3, s * 0.18, -0.3, 0, Math.PI * 2);
+          g.moveTo(x + s * 0.25, y - s * 0.15);
+          g.arc(x + s * 0.32, y - s * 0.25, s * 0.1, 0, Math.PI * 2);
+          g.moveTo(x - s * 0.05, y + s * 0.15);
+          g.lineTo(x - s * 0.1, y + s * 0.5);
+          g.moveTo(x + s * 0.08, y + s * 0.15);
+          g.lineTo(x + s * 0.1, y + s * 0.5);
+          break;
+        case 4: // reed
+          g.moveTo(x, y + s * 0.55);
+          g.lineTo(x, y - s * 0.3);
+          g.ellipse(x + s * 0.1, y - s * 0.38, s * 0.12, s * 0.2, 0.5, 0, Math.PI * 2);
+          break;
+        default: // sun disc
+          g.arc(x, y, s * 0.3, 0, Math.PI * 2);
+          g.moveTo(x + s * 0.08, y);
+          g.arc(x, y, s * 0.08, 0, Math.PI * 2);
+      }
+    };
+    const cols = 4;
+    for (let c = 0; c < cols; c++) {
+      const x = (c + 0.5) * (S / cols);
+      for (let k = 0; k < 6; k++) {
+        const y = 30 + k * 80;
+        const kind = Math.floor(rand() * 6);
+        for (const [g, col, lw] of [
+          [actx, "rgba(78,52,30,0.75)", 5],
+          [hctx, "rgb(40,40,40)", 7],
+        ] as Array<[CanvasRenderingContext2D, string, number]>) {
+          g.strokeStyle = col;
+          g.lineWidth = lw;
+          drawGlyph(g, kind, x, y, 46);
+          g.stroke();
+        }
+      }
+      // column divider lines
+      for (const [g, col] of [
+        [actx, "rgba(78,52,30,0.5)"],
+        [hctx, "rgb(60,60,60)"],
+      ] as Array<[CanvasRenderingContext2D, string]>) {
+        g.strokeStyle = col;
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(c * (S / cols), 0);
+        g.lineTo(c * (S / cols), S);
+        g.stroke();
+      }
+    }
+  }
+  if (opts.cartouche) {
+    for (const [g, col, lw] of [
+      [actx, "rgba(70,44,24,0.85)", 7],
+      [hctx, "rgb(30,30,30)", 9],
+    ] as Array<[CanvasRenderingContext2D, string, number]>) {
+      g.strokeStyle = col;
+      g.lineWidth = lw;
+      g.beginPath();
+      g.roundRect(S * 0.3, S * 0.12, S * 0.4, S * 0.76, S * 0.2);
+      g.moveTo(S * 0.26, S * 0.92);
+      g.lineTo(S * 0.74, S * 0.92);
+      g.stroke();
+      g.lineWidth = lw * 0.8;
+      g.beginPath();
+      g.arc(S * 0.5, S * 0.26, 26, 0, Math.PI * 2);
+      g.moveTo(S * 0.42, S * 0.42);
+      g.lineTo(S * 0.58, S * 0.42);
+      g.moveTo(S * 0.5, S * 0.36);
+      g.lineTo(S * 0.5, S * 0.56);
+      g.ellipse(S * 0.5, S * 0.66, 30, 14, 0, 0, Math.PI * 2);
+      g.moveTo(S * 0.4, S * 0.78);
+      for (let j = 1; j <= 6; j++) g.lineTo(S * 0.4 + j * S * 0.0333, S * 0.78 + (j % 2 ? -10 : 10));
+      g.stroke();
+    }
+  }
+
+  // grain noise
+  const img = actx.getImageData(0, 0, S, S);
+  const himg = hctx.getImageData(0, 0, S, S);
+  const d = img.data;
+  const hd = himg.data;
+  const hBuf = new Float32Array(S * S);
+  for (let i = 0; i < S * S; i++) {
+    const n = (rand() - 0.5) * 22;
+    const idx = i * 4;
+    d[idx] = Math.max(0, Math.min(255, d[idx] + n));
+    d[idx + 1] = Math.max(0, Math.min(255, d[idx + 1] + n * 0.9));
+    d[idx + 2] = Math.max(0, Math.min(255, d[idx + 2] + n * 0.8));
+    hBuf[i] = hd[idx] / 255 + n / 600;
+  }
+  actx.putImageData(img, 0, 0);
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(hBuf, S, S, 3.0, repX, repY),
+  };
+}
+
+/** Desert sky PMREM env (day / golden / storm / blue hour). */
+export function createDesertEnvMap(
+  renderer: THREE.WebGLRenderer,
+  top: string,
+  horizon: string,
+  ground: string,
+  sunHex: string
+): THREE.Texture {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const [c, ctx] = makeCanvas(512, 256);
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0.0, top);
+  g.addColorStop(0.48, horizon);
+  g.addColorStop(0.52, ground);
+  g.addColorStop(1.0, ground);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 256);
+  const sg = ctx.createRadialGradient(300, 80, 4, 300, 80, 60);
+  sg.addColorStop(0, sunHex);
+  sg.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, 0, 512, 256);
+  const equirect = new THREE.CanvasTexture(c);
+  equirect.mapping = THREE.EquirectangularReflectionMapping;
+  equirect.colorSpace = THREE.SRGBColorSpace;
+  const rt = pmrem.fromEquirectangular(equirect);
+  equirect.dispose();
+  pmrem.dispose();
+  return rt.texture;
+}
