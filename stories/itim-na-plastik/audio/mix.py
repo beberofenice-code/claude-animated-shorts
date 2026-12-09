@@ -27,7 +27,7 @@ import music as M
 import sfx as S
 
 TARGET_LUFS = -14.0
-CEIL_DBTP = -1.2
+CEIL_DBTP = -1.6
 DUCK_DB = -3.0
 
 

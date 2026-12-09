@@ -59,11 +59,11 @@ function rand32(seed: number) {
 
 /** Deterministic lamp flicker: mostly on, with short stutters and brief drop-outs. */
 function flicker(frame: number, seed: number): number {
-  const block = Math.floor(frame / 3);
+  const block = Math.floor(frame / 5);
   const r = rand32(block * 7919 + seed * 104729)();
   const slow = 0.88 + 0.12 * Math.sin(frame * 0.21 + seed);
-  if (r < 0.07) return 0.06; // drop-out
-  if (r < 0.17) return 0.45 + 0.3 * r; // stutter
+  if (r < 0.04) return 0.5; // brief dip (never a full blackout: no strobing)
+  if (r < 0.1) return 0.7 + 0.2 * r; // stutter
   return slow;
 }
 
@@ -468,7 +468,7 @@ export function buildNightAlleyEnvironment(): NightAlleyEnv {
     lens.position.set(lp.x, lp.y - 0.015, lp.z);
     group.add(lens);
 
-    const spot = new THREE.SpotLight(i === 1 ? "#ffe7c2" : "#ffb768", i === 1 ? 95 : 55, 15, 0.95, 0.55, 2);
+    const spot = new THREE.SpotLight(i === 1 ? "#ffe7c2" : "#ffb768", i === 1 ? 140 : 85, 17, 0.98, 0.55, 2);
     spot.position.copy(lp);
     spot.target.position.set(lp.x * 0.4, 0, lp.z);
     spot.castShadow = true;
@@ -482,7 +482,7 @@ export function buildNightAlleyEnvironment(): NightAlleyEnv {
   });
 
   // corner street lamp (lights the alley mouth & the store)
-  const cornerLamp = new THREE.PointLight("#ffbf7a", 28, 14, 2);
+  const cornerLamp = new THREE.PointLight("#ffbf7a", 40, 16, 2);
   cornerLamp.position.set(-2.6, 4.6, 6.2);
   group.add(cornerLamp);
   const cornerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 7.2, 12), poleMat);
@@ -643,9 +643,9 @@ export function buildNightAlleyEnvironment(): NightAlleyEnv {
   group.add(cone);
 
   // ---------- moon / sky fill ----------
-  const hemi = new THREE.HemisphereLight("#2c3a5c", "#0b0c10", 0.8);
+  const hemi = new THREE.HemisphereLight("#3a4a70", "#14161c", 1.7);
   group.add(hemi);
-  const moon = new THREE.DirectionalLight("#7f95c8", 0.32);
+  const moon = new THREE.DirectionalLight("#8a9fd0", 0.7);
   moon.position.set(6, 14, 4);
   group.add(moon);
 
@@ -680,7 +680,7 @@ export function buildNightAlleyEnvironment(): NightAlleyEnv {
   const baseIntensity = lampLights.map((l) => l.intensity);
 
   const lightAt = (p: THREE.Vector3) => {
-    let s = 0.2;
+    let s = 0.32;
     POLE_LAMPS.forEach((lp, i) => {
       const d = Math.hypot(p.x - lp.x, p.z - lp.z);
       s += lampLevels[i] * (i === 1 ? 1.0 : 0.7) * Math.exp(-(d * d) / (2 * 2.6 * 2.6));
