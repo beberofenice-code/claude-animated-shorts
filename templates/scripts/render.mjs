@@ -73,8 +73,10 @@ function detectEnv() {
   ].filter(Boolean);
   const browserExecutable = candidates.find((p) => fs.existsSync(p)) || undefined;
   const gl = getArg("--gl", process.env.REMOTION_GL || (process.platform === "linux" ? "swangle" : "angle"));
+  // swangle (software GL) must render in ONE tab: two parallel tabs intermittently capture half-resolved
+  // post-processing render targets (vertically tiled glitch frames, ~6% of frames) with zero speed gain.
   const concurrency = Number(
-    getArg("--concurrency", gl === "swangle" ? "2" : String(Math.max(1, Math.min(4, os.cpus().length >> 1))))
+    getArg("--concurrency", gl === "swangle" ? "1" : String(Math.max(1, Math.min(4, os.cpus().length >> 1))))
   );
   return { browserExecutable, gl, concurrency };
 }
