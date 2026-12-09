@@ -29,3 +29,20 @@ ffmpeg -i out/volcano/volcano-720p-silent.mp4 -i shorts/volcano_city/audio/mix.w
 - Canvas radial-gradient blotches must be drawn with wrap-around copies, or tiled plaster shows checkerboard seams.
 - Large scenes need a dark "plain" ring beyond the crater. Otherwise aerials expose the street texture tiling.
 - `mix.py` writes `cues.md` into `templates/audio/`. Move it into the short's folder and restore the template.
+
+## Capture glitches (swangle) and how they were repaired
+- About 7% of frames in a `render-shots` pass came out as a corrupted, vertically tiled page screenshot with no captions.
+  - Most are random per pass, but a few repeat at the same frame in every pass.
+  - Stills rendered one at a time are clean, but they don't exactly match the in-video scene state (brightness and framing differ). So don't splice stills in as replacements.
+- Repair used for this short:
+  1. Render a second pass: `render-shots ... --image-format png --no-stitch` into `out/volcano_b/`.
+  2. `python3 templates/scripts/crossval_repair.py --timeline out/volcano/timeline.json --a out/volcano/chunks --b out/volcano_b/chunks --out out/volcano/chunks_fixed`. It resolved 206 disagreeing frames (106 from A, 100 from B), each matched to a referee still.
+  3. Stitch from `chunks_fixed` with `stitch_2k.py`.
+  4. `python3 templates/scripts/tile_glitch_scan.py <video>` finds what is left: frames glitched in both passes. Glitched frames score below 0.6, clean frames 20 or above. Seven frames (62, 228, 258, 511, 595, 1134, 1496) were replaced by the average of their two clean neighbours.
+- Final scan: 0 tiled frames.
+
+## Final QA (`out/volcano/volcano-720p.mp4`)
+- 720×1280, 30/1 CFR, 1,500 frames, 50.000 s, H.264 plus AAC 256k 48 kHz stereo.
+- Audio: -14.2 LUFS integrated, -1.3 dBTP true peak (mix limited at -1.5 dBTP to leave AAC headroom).
+- No black frames, unplanned white frames, frozen spans or silences.
+- The remaining frame-diff spikes are planned: lightning, impact shakes, expression beats and the burial mound cresting.
