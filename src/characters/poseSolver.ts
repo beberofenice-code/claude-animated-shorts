@@ -130,12 +130,15 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
   const headTiltRad = deg2rad(state.headTiltDeg ?? 0);
 
   const isSitting = pose === "sitting_bent_knees";
+  const isCrouch = pose === "crouch";
   const walkBob = pose === "walk_stride" ? Math.abs(Math.sin(twoPi * phase)) * -14 : 0;
 
   const legDrop = M.UPPER_LEG + M.LOWER_LEG - 4; // Sleek natural standing height (~304) without exaggerated bow-knees
   const torsoBottomY = isSitting
     ? M.SEAT_Y + breath * 0.5
-    : M.SOLE_Y - legDrop + walkBob + breath;
+    : isCrouch
+      ? M.SOLE_Y - 130 + breath * 0.6
+      : M.SOLE_Y - legDrop + walkBob + breath;
   const torsoTopY = torsoBottomY - M.TORSO_H;
   const torsoCenter: P2 = [M.CX, torsoTopY + M.TORSO_H * 0.5];
   const hipCenter: P2 = [M.CX, torsoBottomY - 22];
@@ -178,6 +181,35 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
       toe: computeFootToe(kneeR, ankleR, sitDir, 38),
       isFar: sitDir < 0,
     };
+  } else if (isCrouch) {
+    // Low squat / kneel-crouch: feet flat on the ground, thighs near horizontal, shins near vertical.
+    if (facing === 0) {
+      const hipL: P2 = [M.CX - 28, torsoBottomY - 14];
+      const hipR: P2 = [M.CX + 28, torsoBottomY - 14];
+      const kneeL: P2 = [M.CX - 116, torsoBottomY - 6];
+      const kneeR: P2 = [M.CX + 116, torsoBottomY - 6];
+      const ankleL: P2 = [M.CX - 62, M.SOLE_Y - 8];
+      const ankleR: P2 = [M.CX + 62, M.SOLE_Y - 8];
+      leftLeg = { hip: hipL, knee: kneeL, ankle: ankleL, toe: computeFootToe(kneeL, ankleL, -1, 40, M.FOOT_LEN * 0.7), isFar: false };
+      rightLeg = { hip: hipR, knee: kneeR, ankle: ankleR, toe: computeFootToe(kneeR, ankleR, 1, 40, M.FOOT_LEN * 0.7), isFar: false };
+    } else {
+      const d = facing as -1 | 1;
+      const hipN: P2 = [M.CX + d * 8, torsoBottomY - 14];
+      const hipF: P2 = [M.CX - d * 8, torsoBottomY - 16];
+      const kneeN: P2 = [M.CX + d * 150, torsoBottomY - 26];
+      const kneeF: P2 = [M.CX + d * 126, torsoBottomY - 8];
+      const ankleN: P2 = [M.CX + d * 104, M.SOLE_Y - 8];
+      const ankleF: P2 = [M.CX + d * 70, M.SOLE_Y - 8];
+      const near = { hip: hipN, knee: kneeN, ankle: ankleN, toe: computeFootToe(kneeN, ankleN, d, 40), isFar: false };
+      const far = { hip: hipF, knee: kneeF, ankle: ankleF, toe: computeFootToe(kneeF, ankleF, d, 40), isFar: true };
+      if (d > 0) {
+        leftLeg = far;
+        rightLeg = near;
+      } else {
+        leftLeg = near;
+        rightLeg = far;
+      }
+    }
   } else if (pose === "walk_stride" && facing === 0) {
     // Frontal / back-view walk (toward or away from camera): feet stay under the hips and
     // alternate lifting, knees flex forward, a little side-to-side weight shift.
@@ -428,6 +460,27 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
       x: ik.end[0],
       y: ik.end[1],
       angleRad: state.carrySwing ?? 0,
+      leftGrip: ik.end,
+      rightGrip: ik.end,
+    };
+  }
+
+  // Phone in one hand: held up in front of the chest (reading) or pressed to the ear.
+  if (held === "phone" || held === "phone_lit") {
+    const ps = (state.gestureSide ?? (facing === 0 ? 1 : facing)) as -1 | 1;
+    const r = Math.max(0, Math.min(1, state.phoneRaise ?? 0));
+    const sh = ps < 0 ? shL : shR;
+    const front = rotatePoint([M.CX + ps * 26, torsoTopY + 58], hipCenter, leanRad);
+    const ear: P2 = [headCenter[0] + ps * (M.HEAD_RX - 14), headCenter[1] + 30];
+    const tgt: P2 = [front[0] + (ear[0] - front[0]) * r, front[1] + (ear[1] - front[1]) * r];
+    const ik = solveTwoBoneIK(sh, tgt, armL1, armL2, ps < 0 ? 1 : -1);
+    const chain: ArmChain = { shoulder: ik.root, elbow: ik.mid, wrist: ik.end, inFront: true };
+    if (ps < 0) leftArm = chain;
+    else rightArm = chain;
+    prop = {
+      x: ik.end[0],
+      y: ik.end[1],
+      angleRad: ps * 0.38 * r,
       leftGrip: ik.end,
       rightGrip: ik.end,
     };

@@ -45,6 +45,10 @@ export interface AlleyFrameOpts {
   bagGlow: number;
   /** Force pole 3 off (the far end goes dark). */
   pole3Off?: boolean;
+  /** Multiplier on the steady bright pole 2 (0 = out). Default 1. */
+  pole2Level?: number;
+  /** 0..1 knot untie: the bag's knot ears loosen and spread open. */
+  bagUntie?: number;
 }
 
 function rand32(seed: number) {
@@ -154,7 +158,14 @@ function makeGlowTexture(): THREE.CanvasTexture {
   return t;
 }
 
-function buildBag(): { group: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; light: THREE.PointLight } {
+function buildBag(): {
+  group: THREE.Group;
+  body: THREE.Mesh;
+  mat: THREE.MeshPhysicalMaterial;
+  light: THREE.PointLight;
+  ears: THREE.Mesh[];
+  neck: THREE.Mesh;
+} {
   const group = new THREE.Group();
   group.name = "black_bag_3d";
   const glowTex = makeGlowTexture();
@@ -214,8 +225,10 @@ function buildBag(): { group: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhys
   neck.rotation.x = Math.PI;
   neck.castShadow = true;
   group.add(neck);
+  const ears: THREE.Mesh[] = [];
   for (const s of [-1, 1]) {
     const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 10), mat);
+    ears.push(ear);
     ear.scale.set(0.32, 0.62, 0.16);
     ear.position.set(s * 0.03, 0.45, 0);
     ear.rotation.z = -s * 0.6;
@@ -228,7 +241,7 @@ function buildBag(): { group: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhys
   group.position.copy(BAG_SPOT);
   group.rotation.y = 0.5;
   group.visible = false;
-  return { group, body, mat, light };
+  return { group, body, mat, light, ears, neck };
 }
 
 export function buildNightAlleyEnvironment(): NightAlleyEnv {
@@ -693,7 +706,7 @@ export function buildNightAlleyEnvironment(): NightAlleyEnv {
   const update = (frame: number, cam: THREE.Camera, o: AlleyFrameOpts) => {
     // lamp flicker: 1 & 3 stutter, 2 steady
     lampLevels[0] = flicker(frame, 1);
-    lampLevels[1] = 1.0;
+    lampLevels[1] = o.pole2Level ?? 1.0;
     lampLevels[2] = o.pole3Off ? 0.0 : flicker(frame + 11, 3);
     lampLevels[3] = 1.0;
     lampLights.forEach((l, i) => {
@@ -740,6 +753,14 @@ export function buildNightAlleyEnvironment(): NightAlleyEnv {
       bag.group.rotation.set(j(11.3) * 0.03, 0.5 + j(5.9) * 0.04, j(8.7) * 0.03);
       bag.mat.emissiveIntensity = 1.1 * o.bagGlow;
       bag.light.intensity = 0.55 * o.bagGlow;
+      const u = o.bagUntie ?? 0;
+      bag.ears.forEach((ear, i) => {
+        const sgn = i === 0 ? -1 : 1;
+        ear.rotation.z = -sgn * (0.6 + 0.9 * u);
+        ear.position.set(sgn * (0.03 + 0.05 * u), 0.45 - 0.05 * u, 0);
+        ear.scale.set(0.32 + 0.25 * u, 0.62, 0.16 + 0.1 * u);
+      });
+      bag.neck.scale.set(1 + 1.6 * u, 1 - 0.3 * u, 1 + 1.6 * u);
     }
   };
 

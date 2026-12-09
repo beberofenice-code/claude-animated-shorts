@@ -49,7 +49,8 @@ export type PoseName =
   | "two_hand_hold_prop"
   | "point_or_present"
   | "sitting_bent_knees"
-  | "walk_stride";
+  | "walk_stride"
+  | "crouch";
 
 export type HeldPropKind =
   | "none"
@@ -59,7 +60,9 @@ export type HeldPropKind =
   | "wrench"
   | "lantern_mini"
   | "gold_nugget"
-  | "black_bag";
+  | "black_bag"
+  | "phone"
+  | "phone_lit";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */
@@ -106,6 +109,8 @@ export interface CharacterFrameState {
   /** Optional upper-body pose override (e.g. pose="sitting_bent_knees" + upperPose="two_hand_hold_prop"). */
   upperPose?: PoseName;
   heldProp?: HeldPropKind;
+  /** Phone prop: 0 = held up in front of the chest (reading the screen), 1 = pressed to the ear. */
+  phoneRaise?: number;
   expression: ExpressionName;
   phoneme?: Phoneme;
   /** -1 = looking/facing screen left, 0 = front, +1 = looking/facing screen right. */

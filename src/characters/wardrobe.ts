@@ -1094,6 +1094,58 @@ export function drawHeldProp2D(
     ctx.roundRect(-14, -14, 28, 34, 5);
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "phone" || prop === "phone_lit") {
+    // Smartphone gripped at its lower half by the ball hand; cracked top-right corner.
+    const lit = prop === "phone_lit";
+    ctx.lineWidth = OW * 0.7;
+    ctx.fillStyle = "#1d1f26";
+    ctx.beginPath();
+    ctx.roundRect(-25, -74, 50, 96, 9);
+    ctx.fill();
+    ctx.stroke();
+    if (lit) {
+      const sg = ctx.createLinearGradient(0, -66, 0, 14);
+      sg.addColorStop(0, "#e9fbff");
+      sg.addColorStop(1, "#7fd6ff");
+      ctx.fillStyle = sg;
+    } else {
+      ctx.fillStyle = "#07090d";
+    }
+    ctx.beginPath();
+    ctx.roundRect(-19, -66, 38, 80, 5);
+    ctx.fill();
+    if (lit) {
+      // caller UI: avatar dot + name bars
+      ctx.fillStyle = "rgba(20,60,90,0.55)";
+      ctx.beginPath();
+      ctx.arc(0, -42, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(-12, -28, 24, 4);
+      ctx.fillRect(-9, -21, 18, 3);
+      ctx.fillStyle = "rgba(40,170,90,0.9)";
+      ctx.beginPath();
+      ctx.arc(0, 2, 5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = "rgba(120,140,170,0.35)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-12, -60);
+      ctx.lineTo(-4, -30);
+      ctx.stroke();
+    }
+    // cracked corner
+    ctx.strokeStyle = lit ? "rgba(40,70,95,0.85)" : "rgba(210,220,235,0.7)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(19, -60);
+    ctx.lineTo(8, -54);
+    ctx.lineTo(2, -46);
+    ctx.moveTo(8, -54);
+    ctx.lineTo(14, -44);
+    ctx.moveTo(8, -54);
+    ctx.lineTo(4, -64);
+    ctx.stroke();
   } else if (prop === "black_bag") {
     // Heavy black plastic bag hanging from the ball hand: tied knot ears at the top (in the fist),
     // a pinched neck, and a heavy round bulge at the bottom. Glossy plastic sheen + crease ticks.

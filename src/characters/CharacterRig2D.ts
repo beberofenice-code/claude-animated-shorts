@@ -188,6 +188,7 @@ export class CharacterRig2D {
       state.carrySide ?? 0,
       q(state.carryDrop, 1),
       q(state.carrySwing, 40),
+      q(state.phoneRaise, 30),
     ].join("|");
 
     if (key !== this.lastKey) {
