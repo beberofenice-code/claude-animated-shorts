@@ -534,7 +534,7 @@ export function buildNightAlleyEnvironment(): NightAlleyEnv {
   track(signMat);
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.56), signMat);
   sign.rotation.y = Math.PI / 2;
-  sign.position.set(-ALLEY_HALF_W + 0.01, 1.78, -4.6);
+  sign.position.set(-ALLEY_HALF_W + 0.025, 1.78, -4.6);
   group.add(sign);
   const signPlate = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.6, 0.88), darkMetal);
   signPlate.position.set(-ALLEY_HALF_W + 0.0, 1.78, -4.6);
