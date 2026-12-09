@@ -3,6 +3,7 @@ import { Composition } from "remotion";
 import { StarterShort, STARTER_FRAMES } from "./scenes/StarterShort";
 import { VerificationShowcase, VERIFICATION_FRAMES } from "./scenes/VerificationShowcase";
 import { FPS, HEIGHT, WIDTH } from "./scenes/starterStory";
+import { VolcanoShort, VOLCANO_FRAMES } from "./scenes/VolcanoShort";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -21,6 +22,15 @@ export const RemotionRoot: React.FC = () => (
       fps={FPS}
       width={WIDTH}
       height={HEIGHT}
+    />
+    <Composition
+      id="VolcanoShort"
+      component={VolcanoShort}
+      durationInFrames={VOLCANO_FRAMES}
+      fps={FPS}
+      width={WIDTH}
+      height={HEIGHT}
+      defaultProps={{}}
     />
   </>
 );

@@ -177,11 +177,16 @@ export function createPaintedWallPBR(baseHex: string, repX = 3, repY = 2): PBRMa
     const y = rand() * S;
     const rad = 50 + rand() * 130;
     const light = rand() > 0.5;
-    const g = actx.createRadialGradient(x, y, 4, x, y, rad);
-    g.addColorStop(0, light ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.08)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    actx.fillStyle = g;
-    actx.fillRect(0, 0, S, S);
+    // Draw each blotch with wrap-around copies so the tile stays seamless (no checkerboard seams).
+    for (const ox of [-S, 0, S]) {
+      for (const oy of [-S, 0, S]) {
+        const g = actx.createRadialGradient(x + ox, y + oy, 4, x + ox, y + oy, rad);
+        g.addColorStop(0, light ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.08)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        actx.fillStyle = g;
+        actx.fillRect(0, 0, S, S);
+      }
+    }
   }
 
   // Fine paint roller stipple
@@ -432,10 +437,218 @@ export function createCanyonDirtPBR(repX = 6, repY = 6): PBRMapSet {
   };
 }
 
+/** Weathered volcanic basalt: dark strata bands, rust/ochre oxidised streaks, cracks and pitted vesicles. */
+export function createVolcanicRockPBR(repX = 8, repY = 3, seed = 9137): PBRMapSet {
+  const S = 512;
+  const rand = mulberry32(seed);
+  const [ac, actx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  const hBuf = new Float32Array(S * S);
+
+  actx.fillStyle = "#4f4541";
+  actx.fillRect(0, 0, S, S);
+  rctx.fillStyle = "rgb(232,232,232)";
+  rctx.fillRect(0, 0, S, S);
+
+  // Horizontal lava-flow strata (wrapping bands)
+  for (let i = 0; i < 26; i++) {
+    const y = rand() * S;
+    const hgt = 6 + rand() * 38;
+    const pick = rand();
+    actx.fillStyle =
+      pick < 0.3 ? "rgba(122,74,50,0.16)" : pick < 0.6 ? "rgba(30,26,26,0.18)" : pick < 0.8 ? "rgba(140,120,100,0.12)" : "rgba(92,84,80,0.15)";
+    actx.beginPath();
+    actx.moveTo(0, y);
+    for (let x = 0; x <= S; x += 32) actx.lineTo(x, y + Math.sin(x * 0.02 + i) * 6 + (rand() - 0.5) * 5);
+    for (let x = S; x >= 0; x -= 32) actx.lineTo(x, y + hgt + Math.sin(x * 0.017 + i * 2) * 7);
+    actx.closePath();
+    actx.fill();
+  }
+  // Mottled blotches (wrapped so the tile is seamless) — breaks up the strata into lumpy rock faces
+  for (let i = 0; i < 150; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const rad = 10 + rand() * 60;
+    const col = rand() > 0.55 ? "rgba(150,108,80,0.32)" : rand() > 0.5 ? "rgba(20,18,18,0.38)" : "rgba(120,116,112,0.28)";
+    for (const ox of [-S, 0, S]) {
+      for (const oy of [-S, 0, S]) {
+        const g = actx.createRadialGradient(x + ox, y + oy, 2, x + ox, y + oy, rad);
+        g.addColorStop(0, col);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        actx.fillStyle = g;
+        actx.fillRect(0, 0, S, S);
+      }
+    }
+  }
+  // Cracks (dark, recessed, rougher)
+  const crackCanvas = makeCanvas(S, S);
+  const cctx = crackCanvas[1];
+  cctx.fillStyle = "#000";
+  cctx.fillRect(0, 0, S, S);
+  for (let i = 0; i < 34; i++) {
+    let x = rand() * S;
+    let y = rand() * S;
+    actx.strokeStyle = "rgba(18,14,14,0.75)";
+    cctx.strokeStyle = "#fff";
+    actx.lineWidth = cctx.lineWidth = 1 + rand() * 2.2;
+    actx.beginPath();
+    cctx.beginPath();
+    actx.moveTo(x, y);
+    cctx.moveTo(x, y);
+    const segs = 4 + Math.floor(rand() * 7);
+    let ang = rand() * Math.PI * 2;
+    for (let k = 0; k < segs; k++) {
+      ang += (rand() - 0.5) * 1.2;
+      x += Math.cos(ang) * (10 + rand() * 24);
+      y += Math.sin(ang) * (8 + rand() * 18);
+      actx.lineTo(x, y);
+      cctx.lineTo(x, y);
+    }
+    actx.stroke();
+    cctx.stroke();
+  }
+  // Vesicle pits
+  for (let i = 0; i < 420; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const r = 0.8 + rand() * 2.6;
+    actx.fillStyle = rand() > 0.35 ? "rgba(20,16,16,0.55)" : "rgba(170,140,112,0.45)";
+    actx.beginPath();
+    actx.arc(x, y, r, 0, Math.PI * 2);
+    actx.fill();
+  }
+
+  const img = actx.getImageData(0, 0, S, S);
+  const cImg = cctx.getImageData(0, 0, S, S).data;
+  const rImg = rctx.getImageData(0, 0, S, S);
+  const d = img.data;
+  const rd = rImg.data;
+  for (let i = 0; i < S * S; i++) {
+    const idx = i * 4;
+    const n = (rand() - 0.5) * 30;
+    d[idx] = Math.max(0, Math.min(255, d[idx] + n));
+    d[idx + 1] = Math.max(0, Math.min(255, d[idx + 1] + n * 0.9));
+    d[idx + 2] = Math.max(0, Math.min(255, d[idx + 2] + n * 0.85));
+    const lum = (d[idx] + d[idx + 1] + d[idx + 2]) / 765;
+    const crack = cImg[idx] / 255;
+    hBuf[i] = 0.35 + lum * 0.9 - crack * 0.6 + (n / 255) * 2.0;
+    const rv = 210 + crack * 40 - lum * 30;
+    rd[idx] = rd[idx + 1] = rd[idx + 2] = Math.max(0, Math.min(255, rv));
+  }
+  actx.putImageData(img, 0, 0);
+  rctx.putImageData(rImg, 0, 0);
+
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(hBuf, S, S, 3.2, repX, repY),
+  };
+}
+
+/** Sun-bleached packed-earth street with embedded flagstones, pebbles and cart ruts. */
+export function createDustyStreetPBR(repX = 6, repY = 6, baseHex = "#b79c78"): PBRMapSet {
+  const S = 512;
+  const rand = mulberry32(4421);
+  const [ac, actx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  const hBuf = new Float32Array(S * S);
+  actx.fillStyle = baseHex;
+  actx.fillRect(0, 0, S, S);
+  rctx.fillStyle = "rgb(236,236,236)";
+  rctx.fillRect(0, 0, S, S);
+  const stoneMask = makeCanvas(S, S);
+  const sm = stoneMask[1];
+  sm.fillStyle = "#000";
+  sm.fillRect(0, 0, S, S);
+  // Irregular flagstones
+  for (let i = 0; i < 46; i++) {
+    const cx = rand() * S;
+    const cy = rand() * S;
+    const rx = 18 + rand() * 30;
+    const ry = 14 + rand() * 24;
+    const tone = 150 + Math.floor(rand() * 40);
+    actx.fillStyle = `rgba(${tone},${tone - 14},${tone - 30},0.55)`;
+    sm.fillStyle = "#fff";
+    for (const c of [actx, sm]) {
+      c.beginPath();
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * Math.PI * 2;
+        const rr = 0.75 + rand() * 0.25;
+        const px = cx + Math.cos(a) * rx * rr;
+        const py = cy + Math.sin(a) * ry * rr;
+        if (k === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.closePath();
+      c.fill();
+    }
+    actx.strokeStyle = "rgba(70,56,42,0.45)";
+    actx.lineWidth = 2;
+    actx.stroke();
+  }
+  for (let i = 0; i < 60; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const rad = 20 + rand() * 80;
+    const g = actx.createRadialGradient(x, y, 2, x, y, rad);
+    g.addColorStop(0, rand() > 0.5 ? "rgba(220,196,160,0.25)" : "rgba(96,72,50,0.22)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    actx.fillStyle = g;
+    actx.fillRect(0, 0, S, S);
+  }
+  for (let i = 0; i < 300; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const r = 1 + rand() * 3.2;
+    actx.fillStyle = rand() > 0.5 ? "rgba(232,214,186,0.5)" : "rgba(80,62,46,0.5)";
+    actx.beginPath();
+    actx.ellipse(x, y, r, r * 0.7, rand() * Math.PI, 0, Math.PI * 2);
+    actx.fill();
+  }
+  const img = actx.getImageData(0, 0, S, S);
+  const mk = sm.getImageData(0, 0, S, S).data;
+  const d = img.data;
+  for (let i = 0; i < S * S; i++) {
+    const idx = i * 4;
+    const n = (rand() - 0.5) * 22;
+    d[idx] = Math.max(0, Math.min(255, d[idx] + n));
+    d[idx + 1] = Math.max(0, Math.min(255, d[idx + 1] + n * 0.9));
+    d[idx + 2] = Math.max(0, Math.min(255, d[idx + 2] + n * 0.8));
+    hBuf[i] = 0.45 + (mk[idx] / 255) * 0.35 + (n / 255) * 2.2;
+  }
+  actx.putImageData(img, 0, 0);
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(hBuf, S, S, 2.4, repX, repY),
+  };
+}
+
+/** Tileable rippled-water normal map (layered wrapped sine swells + fine chop). */
+export function createWaterNormalTexture(repX = 8, repY = 8): THREE.CanvasTexture {
+  const S = 256;
+  const rand = mulberry32(777);
+  const hBuf = new Float32Array(S * S);
+  const waves: Array<[number, number, number, number]> = [];
+  for (let i = 0; i < 9; i++) {
+    waves.push([1 + Math.floor(rand() * 6), 1 + Math.floor(rand() * 6), rand() * Math.PI * 2, 0.4 + rand() * 0.6]);
+  }
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      let h = 0;
+      for (const [kx, ky, ph, a] of waves) {
+        h += Math.sin(((x * kx + y * ky) / S) * Math.PI * 2 + ph) * a;
+      }
+      hBuf[y * S + x] = 0.5 + h * 0.06;
+    }
+  }
+  return heightToNormalTexture(hBuf, S, S, 6.0, repX, repY);
+}
+
 /** Generate a realistic procedural PMREM environment map for glossy clearcoat cars, gold & chrome. */
 export function createProceduralEnvMap(
   renderer: THREE.WebGLRenderer,
-  preset: "garage_night" | "moody_blue_room" | "dusk_gold"
+  preset: "garage_night" | "moody_blue_room" | "dusk_gold" | "desert_day" | "storm_grey"
 ): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
@@ -474,6 +687,26 @@ export function createProceduralEnvMap(
     wg.addColorStop(0, "rgba(255,212,132,1.0)");
     wg.addColorStop(1, "rgba(255,190,100,0)");
     ctx.fillStyle = wg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "desert_day") {
+    g.addColorStop(0.0, "#3f7fcf");
+    g.addColorStop(0.42, "#a9c9ea");
+    g.addColorStop(0.5, "#efe2c8");
+    g.addColorStop(0.56, "#9a7f62");
+    g.addColorStop(1.0, "#4a3a30");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    const sg = ctx.createRadialGradient(330, 52, 4, 330, 52, 50);
+    sg.addColorStop(0, "rgba(255,250,232,1.0)");
+    sg.addColorStop(1, "rgba(255,240,210,0)");
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "storm_grey") {
+    g.addColorStop(0.0, "#2c3440");
+    g.addColorStop(0.45, "#5f6a78");
+    g.addColorStop(0.52, "#6d6a66");
+    g.addColorStop(1.0, "#24201e");
+    ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 256);
   } else {
     // dusk_gold

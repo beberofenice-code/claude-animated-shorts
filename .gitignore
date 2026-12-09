@@ -11,3 +11,6 @@ render_tmp/
 tmp_renders/
 *.tmp.png
 *.tmp.jpg
+
+# Reproducible synthesized audio stems/mixes for shorts (voice/ is kept)
+shorts/*/audio/*.wav

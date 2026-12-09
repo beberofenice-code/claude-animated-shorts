@@ -7,6 +7,7 @@ Synthesizes:
   - Footsteps (wood/concrete taps)
   - Prop clinks (ceramic mug, metal wrench/clipboard, gold coin sparkle, lantern)
   - Impact thumps & chimes
+  - Weather & water: thunder, splash/surge, shovel scrapes, rain and pour beds (paired *_ON/*_OFF events)
 """
 import numpy as np
 from dsp import SR, TAU, ns, tt, rng, lp, hp, bp, pan, place, fades, smooth_noise, modal, make_ir, convolve_st
@@ -68,6 +69,58 @@ def sfx_thump(r):
     return fades(body * 0.86 + snap, 0.002, 0.07)
 
 
+def sfx_thunder(r, dur=3.2):
+    """Close lightning crack followed by a long low rumble."""
+    n = ns(dur)
+    t = tt(dur)
+    nz = r.standard_normal(n)
+    crack = hp(nz, 1800) * np.exp(-t / 0.05) * 0.55
+    rumble = lp(nz, 140, 2) * (0.6 + 0.4 * smooth_noise(n, r, 3.0)) * np.exp(-t / 1.1) * 2.6
+    mid = bp(nz, 120, 600, 2) * np.exp(-t / 0.45) * 0.9
+    return fades(crack + rumble + mid, 0.003, 0.4)
+
+
+def sfx_splash(r, dur=0.9):
+    """Heavy water splash / surge."""
+    t = tt(dur)
+    nz = r.standard_normal(len(t))
+    body = bp(nz, 250, 2600, 2) * np.exp(-t / 0.22) * 0.8
+    drops = hp(nz, 3000) * np.exp(-t / 0.4) * (0.4 + 0.6 * (r.random(len(t)) > 0.985)) * 0.5
+    low = lp(nz, 160, 2) * np.exp(-t / 0.12) * 0.9
+    return fades(body + drops + low, 0.004, 0.12)
+
+
+def sfx_shovel(r, dur=0.45):
+    """Shovel bite into gravel/earth: short scrape + crunch."""
+    t = tt(dur)
+    nz = r.standard_normal(len(t))
+    scrape = bp(nz, 700, 3800, 2) * np.clip(np.sin(np.pi * t / dur), 0, 1) ** 2 * 0.5
+    crunch = bp(nz, 180, 900, 2) * (r.random(len(t)) > 0.92) * np.exp(-t / 0.2) * 0.9
+    ting = modal(0.25, [(1850.0, 0.35, 0.05), (3100.0, 0.2, 0.04)], r)
+    out = scrape + crunch
+    out[: len(ting)] += ting
+    return fades(out, 0.003, 0.05)
+
+
+def sfx_rain_bed(dur, r):
+    """Steady heavy rain hiss with patter, for a [on, off] span."""
+    n = ns(dur)
+    nz = r.standard_normal(n)
+    hiss = bp(nz, 1800, 9000, 2) * (0.75 + 0.25 * smooth_noise(n, r, 1.5)) * 0.32
+    low = bp(nz, 200, 900, 2) * 0.12
+    patter = hp(nz * (r.random(n) > 0.996), 2500) * 0.9
+    return fades(hiss + low + patter, 0.5, 0.8)
+
+
+def sfx_pour_bed(dur, r):
+    """Gushing channel / waterfall flow."""
+    n = ns(dur)
+    nz = r.standard_normal(n)
+    gush = bp(nz, 300, 3200, 2) * (0.7 + 0.3 * smooth_noise(n, r, 4.0)) * 0.42
+    bub = bp(nz, 500, 1500, 2) * (r.random(n) > 0.99) * 0.8
+    return fades(gush + bub, 0.25, 0.5)
+
+
 def render_sfx(tl):
     r = rng(901)
     dur = float(tl["duration_s"])
@@ -96,11 +149,27 @@ def render_sfx(tl):
         pan_dir = -0.18 if idx % 2 else 0.18
         add(sfx_whoosh(r), s["a"] / fps - 0.06, f"cut_{s['id']}_whoosh", 0.48, pan_dir, 0.24)
 
+    # Continuous weather beds from paired *_ON / *_OFF events (e.g. RAIN_ON_1 / RAIN_OFF_1, POUR_ON_1 / POUR_OFF_1)
+    for bed, fn, gain in (("RAIN", sfx_rain_bed, 0.75), ("POUR", sfx_pour_bed, 0.7)):
+        ons = sorted(f for k, f in ev.items() if k.upper().startswith(bed + "_ON"))
+        offs = sorted(f for k, f in ev.items() if k.upper().startswith(bed + "_OFF"))
+        for a_f, b_f in zip(ons, offs):
+            span = max(0.5, (b_f - a_f) / fps)
+            add(fn(span, r), a_f / fps, f"{bed.lower()}_bed_{a_f}", gain, 0.0, 0.2)
+
     # Frame-locked story SFX cues from timeline.json["events"]
     for idx, (name, frame) in enumerate(sorted(ev.items(), key=lambda kv: kv[1])):
         t_s = frame / fps
         up = name.upper()
-        if "FOOTSTEP" in up or "STEP" in up:
+        if up.startswith("RAIN_") or up.startswith("POUR_"):
+            continue
+        if "THUNDER" in up:
+            add(sfx_thunder(r), t_s, name.lower(), 1.0, -0.1 if idx % 2 else 0.1, 0.35)
+        elif "SPLASH" in up or "SURGE" in up:
+            add(sfx_splash(r), t_s, name.lower(), 0.85, 0.0, 0.25)
+        elif "SHOVEL" in up or "DIG" in up:
+            add(sfx_shovel(r), t_s, name.lower(), 0.7, -0.15 if idx % 2 else 0.15, 0.18)
+        elif "FOOTSTEP" in up or "STEP" in up:
             add(sfx_footstep(r), t_s, name.lower(), 0.72, -0.12 if idx % 2 else 0.12, 0.16)
         elif "GOLD" in up or "SPARKLE" in up or "COIN" in up:
             add(sfx_prop_clink(r, "gold"), t_s, name.lower(), 0.65, 0.15, 0.36)
