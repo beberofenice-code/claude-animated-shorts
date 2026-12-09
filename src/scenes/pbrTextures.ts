@@ -432,10 +432,129 @@ export function createCanyonDirtPBR(repX = 6, repY = 6): PBRMapSet {
   };
 }
 
+/** Generic procedural noisy PBR surface (grass, asphalt, bark, rock) built from blotches + strokes + grain. */
+function createNoisySurfacePBR(
+  seed: number,
+  base: string,
+  blotches: string[],
+  strokes: { colors: string[]; count: number; len: number; width: number; vertical: boolean } | null,
+  grain: number,
+  roughGray: number,
+  normalStrength: number,
+  repX: number,
+  repY: number
+): PBRMapSet {
+  const S = 512;
+  const rand = mulberry32(seed);
+  const [ac, actx] = makeCanvas(S, S);
+  const [rc, rctx] = makeCanvas(S, S);
+  const hBuf = new Float32Array(S * S);
+  actx.fillStyle = base;
+  actx.fillRect(0, 0, S, S);
+  rctx.fillStyle = `rgb(${roughGray},${roughGray},${roughGray})`;
+  rctx.fillRect(0, 0, S, S);
+  for (let i = 0; i < 90; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const rad = 18 + rand() * 80;
+    for (const ox of [-S, 0, S]) {
+      for (const oy of [-S, 0, S]) {
+        const g = actx.createRadialGradient(x + ox, y + oy, 2, x + ox, y + oy, rad);
+        g.addColorStop(0, blotches[Math.floor(rand() * blotches.length)]);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        actx.fillStyle = g;
+        actx.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2);
+      }
+    }
+  }
+  if (strokes) {
+    actx.lineCap = "round";
+    for (let i = 0; i < strokes.count; i++) {
+      const x = rand() * S;
+      const y = rand() * S;
+      const a = strokes.vertical ? -Math.PI / 2 + (rand() - 0.5) * 0.9 : rand() * Math.PI * 2;
+      const l = strokes.len * (0.5 + rand());
+      actx.strokeStyle = strokes.colors[Math.floor(rand() * strokes.colors.length)];
+      actx.lineWidth = strokes.width * (0.6 + rand() * 0.8);
+      actx.beginPath();
+      actx.moveTo(x, y);
+      actx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+      actx.stroke();
+    }
+  }
+  const img = actx.getImageData(0, 0, S, S);
+  const d = img.data;
+  const rimg = rctx.getImageData(0, 0, S, S);
+  const rd = rimg.data;
+  for (let i = 0; i < S * S; i++) {
+    const n = (rand() - 0.5) * grain;
+    const idx = i * 4;
+    const lum = (d[idx] + d[idx + 1] + d[idx + 2]) / 765;
+    d[idx] = Math.max(0, Math.min(255, d[idx] + n));
+    d[idx + 1] = Math.max(0, Math.min(255, d[idx + 1] + n));
+    d[idx + 2] = Math.max(0, Math.min(255, d[idx + 2] + n));
+    const rv = Math.max(0, Math.min(255, roughGray + n * 0.8 - lum * 20));
+    rd[idx] = rd[idx + 1] = rd[idx + 2] = rv;
+    hBuf[i] = lum + n / 255;
+  }
+  actx.putImageData(img, 0, 0);
+  rctx.putImageData(rimg, 0, 0);
+  return {
+    map: finalizeTex(ac, true, repX, repY),
+    roughnessMap: finalizeTex(rc, false, repX, repY),
+    normalMap: heightToNormalTexture(hBuf, S, S, normalStrength, repX, repY),
+  };
+}
+
+/** Mountain meadow grass with blade strokes & clover patches. */
+export function createGrassPBR(repX = 10, repY = 10): PBRMapSet {
+  return createNoisySurfacePBR(
+    9127,
+    "#3f5a2c",
+    ["rgba(92,122,58,0.35)", "rgba(38,54,26,0.4)", "rgba(110,104,60,0.3)"],
+    { colors: ["rgba(120,150,70,0.55)", "rgba(40,62,28,0.6)", "rgba(150,160,90,0.4)"], count: 2600, len: 9, width: 2.2, vertical: true },
+    30,
+    232,
+    3.0,
+    repX,
+    repY
+  );
+}
+
+/** Wet mountain-road asphalt with aggregate speckle & tar patches (low roughness puddle sheen). */
+export function createAsphaltPBR(repX = 2, repY = 12): PBRMapSet {
+  return createNoisySurfacePBR(
+    5521,
+    "#2b2d31",
+    ["rgba(20,21,24,0.55)", "rgba(70,72,78,0.3)", "rgba(12,12,14,0.5)"],
+    null,
+    46,
+    120,
+    2.4,
+    repX,
+    repY
+  );
+}
+
+/** Rough pine bark / granite rock surface. */
+export function createRockPBR(baseHex = "#6a6a66", repX = 2, repY = 2): PBRMapSet {
+  return createNoisySurfacePBR(
+    3371,
+    baseHex,
+    ["rgba(40,40,42,0.4)", "rgba(150,150,140,0.3)", "rgba(90,96,70,0.3)"],
+    { colors: ["rgba(30,30,32,0.45)", "rgba(170,168,160,0.35)"], count: 500, len: 14, width: 1.6, vertical: false },
+    40,
+    215,
+    3.4,
+    repX,
+    repY
+  );
+}
+
 /** Generate a realistic procedural PMREM environment map for glossy clearcoat cars, gold & chrome. */
 export function createProceduralEnvMap(
   renderer: THREE.WebGLRenderer,
-  preset: "garage_night" | "moody_blue_room" | "dusk_gold"
+  preset: "garage_night" | "moody_blue_room" | "dusk_gold" | "storm_night" | "storm_day" | "warm_interior"
 ): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
@@ -473,6 +592,31 @@ export function createProceduralEnvMap(
     const wg = ctx.createRadialGradient(130, 105, 8, 130, 105, 76);
     wg.addColorStop(0, "rgba(255,212,132,1.0)");
     wg.addColorStop(1, "rgba(255,190,100,0)");
+    ctx.fillStyle = wg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "storm_night" || preset === "storm_day") {
+    const day = preset === "storm_day";
+    g.addColorStop(0.0, day ? "#3a4656" : "#141c2a");
+    g.addColorStop(0.45, day ? "#6b7888" : "#2a3546");
+    g.addColorStop(0.55, day ? "#3c4a3a" : "#161d1c");
+    g.addColorStop(1.0, day ? "#1e2620" : "#0a0d0e");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    const lg = ctx.createRadialGradient(330, 60, 4, 330, 60, 90);
+    lg.addColorStop(0, "rgba(210,225,255,0.9)");
+    lg.addColorStop(1, "rgba(210,225,255,0)");
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (preset === "warm_interior") {
+    g.addColorStop(0.0, "#2a1e16");
+    g.addColorStop(0.5, "#5a3e28");
+    g.addColorStop(0.56, "#2c2018");
+    g.addColorStop(1.0, "#140e0a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    const wg = ctx.createRadialGradient(256, 70, 6, 256, 70, 80);
+    wg.addColorStop(0, "rgba(255,214,150,1)");
+    wg.addColorStop(1, "rgba(255,190,110,0)");
     ctx.fillStyle = wg;
     ctx.fillRect(0, 0, 512, 256);
   } else {

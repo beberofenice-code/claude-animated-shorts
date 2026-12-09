@@ -68,6 +68,60 @@ def sfx_thump(r):
     return fades(body * 0.86 + snap, 0.002, 0.07)
 
 
+def sfx_thunder(r, dur=3.2, close=True):
+    """Lightning strike: sharp electrical crack + tearing mid snap + long low rolling rumble."""
+    t = tt(dur)
+    n = len(t)
+    crack = hp(r.standard_normal(n), 1800) * np.exp(-t / (0.012 if close else 0.05)) * (1.0 if close else 0.25)
+    tear = bp(r.standard_normal(n), 300, 4000, 2) * np.exp(-t / 0.18) * smooth_noise(n, r, 30.0) * (0.75 if close else 0.3)
+    rumble_env = (1 - np.exp(-t / 0.08)) * np.exp(-t / (1.1 if close else 1.6))
+    rumble = lp(r.standard_normal(n), 140, 4) * rumble_env * (0.5 + 0.5 * smooth_noise(n, r, 3.0)) * 3.2
+    boom = np.sin(TAU * (55 * np.exp(-t / 0.4) + 32) * t) * np.exp(-t / 0.5) * (0.7 if close else 0.2)
+    return fades(crack + tear + rumble + boom, 0.001, 0.3)
+
+
+def sfx_fire(r, dur=1.4):
+    """Hair-ignite whoosh + crackle."""
+    t = tt(dur)
+    n = len(t)
+    whoosh = bp(r.standard_normal(n), 200, 2400, 2) * np.sin(np.pi * np.clip(t / 0.5, 0, 1)) * 0.6
+    pops = np.zeros(n)
+    for _ in range(26):
+        i = int(r.uniform(0.05, dur - 0.05) * SR)
+        k = min(n - i, int(0.006 * SR))
+        pops[i:i + k] += r.standard_normal(k) * np.exp(-np.arange(k) / (0.0012 * SR)) * r.uniform(0.3, 0.9)
+    return fades(whoosh + hp(pops, 1500) * 0.8, 0.005, 0.2)
+
+
+def sfx_splash(r, dur=1.3):
+    """Water poured from a can over a head: gurgle + splash + steam hiss."""
+    t = tt(dur)
+    n = len(t)
+    gurgle = bp(r.standard_normal(n), 400, 1800, 2) * (0.5 + 0.5 * np.sin(TAU * 11 * t)) * np.exp(-t / 0.7) * 0.6
+    splash = bp(r.standard_normal(n), 1200, 7000, 2) * np.exp(-t / 0.25) * 0.7
+    hiss = hp(r.standard_normal(n), 4000) * np.clip((t - 0.3) / 0.2, 0, 1) * np.exp(-(t - 0.3).clip(0) / 0.45) * 0.35
+    return fades(gurgle + splash + hiss, 0.004, 0.15)
+
+
+def sfx_growl(r, dur=1.1):
+    """Low comedic bear grumble."""
+    t = tt(dur)
+    f = 85 + 18 * np.sin(TAU * 2.2 * t)
+    voiced = np.sign(np.sin(TAU * np.cumsum(f) / SR)) * 0.4
+    rough = bp(r.standard_normal(len(t)), 80, 600, 2) * 0.6
+    body = lp(voiced + rough, 900, 2) * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.7
+    return fades(body * 0.9, 0.02, 0.15)
+
+
+def sfx_rain_bed(dur, r):
+    n = ns(dur)
+    nz = r.standard_normal(n)
+    hiss = bp(nz, 1800, 9000, 2) * 0.16
+    drops = hp(nz * (r.random(n) > 0.9993), 2500) * 1.8
+    low = lp(nz, 300, 2) * 0.08
+    return fades(hiss + drops + low, 0.2, 0.4)
+
+
 def render_sfx(tl):
     r = rng(901)
     dur = float(tl["duration_s"])
@@ -100,6 +154,29 @@ def render_sfx(tl):
     for idx, (name, frame) in enumerate(sorted(ev.items(), key=lambda kv: kv[1])):
         t_s = frame / fps
         up = name.upper()
+        if "RAIN_BED" in up:
+            bed = sfx_rain_bed(dur, r)
+            gate = np.zeros(ns(dur))
+            indoor_gain = {"station": 0.25, "museum": 0.0}
+            for sh in shots:
+                gate[ns(sh["a"] / fps):ns(sh["b"] / fps)] = indoor_gain.get(sh.get("scene"), 1.0)
+            from scipy import ndimage as _nd
+            gate = _nd.uniform_filter1d(gate, ns(0.12))
+            add(np.stack([bed * gate, np.roll(bed, 311) * gate]), 0.0, name.lower(), 0.55, 0.0, 0.1)
+            continue
+        if "THUNDER" in up:
+            close = "DISTANT" not in up
+            add(sfx_thunder(r, close=close), t_s, name.lower(), 0.55 if close else 0.35, 0.0, 0.3)
+            continue
+        if "FIRE" in up or "SIZZLE" in up:
+            add(sfx_fire(r, 1.4 if "FIRE" in up else 0.9), t_s, name.lower(), 0.7 if "FIRE" in up else 0.4, 0.1, 0.2)
+            continue
+        if "WATER" in up or "SPLASH" in up:
+            add(sfx_splash(r), t_s, name.lower(), 0.8, 0.0, 0.25)
+            continue
+        if "GROWL" in up or "BEAR" in up:
+            add(sfx_growl(r), t_s, name.lower(), 0.75, 0.25, 0.25)
+            continue
         if "FOOTSTEP" in up or "STEP" in up:
             add(sfx_footstep(r), t_s, name.lower(), 0.72, -0.12 if idx % 2 else 0.12, 0.16)
         elif "GOLD" in up or "SPARKLE" in up or "COIN" in up:

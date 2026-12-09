@@ -57,7 +57,25 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "water_can"
+  | "fishing_rod";
+
+/** Optional 2D cartoon gag effects drawn on the character card (hair fire, smoke, soot, singed brows, water drench). */
+export interface CharacterFX {
+  /** 0..1 cartoon flame size burning on top of the hat/hair. */
+  hairFire?: number;
+  /** 0..1 rising smoke wisps from the head/hat. */
+  smoke?: number;
+  /** Soot smudges across the face. */
+  soot?: boolean;
+  /** Eyebrows burned off. */
+  noBrows?: boolean;
+  /** 0..1 water stream pouring over the head (dousing the flames). */
+  drench?: number;
+  /** Animation phase (typically frame number) for flicker / rise. */
+  phase?: number;
+}
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */
@@ -128,6 +146,8 @@ export interface CharacterFrameState {
   anchorMode?: "feet" | "seat";
   /** Scene-matched 2D directional edge shading. */
   light: LightShading2D;
+  /** Optional cartoon gag effects. */
+  fx?: CharacterFX;
 }
 
 export interface WordTiming {

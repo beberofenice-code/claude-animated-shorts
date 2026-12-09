@@ -11,3 +11,6 @@ render_tmp/
 tmp_renders/
 *.tmp.png
 *.tmp.jpg
+
+# Per-short audio renders (regenerate with templates/audio/mix.py)
+shorts/*/audio/*.wav

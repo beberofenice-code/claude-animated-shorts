@@ -172,6 +172,7 @@ export function drawFace2D(
     hasBrimHat: boolean;
     facialHair: FacialHairKind;
     facialHairColor: string;
+    noBrows?: boolean;
   }
 ) {
   const u = M.HEAD_W / 100; // 2.46 design px per % of head width
@@ -306,7 +307,7 @@ export function drawFace2D(
       outerOff = -5.5;
     }
 
-    drawTaperedBrow(
+    if (!opts.noBrows) drawTaperedBrow(
       ctx,
       ex - side * 8.6 * u,
       browBaseY + innerOff * u,

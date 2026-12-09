@@ -2,6 +2,7 @@
 import { drawFace2D } from "./expressions";
 import { ArmChain, LegChain, solveCharacterSkeleton } from "./poseSolver";
 import { CharacterAppearance, CharacterFrameState, RIG_METRICS as M } from "./types";
+import { drawCharacterFX, drawSoot } from "./fx2d";
 import { drawEyewear2D, drawHair2D, drawHat2D, drawHeldProp2D, drawOutfitDetails } from "./wardrobe";
 
 function hexToRgba(hex: string, alpha: number): string {
@@ -249,7 +250,9 @@ export function renderCharacterCanvas(
     hasBrimHat: hat !== "none",
     facialHair: app.facialHair ?? "none",
     facialHairColor: app.facialHairColor ?? "#3A261C",
+    noBrows: Boolean(state.fx?.noBrows),
   });
+  if (state.fx?.soot) drawSoot(ctx, hx, hy);
 
   // 8. EYEWEAR (forehead sunglasses perched on forehead/hair, or round spectacles)
   const eyewear = app.eyewear ?? "none";
@@ -258,6 +261,16 @@ export function renderCharacterCanvas(
   }
 
   ctx.restore();
+
+  // 8b. CARTOON GAG FX (hair fire, smoke, water drench) riding on the head transform
+  if (state.fx) {
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(totalHeadAngle);
+    ctx.translate(-hx, -hy);
+    drawCharacterFX(ctx, hx, hy - ry - (hat !== "none" ? 52 : 18), state.fx);
+    ctx.restore();
+  }
 
   // 9. HELD PROP + FRONT ARMS (ball hands gripping prop cleanly!)
   if (skel.prop && state.heldProp && state.heldProp !== "none") {

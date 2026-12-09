@@ -171,6 +171,9 @@ export class CharacterRig2D {
       q(state.light.rimStrength, 20),
       state.light.ambientTint ?? "",
       q(state.light.ambientBlend, 20),
+      state.fx
+        ? [q(state.fx.hairFire, 10), q(state.fx.smoke, 10), state.fx.soot ? 1 : 0, state.fx.noBrows ? 1 : 0, q(state.fx.drench, 10), Math.round(state.fx.phase ?? 0)].join(",")
+        : "",
     ].join("|");
 
     if (key !== this.lastKey) {
