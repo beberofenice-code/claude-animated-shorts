@@ -158,7 +158,7 @@ function makeGlowTexture(): THREE.CanvasTexture {
   return t;
 }
 
-function buildBag(): {
+export function buildBag(): {
   group: THREE.Group;
   body: THREE.Mesh;
   mat: THREE.MeshPhysicalMaterial;
