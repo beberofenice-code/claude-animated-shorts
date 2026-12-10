@@ -285,38 +285,104 @@ export function buildHomeRoom(): HomeRoom {
   group.add(bag.group);
   track(bag.mat);
   // folded faded jacket (stack of slightly offset slabs + collar + zipper line)
-  const jacketTex = canvasTex(256, 256, (g) => {
-    g.fillStyle = "#6a6c5c";
-    g.fillRect(0, 0, 256, 256);
+  // folded faded jacket: soft quilted cloth bundle (displaced, rounded) with collar, pockets, zipper
+  const jacketTex = canvasTex(512, 512, (g) => {
     let seed = 12345;
     const rnd = () => {
       seed = (seed * 1103515245 + 12345) & 0x7fffffff;
       return seed / 0x7fffffff;
     };
-    for (let i = 0; i < 900; i++) {
-      g.fillStyle = `rgba(${200 + rnd() * 40},${200 + rnd() * 40},180,0.05)`;
-      g.fillRect(rnd() * 256, rnd() * 256, 3, 3);
+    g.fillStyle = "#6f715f";
+    g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2400; i++) {
+      g.fillStyle = `rgba(${210 + rnd() * 40},${210 + rnd() * 40},190,0.05)`;
+      g.fillRect(rnd() * 512, rnd() * 512, 3, 3);
     }
-    g.strokeStyle = "#3f4038";
-    g.lineWidth = 5;
+    // faded wash streaks
+    for (let i = 0; i < 14; i++) {
+      g.fillStyle = "rgba(235,232,210,0.06)";
+      g.fillRect(rnd() * 512, 0, 18 + rnd() * 30, 512);
+    }
+    // collar band (top) folded over
+    g.fillStyle = "#585a4b";
     g.beginPath();
-    g.moveTo(128, 0);
-    g.lineTo(128, 256);
+    g.moveTo(90, 0);
+    g.lineTo(422, 0);
+    g.lineTo(380, 96);
+    g.lineTo(256, 130);
+    g.lineTo(132, 96);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = "#2f3029";
+    g.lineWidth = 4;
     g.stroke();
-    g.fillStyle = "#8a8b7d";
-    g.fillRect(40, 0, 176, 40);
+    // zipper
+    g.strokeStyle = "#3a3b33";
+    g.lineWidth = 10;
+    g.beginPath();
+    g.moveTo(256, 130);
+    g.lineTo(256, 512);
+    g.stroke();
+    g.strokeStyle = "#a9a58c";
+    g.lineWidth = 2;
+    g.setLineDash([6, 6]);
+    g.beginPath();
+    g.moveTo(256, 130);
+    g.lineTo(256, 512);
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = "#b8b39a";
+    g.fillRect(248, 150, 16, 34);
+    // pockets with flaps + stitch seams
+    for (const x of [110, 300]) {
+      g.strokeStyle = "#3b3c33";
+      g.lineWidth = 4;
+      g.strokeRect(x, 290, 104, 110);
+      g.fillStyle = "#5f6152";
+      g.fillRect(x, 290, 104, 30);
+      g.strokeRect(x, 290, 104, 30);
+    }
+    g.strokeStyle = "rgba(40,40,34,0.6)";
+    g.lineWidth = 3;
+    g.setLineDash([8, 7]);
+    g.strokeRect(14, 14, 484, 484);
+    g.setLineDash([]);
   });
   track(jacketTex.tex);
-  const jacketMat = track(new THREE.MeshStandardMaterial({ map: jacketTex.tex, roughness: 0.95 }));
-  const jacket = new THREE.Group();
-  for (let i = 0; i < 3; i++) {
-    const slab = new THREE.Mesh(track(new THREE.BoxGeometry(0.4 - i * 0.01, 0.028, 0.32 - i * 0.01)), jacketMat);
-    slab.position.set(i * 0.006, 0.014 + i * 0.026, -i * 0.004);
-    slab.rotation.y = i * 0.03;
-    slab.castShadow = true;
-    slab.receiveShadow = true;
-    jacket.add(slab);
+  const jacketMat = track(new THREE.MeshStandardMaterial({ map: jacketTex.tex, roughness: 0.96 }));
+  const jgeo = track(new THREE.BoxGeometry(0.42, 0.09, 0.34, 24, 4, 20));
+  {
+    const pos = jgeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+      const ex = Math.abs(x) / 0.21;
+      const ez = Math.abs(z) / 0.17;
+      const edge = Math.max(ex, ez);
+      // pillowy: round the top edges down, bulge the middle, soft folds
+      if (y > 0) {
+        y = y * (1 - 0.75 * Math.pow(edge, 5)) + 0.012 * Math.sin(x * 40) * Math.cos(z * 33) + 0.01 * (1 - edge);
+      } else {
+        y = -0.045;
+      }
+      x *= 1 - 0.06 * Math.pow(Math.max(0, y + 0.045) / 0.09, 2);
+      z *= 1 - 0.06 * Math.pow(Math.max(0, y + 0.045) / 0.09, 2);
+      pos.setXYZ(i, x, y + 0.045, z);
+    }
+    jgeo.computeVertexNormals();
   }
+  const jacket = new THREE.Mesh(jgeo, jacketMat);
+  jacket.castShadow = true;
+  jacket.receiveShadow = true;
+  // a sleeve folded across the top
+  const sleeve = new THREE.Mesh(track(new THREE.CapsuleGeometry(0.035, 0.3, 6, 12)), jacketMat);
+  sleeve.rotation.z = Math.PI / 2;
+  sleeve.rotation.y = 0.18;
+  sleeve.scale.set(1, 1, 0.75);
+  sleeve.position.set(0.0, 0.1, 0.1);
+  sleeve.castShadow = true;
+  jacket.add(sleeve);
   jacket.position.set(tx + 0.27, TABLE_Y, tz + 0.02);
   jacket.rotation.y = -0.15;
   group.add(jacket);
