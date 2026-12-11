@@ -397,10 +397,10 @@ export function buildMile(): MaidenEnv {
   box(tol, 1.5, 2.6, 0.14, S("#3a2617", 0.75), 0, 1.3, -19.96);
   // the spike (iron pole) on the gable apex, with a crow
   const ironDark = new THREE.MeshStandardMaterial({ color: "#26272b", roughness: 0.5, metalness: 0.8 });
-  const spikePole = cyl(tol, 0.03, 0.05, 1.6, ironDark, 0, th + 2.5 + 0.0, -20.3, 8);
-  spikePole.position.y = th + 2.5 - 0.1 + 0.8 - 0.1;
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.25, 8), ironDark);
-  tip.position.set(0, th + 2.5 + 1.6 - 0.1, -20.3);
+  const apexY = th + 2.5;
+  cyl(tol, 0.045, 0.06, 2.3, ironDark, 0, apexY + 1.0, -20.3, 8);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.35, 8), ironDark);
+  tip.position.set(0, apexY + 2.3, -20.3);
   tol.add(tip);
   const crowMat = new THREE.MeshStandardMaterial({ color: "#121216", roughness: 0.55, metalness: 0.1 });
   const crow = new THREE.Group();
@@ -416,10 +416,10 @@ export function buildMile(): MaidenEnv {
   tail.rotation.z = 0.3;
   crow.add(body, head, beak, tail);
   const lump = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), crowMat);
-  lump.position.set(0, th + 2.5 + 0.75, -20.3);
+  lump.position.set(0, apexY + 1.55, -20.3);
   lump.castShadow = true;
   tol.add(lump);
-  crow.position.set(0.0, th + 2.5 + 1.12, -20.28);
+  crow.position.set(0.0, apexY + 1.93, -20.28);
   crow.rotation.y = -0.6;
   crow.scale.setScalar(1.8);
   crow.traverse((o) => ((o as THREE.Mesh).castShadow = true));
@@ -469,7 +469,7 @@ export function buildMile(): MaidenEnv {
     shards.push(s);
   }
   const hammer = new THREE.Group();
-  const hHead = box(hammer, 0.2, 0.09, 0.09, new THREE.MeshStandardMaterial({ color: "#b8bcc4", metalness: 0.85, roughness: 0.28, envMapIntensity: 1.5 }), 0, 0, 0);
+  const hHead = box(hammer, 0.2, 0.09, 0.09, new THREE.MeshStandardMaterial({ color: "#9aa0aa", metalness: 0.3, roughness: 0.4, envMapIntensity: 1.5 }), 0, 0, 0);
   hHead.castShadow = true;
   const handle = box(hammer, 0.04, 0.42, 0.04, S("#9a6b3c", 0.7), 0.0, 0.23, 0);
   handle.castShadow = true;
@@ -1021,12 +1021,12 @@ export function buildKirk(): MaidenEnv {
       const boomOn = d >= 0 && d < 34;
       boom.visible = boomOn;
       if (boomOn) {
-        const s = 1.5 + 9 * (1 - Math.exp(-d / 5));
+        const s = 1.2 + 6 * (1 - Math.exp(-d / 5));
         boom.scale.setScalar(s);
-        boomMat.opacity = Math.max(0, 1 - d / 34);
-        boomMat.emissiveIntensity = 9 * Math.max(0.1, 1 - d / 20);
+        boomMat.opacity = Math.max(0, 1 - d / 22);
+        boomMat.emissiveIntensity = 5 * Math.max(0.1, 1 - d / 14);
       }
-      boomLight.intensity = boomOn ? 260 * Math.exp(-d / 8) : 0;
+      boomLight.intensity = boomOn ? 110 * Math.exp(-d / 6) : 0;
       debris.forEach((b, i) => {
         if (d < 0 || d > 40) {
           b.visible = false;

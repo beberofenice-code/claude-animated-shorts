@@ -41,7 +41,7 @@ export const SHOTS: DirectorShot[] = [
   // MILE — the drop, the view, the spike
   { id: 23, a: 1366, b: 1420, scene: "mile", angleType: "low_dutch", posFrom: [-2.6, 0.85, 3.2], posTo: [-2.3, 0.95, 2.5], lookFrom: [0, 3.0, -4.5], lookTo: [0, 2.9, -4.5], fov: 42, dutchDeg: 7, shakeFrames: [1399], shakeAmp: 0.07, bokehStrength: 6, focusPoint: [0, 2.6, -4.5], label: "blade_drop" },
   { id: 24, a: 1420, b: 1471, scene: "mile", angleType: "wide_establish", posFrom: [0.3, 12.7, -19.2], posTo: [0.3, 12.4, -18.0], lookFrom: [0, 3.0, 8], lookTo: [0, 2.5, 8], fov: 46, dutchDeg: 0, bokehStrength: 0, label: "best_view_pov" },
-  { id: 25, a: 1471, b: 1568, scene: "mile", angleType: "low_dutch", posFrom: [1.6, 1.7, -10.5], posTo: [1.3, 2.0, -12.0], lookFrom: [0, 14.5, -20.3], lookTo: [0, 14.7, -20.3], fov: 30, dutchDeg: -5, bokehStrength: 0, label: "spike_18_months" },
+  { id: 25, a: 1471, b: 1568, scene: "mile", angleType: "low_dutch", posFrom: [1.6, 1.7, -10.5], posTo: [1.3, 2.0, -12.0], lookFrom: [0, 14.9, -20.3], lookTo: [0, 15.1, -20.3], fov: 30, dutchDeg: -5, bokehStrength: 0, label: "spike_18_months" },
   // EXPLANATION — spoon vs hammer
   { id: 26, a: 1568, b: 1648, scene: "mile", angleType: "closeup_reaction", posFrom: [-2.2, 1.5, 8.5], posTo: [-2.35, 1.45, 7.9], lookFrom: [-2.6, 1.25, 5.5], lookTo: [-2.6, 1.25, 5.5], fov: 38, dutchDeg: 2, bokehStrength: 11, focusPoint: [-2.6, 1.4, 5.3], label: "spoon_tap" },
   { id: 27, a: 1648, b: 1715, scene: "mile", angleType: "medium_action", posFrom: [-2.05, 1.35, 7.05], posTo: [-2.15, 1.28, 6.8], lookFrom: [-2.44, 1.1, 6.0], lookTo: [-2.44, 1.06, 6.0], fov: 38, dutchDeg: -3, shakeFrames: [1678], shakeAmp: 0.05, bokehStrength: 14, focusPoint: [-2.44, 1.0, 6.01], label: "hammer_crunch" },
