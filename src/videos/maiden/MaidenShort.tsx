@@ -25,6 +25,8 @@ const LIGHT2D: Record<SceneId, LightShading2D> = {
   kirk: { lightAngleDeg: -40, litColor: "#ffd49a", shadowColor: "#16224a", headShadeStrength: 0.34, torsoShadeStrength: 0.55, rimColor: "#ffae5a", rimStrength: 0.7, ambientTint: "#1c2c5a", ambientBlend: 0.14 },
 };
 
+const ENV_INTENSITY: Record<SceneId, number> = { mile: 0.35, halifax: 0.35, court: 0.45, kirk: 0.5 };
+
 const BLOOM: Record<SceneId, number> = { mile: 0.6, halifax: 0.55, court: 0.85, kirk: 0.95 };
 
 function castForScene(scene: SceneId): CastId[] {
@@ -47,16 +49,18 @@ const SceneAct: React.FC<{ scene: SceneId; shot: DirectorShot; frame: number }> 
     return { env, rigs };
   }, [scene]);
 
+  // Apply reflections/fog/background synchronously so frame 1 of every render pass matches the rest.
+  const envMap = useMemo(() => makeEnvMap(gl, bundle.env.envPreset), [gl, bundle]);
+  three.environment = envMap;
+  (three as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = ENV_INTENSITY[scene];
+  three.background = bundle.env.background;
+  three.fog = bundle.env.fog;
   useEffect(() => {
-    const envMap = makeEnvMap(gl, bundle.env.envPreset);
-    three.environment = envMap;
-    three.background = bundle.env.background;
-    three.fog = bundle.env.fog;
     return () => {
       envMap.dispose();
       bundle.rigs.forEach((r) => r.dispose());
     };
-  }, [gl, three, bundle]);
+  }, [envMap, bundle]);
 
   const cam = camera as THREE.PerspectiveCamera;
   const ce = evaluateShotCamera(shot, frame, FPS);
