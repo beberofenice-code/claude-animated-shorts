@@ -91,6 +91,27 @@ export function renderCharacterCanvas(
     drawLegChain(ctx, skel.leftLeg);
   }
 
+  if (app.legCasts) {
+    for (const leg of [skel.leftLeg, skel.rightLeg]) {
+      const k = leg.knee;
+      const a = leg.ankle;
+      const sx = k[0] + (a[0] - k[0]) * 0.08;
+      const sy = k[1] + (a[1] - k[1]) * 0.08;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.strokeStyle = M.OUTLINE_COLOR;
+      ctx.lineWidth = 44;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(a[0], a[1] + 6);
+      ctx.stroke();
+      ctx.strokeStyle = "#F6F3EC";
+      ctx.lineWidth = 44 - M.OUTLINE_W * 1.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   // 2. BACK ARMS (arms not reaching in front of torso)
   if (!skel.leftArm.inFront) drawArmChain(ctx, skel.leftArm, facing > 0);
   if (!skel.rightArm.inFront) drawArmChain(ctx, skel.rightArm, facing < 0);

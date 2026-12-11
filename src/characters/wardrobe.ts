@@ -316,6 +316,111 @@ export function drawOutfitDetails(
       break;
     }
 
+    case "flight_attendant": {
+      // 1970s airline cabin-crew jacket: white blouse V, knotted neck scarf, gold wings badge, two buttons
+      ctx.fillStyle = "#FAF8F4";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk;
+      ctx.beginPath();
+      ctx.moveTo(cx - 40, ty + 12);
+      ctx.lineTo(cx + 40, ty + 12);
+      ctx.lineTo(cx, ty + 112);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.moveTo(cx - 30, ty + 18);
+      ctx.quadraticCurveTo(cx, ty + 44, cx + 30, ty + 18);
+      ctx.lineTo(cx + 12, ty + 50);
+      ctx.lineTo(cx + 22, ty + 86);
+      ctx.lineTo(cx + 4, ty + 60);
+      ctx.lineTo(cx - 12, ty + 84);
+      ctx.lineTo(cx - 8, ty + 50);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = shadeHex(primary, 0.82);
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + s * 40, ty + 12);
+        ctx.lineTo(cx + s * 62, ty + 64);
+        ctx.lineTo(cx + s * 8, ty + 128);
+        ctx.lineTo(cx + s * 2, ty + 112);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Belt line
+      ctx.strokeStyle = secondary;
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.moveTo(tx - tw, ty + th - 70);
+      ctx.lineTo(tx + tw, ty + th - 70);
+      ctx.stroke();
+      ctx.fillStyle = "#E9C45A";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.4;
+      for (let i = 0; i < 2; i++) {
+        ctx.beginPath();
+        ctx.arc(cx, ty + 142 + i * 34, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Wings badge
+      ctx.beginPath();
+      ctx.moveTo(cx + 26, ty + 74);
+      ctx.quadraticCurveTo(cx + 42, ty + 64, cx + 58, ty + 70);
+      ctx.quadraticCurveTo(cx + 42, ty + 80, cx + 26, ty + 74);
+      ctx.fill();
+      ctx.stroke();
+      break;
+    }
+
+    case "winter_coat": {
+      // Heavy wool village coat with knitted scarf and wooden toggles
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk;
+      ctx.beginPath();
+      ctx.moveTo(cx, ty + 30);
+      ctx.lineTo(cx, ty + th);
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.roundRect(tx - tw / 2 - 4, ty + 4, tw + 8, 40, 16);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(cx - 34, ty + 30, 28, 86, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = shadeHex(accent, 0.7);
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx - 32, ty + 52 + i * 16);
+        ctx.lineTo(cx - 8, ty + 52 + i * 16);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#B88A52";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.6;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.roundRect(cx + 6, ty + 120 + i * 38, 22, 9, 4);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = secondary;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.roundRect(cx + s * 52 - 20, ty + th - 92, 40, 34, 5);
+        ctx.fill();
+        ctx.stroke();
+      }
+      break;
+    }
+
     case "patterned_robe": {
       // Layered diagonal surplice robe wrap with gold embroidered trim
       ctx.fillStyle = secondary;
@@ -508,6 +613,31 @@ export function drawHair2D(
     ctx.ellipse(hx, hy, rx, ry, 0, Math.PI * 1.03, Math.PI * 1.97);
     ctx.quadraticCurveTo(hx + 58, hy - ry * 0.22, hx + 26 * dir, hy - ry * 0.56);
     ctx.quadraticCurveTo(hx - 48, hy - ry * 0.24, hx - rx * 0.99, hy - ry * 0.1);
+    ctx.closePath();
+    fillWithShade();
+  } else if (hair === "bob") {
+    // 1970s rounded bouffant bob: full volume dome flaring to chin-length side curls
+    ctx.beginPath();
+    ctx.moveTo(hx - rx * 1.12, hy + ry * 0.62);
+    ctx.bezierCurveTo(hx - rx * 1.32, hy - ry * 0.2, hx - rx * 1.0, hy - ry * 1.34, hx, hy - ry * 1.3);
+    ctx.bezierCurveTo(hx + rx * 1.0, hy - ry * 1.34, hx + rx * 1.32, hy - ry * 0.2, hx + rx * 1.12, hy + ry * 0.62);
+    ctx.quadraticCurveTo(hx + rx * 0.98, hy + ry * 0.76, hx + rx * 0.84, hy + ry * 0.5);
+    ctx.quadraticCurveTo(hx + rx * 0.9, hy - ry * 0.1, hx + rx * 0.5, hy - ry * 0.42);
+    ctx.quadraticCurveTo(hx + dir * 10, hy - ry * 0.2, hx - rx * 0.5, hy - ry * 0.46);
+    ctx.quadraticCurveTo(hx - rx * 0.9, hy - ry * 0.1, hx - rx * 0.84, hy + ry * 0.5);
+    ctx.quadraticCurveTo(hx - rx * 0.98, hy + ry * 0.76, hx - rx * 1.12, hy + ry * 0.62);
+    ctx.closePath();
+    fillWithShade();
+  } else if (hair === "mop_top") {
+    // 1960s mop-top: rounded helmet with straight fringe over the brows
+    ctx.beginPath();
+    ctx.moveTo(hx - rx * 1.08, hy + ry * 0.2);
+    ctx.bezierCurveTo(hx - rx * 1.2, hy - ry * 0.9, hx - rx * 0.6, hy - ry * 1.3, hx, hy - ry * 1.28);
+    ctx.bezierCurveTo(hx + rx * 0.6, hy - ry * 1.3, hx + rx * 1.2, hy - ry * 0.9, hx + rx * 1.08, hy + ry * 0.2);
+    ctx.lineTo(hx + rx * 0.86, hy + ry * 0.12);
+    ctx.lineTo(hx + rx * 0.8, hy - ry * 0.3);
+    ctx.quadraticCurveTo(hx, hy - ry * 0.22, hx - rx * 0.8, hy - ry * 0.3);
+    ctx.lineTo(hx - rx * 0.86, hy + ry * 0.12);
     ctx.closePath();
     fillWithShade();
   } else if (hair === "bun") {
@@ -718,6 +848,68 @@ export function drawHat2D(
     ctx.lineTo(hx + 78, brimY - 2);
     ctx.quadraticCurveTo(hx, brimY + 12, hx - 78, brimY - 2);
     ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (hat === "pillbox_hat") {
+    // Small cabin-crew pillbox cap perched on the crown, tilted toward facing side
+    const px = hx + facing * 22 + 12;
+    const py = crownY - 10;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(-0.12);
+    ctx.fillStyle = makeGrad(-62, -44, 62, 12, baseCol);
+    ctx.beginPath();
+    ctx.roundRect(-62, -42, 124, 52, 14);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#E9C45A";
+    ctx.beginPath();
+    ctx.ellipse(0, -16, 13, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (hat === "head_bandage") {
+    // White gauze wrap around the skull with a small taped knot
+    ctx.fillStyle = "#F4F1EA";
+    ctx.beginPath();
+    ctx.ellipse(hx, hy - ry * 0.18, rx * 1.04, ry * 0.95, 0, Math.PI * 1.02, Math.PI * 1.98);
+    ctx.quadraticCurveTo(hx, hy - ry * 0.5, hx - rx * 1.02, hy - ry * 0.12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(150,140,128,0.7)";
+    ctx.lineWidth = 3;
+    for (const k of [0.45, 0.72]) {
+      ctx.beginPath();
+      ctx.ellipse(hx, hy - ry * 0.18, rx * 0.98, ry * k * 1.1, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#F4F1EA";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = OW * 0.7;
+    ctx.beginPath();
+    ctx.ellipse(hx + rx * 0.92, hy - ry * 0.4, 18, 26, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (hat === "fur_hat") {
+    // Fluffy winter fur hat with ear flaps
+    ctx.fillStyle = makeGrad(hx - 120, crownY - 70, hx + 120, crownY + 60, baseCol);
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.roundRect(hx + s * rx * 0.98 - 28, hy - ry * 0.5, 56, ry * 0.95, 24);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(hx - rx * 1.12, crownY + 64);
+    ctx.bezierCurveTo(hx - rx * 1.2, crownY - 70, hx + rx * 1.2, crownY - 70, hx + rx * 1.12, crownY + 64);
+    ctx.quadraticCurveTo(hx, crownY + 44, hx - rx * 1.12, crownY + 64);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = shadeHex(baseCol, 1.25);
+    ctx.beginPath();
+    ctx.roundRect(hx - rx * 1.16, crownY + 30, rx * 2.32, 42, 20);
     ctx.fill();
     ctx.stroke();
   } else if (hat === "conical_hat") {
@@ -964,6 +1156,82 @@ export function drawHeldProp2D(
     ctx.roundRect(-14, -14, 28, 34, 5);
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "egg") {
+    ctx.fillStyle = "#FBF4E6";
+    ctx.beginPath();
+    ctx.ellipse(0, -10, 26, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.beginPath();
+    ctx.ellipse(-9, -22, 6, 10, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (prop === "egg_broken") {
+    // Yolk splat dripping through the fingers + jagged shell halves
+    ctx.fillStyle = "#FFF8EC";
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 44, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#F7B524";
+    ctx.beginPath();
+    ctx.arc(4, 2, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-6, 20);
+    ctx.quadraticCurveTo(-2, 46, 4, 58);
+    ctx.quadraticCurveTo(10, 44, 8, 20);
+    ctx.fill();
+    ctx.fillStyle = "#FBF4E6";
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(s * 34, -6);
+      ctx.lineTo(s * 30, -34);
+      ctx.lineTo(s * 40, -26);
+      ctx.lineTo(s * 46, -40);
+      ctx.lineTo(s * 54, -8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (prop === "certificate") {
+    ctx.fillStyle = "#FBF6E4";
+    ctx.beginPath();
+    ctx.roundRect(-58, -44, 116, 84, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#B8933E";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-48, -34, 96, 64);
+    ctx.strokeStyle = "#7E8696";
+    ctx.lineWidth = 3.2;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-32, -16 + i * 13);
+      ctx.lineTo(32, -16 + i * 13);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#D23B3B";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(30, 26, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "serving_tray") {
+    ctx.fillStyle = "#C9CED6";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 62, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#FFF9EE";
+    for (const dx of [-26, 22]) {
+      ctx.beginPath();
+      ctx.roundRect(dx - 11, -30, 22, 28, [3, 3, 7, 7]);
+      ctx.fill();
+      ctx.stroke();
+    }
   } else if (prop === "gold_nugget") {
     ctx.fillStyle = "#F5C642";
     ctx.beginPath();

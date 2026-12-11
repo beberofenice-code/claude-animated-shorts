@@ -372,6 +372,15 @@ export function solveCharacterSkeleton(state: CharacterFrameState): SolvedSkelet
         rightGrip: secTarget,
       };
     }
+  } else if (upperPose === "arms_up_flail") {
+    // Both arms thrown up overhead (falling / shock), elbows bent outward, slight asymmetric flail
+    const fl = Math.sin(twoPi * phase) * 18;
+    const tgtL = rotatePoint([M.CX - 150 + fl, torsoTopY - 96 - fl * 0.5], hipCenter, leanRad);
+    const tgtR = rotatePoint([M.CX + 150 + fl, torsoTopY - 96 + fl * 0.5], hipCenter, leanRad);
+    const ikL = solveTwoBoneIK(shL, tgtL, armL1, armL2, -1);
+    const ikR = solveTwoBoneIK(shR, tgtR, armL1, armL2, 1);
+    leftArm = { shoulder: ikL.root, elbow: ikL.mid, wrist: ikL.end, inFront: false };
+    rightArm = { shoulder: ikR.root, elbow: ikR.mid, wrist: ikR.end, inFront: false };
   } else if (upperPose === "walk_stride") {
     const sw = Math.sin(twoPi * phase);
     const dir = facing !== 0 ? facing : 1;

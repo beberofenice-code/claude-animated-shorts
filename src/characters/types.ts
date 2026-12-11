@@ -9,7 +9,9 @@ export type OutfitKind =
   | "hospital_gown"
   | "patterned_robe"
   | "armor_tunic"
-  | "mechanic_jacket";
+  | "mechanic_jacket"
+  | "flight_attendant"
+  | "winter_coat";
 
 export type HatKind =
   | "none"
@@ -17,9 +19,12 @@ export type HatKind =
   | "top_hat"
   | "captain_cap"
   | "wide_brim_hat"
-  | "conical_hat";
+  | "conical_hat"
+  | "pillbox_hat"
+  | "head_bandage"
+  | "fur_hat";
 
-export type HairKind = "none" | "dome_short" | "swept_tuft" | "parted" | "bun";
+export type HairKind = "none" | "dome_short" | "swept_tuft" | "parted" | "bun" | "bob" | "mop_top";
 
 export type EyewearKind = "none" | "forehead_sunglasses" | "round_glasses";
 
@@ -48,7 +53,8 @@ export type PoseName =
   | "two_hand_hold_prop"
   | "point_or_present"
   | "sitting_bent_knees"
-  | "walk_stride";
+  | "walk_stride"
+  | "arms_up_flail";
 
 export type HeldPropKind =
   | "none"
@@ -57,7 +63,11 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "egg"
+  | "egg_broken"
+  | "certificate"
+  | "serving_tray";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */
@@ -95,6 +105,8 @@ export interface CharacterAppearance {
   facialHair?: FacialHairKind;
   facialHairColor?: string;
   headColor?: string;
+  /** Draw white plaster casts over both shins (hospital scenes). */
+  legCasts?: boolean;
   /** World standing height in meters (feet to crown, excluding tall hats). Default 1.78m. */
   heightMeters?: number;
 }
