@@ -10,18 +10,18 @@ Facts (Wikipedia "Christopher Thomas Knight"; National Geographic 2017 "Why the 
 (Spoke to another person only once in 27 years: said "Hi" to a hiker in the 1990s.)
 (Seven months in jail; said jail was harder on him than isolation.)
 
-This man broke into the same lake cabins a thousand times, and nobody saw him for twenty-seven years.
-It's 1986. Chris Knight, twenty years old, drives into the Maine woods until the gas runs out, then keeps walking.
-He hides a camp between giant boulders, less than a mile from the cabins.
+This man robbed the same lake cabins a thousand times, and nobody saw him for twenty-seven years.
+It's 1986. Chris Knight, twenty, drives into the Maine woods until the gas runs out, then keeps walking.
+He hides a camp between giant boulders, under a mile from the cabins.
 At night, he slips in for food and propane.
 No wood fires. Smoke gives you away.
-Before the snow comes, he stockpiles everything, so he never leaves a footprint.
-On freezing nights, he just paces until he's warm.
-Then, in 2013, a game warden hides motion sensors in a camp kitchen.
+Before snow, he stockpiles everything, so he never leaves a footprint.
+On freezing nights, he paces until he's warm.
+In 2013, a game warden hides motion sensors in a camp kitchen.
 One thirty a.m. They go off.
 Luckily, he'd never left a footprint.
 Unluckily, motion sensors don't need one.
-He gets seven months in jail, and says it's harder than the woods.
-In twenty-seven years, he spoke to another person exactly once.
-A hiker passed him on a trail. He said, "Hi."
+Seven months in jail. He says it's harder than the woods.
+In twenty-seven years, he spoke to someone exactly once.
+A hiker on a trail. He said, "Hi."
 The hiker barely looked up.
