@@ -11,3 +11,5 @@ render_tmp/
 tmp_renders/
 *.tmp.png
 *.tmp.jpg
+shorts/*/audio/stem_*.wav
+shorts/*/audio/__pycache__/
