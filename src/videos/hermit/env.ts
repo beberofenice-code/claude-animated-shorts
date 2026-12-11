@@ -451,7 +451,7 @@ export function buildHermitEnvironment(scene: HermitScene): HermitEnv {
       ? speckPBR(5, "#e6edf5", ["#cfd9e6", "#ffffff", "#bfcadb"], 3000, 10, 0.9, 150)
       : scene === "road"
       ? speckPBR(6, "#6b5a3e", ["#3d2f1e", "#8a7350", "#57643a", "#a0825a"], 9000, 10, 1.8)
-      : speckPBR(7, "#4f5a34", ["#7a5a34", "#3a4426", "#8c6a3e", "#66753d", "#2f2a1c"], 12000, 10, 1.8);
+      : speckPBR(7, "#56603a", ["#6a6238", "#4a5530", "#76673f", "#5e6c3a"], 6000, 10, 1.4);
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220, 60, 60), pbrMat(groundSet, { roughness: winter ? 0.8 : 1 }));
     const gp = ground.geometry.attributes.position;
     for (let v = 0; v < gp.count; v++) {
@@ -483,6 +483,7 @@ export function buildHermitEnvironment(scene: HermitScene): HermitEnv {
       const x = (r() - 0.5) * 110,
         z = (r() - 0.5) * 110;
       if (Math.hypot(x, z) < clearR) continue;
+      if (z > 0 && z < 18 && Math.abs(x) < 7) continue; // sight-line corridor: never between a camera and the action
       if (scene === "lake" && z < -3) continue; // lake region
       if (scene === "road" && Math.abs(x) < 3.2) continue; // dirt road
       if (scene === "trail" && Math.abs(x - Math.sin(z * 0.15) * 1.2) < 1.6) continue; // trail
@@ -569,6 +570,44 @@ export function buildHermitEnvironment(scene: HermitScene): HermitEnv {
       }
     }
 
+    if (scene === "trail") {
+      // winding dirt hiking trail ribbon (x = sin(z * 0.15) * 1.2)
+      const segs = 120,
+        z0 = -60,
+        z1 = 20,
+        half = 0.6;
+      const pos: number[] = [];
+      const uv: number[] = [];
+      const idx: number[] = [];
+      for (let i = 0; i <= segs; i++) {
+        const z = z0 + ((z1 - z0) * i) / segs;
+        const x = Math.sin(z * 0.15) * 1.2;
+        pos.push(x - half, 0.02, z, x + half, 0.02, z);
+        uv.push(0, i * 0.25, 1, i * 0.25);
+        if (i < segs) {
+          const k = i * 2;
+          idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+        }
+      }
+      const tg = new THREE.BufferGeometry();
+      tg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      tg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      tg.setIndex(idx);
+      tg.computeVertexNormals();
+      const tset = speckPBR(15, "#8a7354", ["#6b5a40", "#a08b68", "#5a4a36"], 6000, 1, 1.8);
+      const trailMesh = new THREE.Mesh(tg, pbrMat(tset));
+      trailMesh.receiveShadow = true;
+      group.add(trailMesh);
+      // edge stones
+      for (let i = 0; i < 40; i++) {
+        const z = -30 + i * 1.3 + r() * 0.5;
+        const side = i % 2 ? 1 : -1;
+        const st = boulder(r, rockMat, 0.12 + r() * 0.12);
+        st.position.set(Math.sin(z * 0.15) * 1.2 + side * (0.7 + r() * 0.2), 0.03, z);
+        group.add(st);
+      }
+    }
+
     if (scene === "lake") {
       // lake + row of summer cabins along the shore, warm windows glowing (HDR)
       const water = new THREE.Mesh(
@@ -596,7 +635,7 @@ export function buildHermitEnvironment(scene: HermitScene): HermitEnv {
         c.position.set(x, 0, z);
         c.rotation.y = ry; // porches face the forest path (+z); lake glints behind
         group.add(c);
-        const pl = new THREE.PointLight("#ffb46a", 6, 9, 1.8);
+        const pl = new THREE.PointLight("#ffb46a", 16, 12, 1.6);
         pl.position.set(x, 1.6, z + 2.6);
         group.add(pl);
       }
@@ -653,13 +692,13 @@ export function buildHermitEnvironment(scene: HermitScene): HermitEnv {
 
   if (scene === "lake") {
     group.add(sky("#071022", "#13284a", "#2c4466", new THREE.Vector3(-0.26, 0.3, -0.92), "#8fa8d0"));
-    addSun("#9db8ff", 1.6, new THREE.Vector3(-6, 9, -10), 12);
-    group.add(new THREE.HemisphereLight("#3a5a8c", "#1c2218", 0.9));
+    addSun("#9db8ff", 2.2, new THREE.Vector3(-6, 9, -10), 12);
+    group.add(new THREE.HemisphereLight("#4a6aa0", "#2a2c22", 1.7));
   } else if (scene === "road") {
     const sd = new THREE.Vector3(-0.2, 0.12, -1);
     group.add(sky("#6d8fc8", "#f0a76c", "#ffd08a", sd, "#ffcf9e"));
     addSun("#ffb36b", 3.4, new THREE.Vector3(-3, 3.2, -14), 10);
-    group.add(new THREE.HemisphereLight("#8aa0d6", "#5a4430", 1.1));
+    group.add(new THREE.HemisphereLight("#9ab0e0", "#6a5038", 1.7));
   } else if (scene === "camp" || scene === "trail") {
     group.add(sky("#3e7fd2", "#7fb0e4", "#b8d0ec", new THREE.Vector3(0.5, 0.75, 0.4), "#fff2d8"));
     addSun("#fff0d6", 3.0, new THREE.Vector3(7, 11, 6), 10);

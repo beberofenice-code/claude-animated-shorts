@@ -68,6 +68,16 @@ def sfx_thump(r):
     return fades(body * 0.86 + snap, 0.002, 0.07)
 
 
+def sfx_alarm(r, beeps=6, period=0.26):
+    """Electronic motion-sensor alarm: square-ish 2.4 kHz beeps."""
+    dur = beeps * period
+    t = tt(dur)
+    tone = np.tanh(3.0 * np.sin(TAU * 2400.0 * t)) * 0.5 + np.sin(TAU * 1200.0 * t) * 0.2
+    gate = ((t % period) < period * 0.55).astype(float)
+    gate = lp(gate, 400, 1)
+    return fades(tone * gate * 0.32, 0.002, 0.05)
+
+
 def render_sfx(tl):
     r = rng(901)
     dur = float(tl["duration_s"])
@@ -100,7 +110,9 @@ def render_sfx(tl):
     for idx, (name, frame) in enumerate(sorted(ev.items(), key=lambda kv: kv[1])):
         t_s = frame / fps
         up = name.upper()
-        if "FOOTSTEP" in up or "STEP" in up:
+        if "ALARM_BEEPS" in up or up.endswith("_BEEPS"):
+            add(sfx_alarm(r), t_s, name.lower(), 0.6, 0.1, 0.2)
+        elif "FOOTSTEP" in up or "STEP" in up:
             add(sfx_footstep(r), t_s, name.lower(), 0.72, -0.12 if idx % 2 else 0.12, 0.16)
         elif "GOLD" in up or "SPARKLE" in up or "COIN" in up:
             add(sfx_prop_clink(r, "gold"), t_s, name.lower(), 0.65, 0.15, 0.36)
