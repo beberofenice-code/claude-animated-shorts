@@ -9,7 +9,8 @@ export type OutfitKind =
   | "hospital_gown"
   | "patterned_robe"
   | "armor_tunic"
-  | "mechanic_jacket";
+  | "mechanic_jacket"
+  | "doublet";
 
 export type HatKind =
   | "none"
@@ -17,7 +18,9 @@ export type HatKind =
   | "top_hat"
   | "captain_cap"
   | "wide_brim_hat"
-  | "conical_hat";
+  | "conical_hat"
+  | "crown"
+  | "tudor_bonnet";
 
 export type HairKind = "none" | "dome_short" | "swept_tuft" | "parted" | "bun";
 
@@ -57,7 +60,10 @@ export type HeldPropKind =
   | "rod"
   | "wrench"
   | "lantern_mini"
-  | "gold_nugget";
+  | "gold_nugget"
+  | "spoon"
+  | "scroll"
+  | "book";
 
 export interface LightShading2D {
   /** Canvas-space angle in degrees that key light comes FROM (0 = right, -90 = top, -140 = top-left, 180 = left). */
@@ -95,6 +101,8 @@ export interface CharacterAppearance {
   facialHair?: FacialHairKind;
   facialHairColor?: string;
   headColor?: string;
+  /** White pleated ruff collar drawn around the top of the torso (16th-century look). */
+  ruff?: boolean;
   /** World standing height in meters (feet to crown, excluding tall hats). Default 1.78m. */
   heightMeters?: number;
 }

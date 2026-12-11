@@ -316,6 +316,44 @@ export function drawOutfitDetails(
       break;
     }
 
+    case "doublet": {
+      // 16th-century padded doublet: centre button placket, quilted diagonal padding, peplum waist band
+      ctx.strokeStyle = shadeHex(primary, 0.62);
+      ctx.lineWidth = 3;
+      for (let k = -6; k <= 6; k++) {
+        ctx.beginPath();
+        ctx.moveTo(tx - tw + k * 34, ty);
+        ctx.lineTo(tx + k * 34, ty + th);
+        ctx.stroke();
+      }
+      ctx.fillStyle = secondary;
+      ctx.fillRect(cx - 13, ty, 26, th);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = thinInk;
+      ctx.beginPath();
+      ctx.moveTo(cx - 13, ty);
+      ctx.lineTo(cx - 13, ty + th);
+      ctx.moveTo(cx + 13, ty);
+      ctx.lineTo(cx + 13, ty + th);
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(cx, ty + 42 + i * 28, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      const by = ty + th - 70;
+      ctx.fillStyle = secondary;
+      ctx.fillRect(tx - tw, by, tw * 2, 22);
+      ctx.beginPath();
+      ctx.moveTo(tx - tw, by);
+      ctx.lineTo(tx + tw, by);
+      ctx.moveTo(tx - tw, by + 22);
+      ctx.lineTo(tx + tw, by + 22);
+      ctx.stroke();
+      break;
+    }
     case "patterned_robe": {
       // Layered diagonal surplice robe wrap with gold embroidered trim
       ctx.fillStyle = secondary;
@@ -741,6 +779,64 @@ export function drawHat2D(
       ctx.lineTo(hx + s * 170, brimY + 12);
       ctx.stroke();
     }
+  } else if (hat === "crown") {
+    // Small gold royal crown with five points and red jewels
+    const baseY = crownY + 30;
+    ctx.fillStyle = makeGrad(hx - 90, crownY - 70, hx + 90, baseY, baseCol);
+    ctx.beginPath();
+    ctx.moveTo(hx - 86, baseY);
+    ctx.lineTo(hx - 92, crownY - 46);
+    ctx.lineTo(hx - 55, crownY - 8);
+    ctx.lineTo(hx - 30, crownY - 66);
+    ctx.lineTo(hx, crownY - 18);
+    ctx.lineTo(hx + 30, crownY - 66);
+    ctx.lineTo(hx + 55, crownY - 8);
+    ctx.lineTo(hx + 92, crownY - 46);
+    ctx.lineTo(hx + 86, baseY);
+    ctx.quadraticCurveTo(hx, baseY + 16, hx - 86, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.lineWidth = OW * 0.5;
+    for (const [dx, col] of [[-48, "#C8283A"], [0, "#2D6BC8"], [48, "#C8283A"]] as Array<[number, string]>) {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(hx + dx, baseY - 14, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    for (const dx of [-92, -30, 30, 92]) {
+      ctx.fillStyle = "#FFF4C0";
+      ctx.beginPath();
+      ctx.arc(hx + dx, crownY - (Math.abs(dx) > 60 ? 50 : 70), 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (hat === "tudor_bonnet") {
+    // Flat soft Tudor bonnet: wide pancake brim tilted over one side, small feather
+    const brimY = crownY + 34;
+    ctx.fillStyle = makeGrad(hx - 150, crownY - 40, hx + 150, brimY, baseCol);
+    ctx.beginPath();
+    ctx.ellipse(hx + 10, brimY - 6, 150, 34, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(hx + 6, brimY - 26, 98, 34, -0.08, Math.PI, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#F2EEE4";
+    ctx.beginPath();
+    ctx.moveTo(hx + 70, brimY - 30);
+    ctx.quadraticCurveTo(hx + 150, brimY - 110, hx + 190, brimY - 70);
+    ctx.quadraticCurveTo(hx + 140, brimY - 60, hx + 84, brimY - 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#E4B94A";
+    ctx.beginPath();
+    ctx.arc(hx + 76, brimY - 24, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   }
 
   ctx.restore();
@@ -976,6 +1072,67 @@ export function drawHeldProp2D(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "spoon") {
+    ctx.fillStyle = "#C9CFD8";
+    ctx.beginPath();
+    ctx.roundRect(-5, -10, 10, 80, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -30, 16, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "scroll") {
+    ctx.fillStyle = "#F1E3BE";
+    ctx.beginPath();
+    ctx.roundRect(-44, -40, 88, 80, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#D9C28E";
+    for (const yy of [-40, 40]) {
+      ctx.beginPath();
+      ctx.roundRect(-52, yy - 9, 104, 18, 9);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#8A7350";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-30, -18 + i * 13);
+      ctx.lineTo(30 - (i % 2) * 14, -18 + i * 13);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#B22A2A";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = OW * 0.45;
+    ctx.beginPath();
+    ctx.arc(18, 30, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "book") {
+    ctx.fillStyle = "#5A2A1E";
+    ctx.beginPath();
+    ctx.roundRect(-58, -40, 116, 80, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#F4E9CF";
+    ctx.lineWidth = OW * 0.45;
+    ctx.beginPath();
+    ctx.roundRect(-52, -34, 50, 68, 3);
+    ctx.roundRect(2, -34, 50, 68, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#7D6A52";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i++) {
+      for (const x0 of [-44, 10]) {
+        ctx.beginPath();
+        ctx.moveTo(x0, -20 + i * 13);
+        ctx.lineTo(x0 + 34, -20 + i * 13);
+        ctx.stroke();
+      }
+    }
   }
 
   ctx.restore();

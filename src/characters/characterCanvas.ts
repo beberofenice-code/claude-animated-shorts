@@ -165,6 +165,39 @@ export function renderCharacterCanvas(
 
   ctx.restore();
 
+  // 3b. OPTIONAL RUFF COLLAR (pleated white disc where the chin meets the torso)
+  if (app.ruff) {
+    const rcx = skel.headCenter[0];
+    const rcy = skel.torsoTopY + 8;
+    ctx.save();
+    ctx.fillStyle = "#F7F4EC";
+    ctx.strokeStyle = M.OUTLINE_COLOR;
+    ctx.lineWidth = M.OUTLINE_W * 0.8;
+    ctx.beginPath();
+    const n = 22;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const r = i % 2 === 0 ? 1.0 : 0.86;
+      const x = rcx + Math.cos(a) * 124 * r;
+      const y = rcy + Math.sin(a) * 34 * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(40,40,50,0.45)";
+    for (let i = 0; i < n; i += 2) {
+      const a = (i / n) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(rcx + Math.cos(a) * 40, rcy + Math.sin(a) * 11);
+      ctx.lineTo(rcx + Math.cos(a) * 118, rcy + Math.sin(a) * 32);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // 4. HEAD (1.12:1 wide white oval, zero neck, rotated around chinPivot)
   const totalHeadAngle = skel.torsoLeanRad + skel.headTiltRad;
   const hx = skel.headCenter[0];
