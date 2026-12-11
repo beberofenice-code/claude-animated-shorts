@@ -2,7 +2,7 @@
 - Duration: 70.000 s (3360000 samples @ 48000 Hz stereo 24-bit)
 - Integrated Loudness: -14.13 LUFS (target -14.0 LUFS)
 - LRA: 2.72 LU | True Peak: -1.70 dBTP | Max Limiter GR: -5.93 dB
-- Stems: voice=-14.35 LUFS, music=-24.83 LUFS, sfx=-26.77 LUFS
+- Stems: voice=-14.35 LUFS, music=-24.83 LUFS, sfx=-26.71 LUFS
 
 ## Music Sections
 - `hook`  0.00s -  5.17s (target -10.0 LU rel voice, gain -13.5 dB)
@@ -70,8 +70,8 @@
 - `t=45.453s` (f1364) cut_23 (gain=0.50, pan=+0.20)
 - `t=45.533s` (f1366) bed_street_45.5 (gain=0.50, pan=+0.00)
 - `t=46.533s` (f1396) blade_drop_morton (gain=0.70, pan=+0.00)
-- `t=46.633s` (f1399) blade_thud_morton (gain=1.00, pan=+0.00)
-- `t=46.700s` (f1401) crowd_gasp (gain=0.70, pan=+0.00)
+- `t=46.767s` (f1403) blade_thud_morton (gain=1.00, pan=+0.00)
+- `t=46.800s` (f1404) crowd_gasp (gain=0.70, pan=+0.00)
 - `t=47.333s` (f1420) wind_high (gain=0.60, pan=+0.00)
 - `t=48.953s` (f1469) cut_25 (gain=0.30, pan=+0.20)
 - `t=50.000s` (f1500) crow (gain=0.60, pan=+0.20)

@@ -39,7 +39,7 @@ export const SHOTS: DirectorShot[] = [
   { id: 21, a: 1211, b: 1290, scene: "court", angleType: "two_shot", posFrom: [-0.7, 1.75, 2.5], posTo: [-0.35, 1.7, 1.9], lookFrom: [2.6, 1.45, -1.2], lookTo: [2.6, 1.5, -1.2], fov: 40, dutchDeg: 2, shakeFrames: [1290 - 2], bokehStrength: 9, focusPoint: [2.0, 1.5, -1.0], label: "sentenced_to_hang" },
   { id: 22, a: 1290, b: 1366, scene: "court", angleType: "closeup_reaction", posFrom: [0.55, 1.6, -3.3], posTo: [0.4, 1.6, -3.8], lookFrom: [0, 1.55, -5.3], lookTo: [0, 1.55, -5.3], fov: 36, dutchDeg: -3, bokehStrength: 13, focusPoint: [0, 1.6, -5.25], label: "king_upgrades" },
   // MILE — the drop, the view, the spike
-  { id: 23, a: 1366, b: 1420, scene: "mile", angleType: "low_dutch", posFrom: [-2.6, 0.85, 3.2], posTo: [-2.3, 0.95, 2.5], lookFrom: [0, 3.0, -4.5], lookTo: [0, 2.9, -4.5], fov: 42, dutchDeg: 7, shakeFrames: [1399], shakeAmp: 0.07, bokehStrength: 6, focusPoint: [0, 2.6, -4.5], label: "blade_drop" },
+  { id: 23, a: 1366, b: 1420, scene: "mile", angleType: "low_dutch", posFrom: [-2.6, 0.85, 3.2], posTo: [-2.3, 0.95, 2.5], lookFrom: [0, 3.0, -4.5], lookTo: [0, 2.9, -4.5], fov: 42, dutchDeg: 7, shakeFrames: [1403], shakeAmp: 0.07, bokehStrength: 6, focusPoint: [0, 2.6, -4.5], label: "blade_drop" },
   { id: 24, a: 1420, b: 1471, scene: "mile", angleType: "wide_establish", posFrom: [0.3, 12.7, -19.2], posTo: [0.3, 12.4, -18.0], lookFrom: [0, 3.0, 8], lookTo: [0, 2.5, 8], fov: 46, dutchDeg: 0, bokehStrength: 0, label: "best_view_pov" },
   { id: 25, a: 1471, b: 1568, scene: "mile", angleType: "low_dutch", posFrom: [1.6, 1.7, -10.5], posTo: [1.3, 2.0, -12.0], lookFrom: [0, 14.9, -20.3], lookTo: [0, 15.1, -20.3], fov: 30, dutchDeg: -5, bokehStrength: 0, label: "spike_18_months" },
   // EXPLANATION — spoon vs hammer
@@ -89,8 +89,8 @@ export const SFX_EVENTS: Record<string, number> = {
   GAVEL: 1288,
   KING_TRUMPET: 1340,
   BLADE_DROP_MORTON: 1396,
-  BLADE_THUD_MORTON: 1399,
-  CROWD_GASP: 1401,
+  BLADE_THUD_MORTON: 1403,
+  CROWD_GASP: 1404,
   WIND_HIGH: 1420,
   CROW_CAW: 1500,
   SEASONS_WHOOSH: 1531,
@@ -196,14 +196,14 @@ export const CAST: Record<number, Placement[]> = {
   ],
   9: [
     { who: "guard_a", pos: [-0.9, 1.2, 0.7], pose: "hand_on_hip", expr: "deadpan_half_lid", facing: 1, gesture: -1, beats: [{ f: 520, expr: "surprised_wide", tilt: 14 }] },
-    { who: "lacy", pos: [0.45, 1.2, 0.55], pose: "idle_relaxed", expr: "worried_grimace", facing: -1, lean: 6, beats: [{ f: 500, expr: "surprised_wide", lean: -14, tilt: -16 }, { f: 526, expr: "starry_excited_grin", lean: 10, tilt: 10 }] },
+    { who: "lacy", pos: [0.95, 1.2, 0.6], pose: "idle_relaxed", expr: "worried_grimace", facing: -1, lean: 6, beats: [{ f: 500, expr: "surprised_wide", lean: -14, tilt: -16 }, { f: 526, expr: "starry_excited_grin", lean: 10, tilt: 10 }] },
   ],
   10: [
     { who: "lacy", pos: [0.4, 0, 6.9], to: [0.0, 0, 11.0], pose: "walk_stride", expr: "starry_excited_grin", facing: 1, cadence: 2.6, lean: 10 },
     { who: "guard_a", pos: [0.8, 0, 3.6], to: [0.6, 0, 5.4], pose: "walk_stride", expr: "angry_furrow", facing: 1, cadence: 2.2, lean: 8 },
   ],
   11: [
-    { who: "lacy", pos: [0.3, 0, 11.3], pose: "hand_on_hip", expr: "happy_mustache_laugh", facing: 1, gesture: 1, tilt: 12, beats: [{ f: 640, expr: "starry_excited_grin", tilt: -12 }] },
+    { who: "lacy", pos: [0.3, 0, 11.3], pose: "hand_on_hip", expr: "starry_excited_grin", facing: 1, gesture: 1, tilt: 12, beats: [{ f: 640, expr: "warm_smile", tilt: -12 }] },
     { who: "guard_a", pos: [-1.3, 0, 7.1], pose: "point_or_present", expr: "angry_furrow", facing: 1, gesture: 1, lean: 6 },
     { who: "guard_b", pos: [-2.4, 0, 6.6], pose: "hand_on_hip", expr: "angry_furrow", facing: 1, gesture: -1 },
   ],
@@ -238,11 +238,11 @@ export const CAST: Record<number, Placement[]> = {
     { who: "morton", pos: [1.3, 0, -0.5], pose: "idle_relaxed", expr: "worried_grimace", facing: 1, lookX: 0.6, beats: [{ f: 1290, expr: "surprised_wide", tilt: -14, lean: -8 }] },
     { who: "guard_a", pos: [0.3, 0, -1.6], pose: "two_hand_hold_prop", prop: "rod", expr: "deadpan_half_lid", facing: 1 },
   ],
-  22: [{ who: "king", pos: KING_SEAT, pose: "sitting_bent_knees", upper: "point_or_present", expr: "skeptical_smirk", anchor: "seat", facing: 1, gesture: 1, beats: [{ f: 1337, expr: "starry_excited_grin", tilt: 14, lean: 6 }, { f: 1362, expr: "happy_mustache_laugh", tilt: -12 }] }],
+  22: [{ who: "king", pos: KING_SEAT, pose: "sitting_bent_knees", upper: "point_or_present", expr: "skeptical_smirk", anchor: "seat", facing: 1, gesture: 1, beats: [{ f: 1337, expr: "starry_excited_grin", tilt: 14, lean: 6 }, { f: 1362, expr: "starry_excited_grin", tilt: -12 }] }],
   23: [
-    { who: "town_a", pos: [-3.6, 0, 0.4], pose: "idle_relaxed", expr: "worried_grimace", facing: 1, lookY: -0.6, beats: [{ f: 1399, expr: "surprised_wide", tilt: 14, lean: -8 }] },
-    { who: "town_b", pos: [2.2, 0, 0.2], pose: "hand_on_hip", expr: "deadpan_half_lid", facing: -1, lookY: -0.6, beats: [{ f: 1400, expr: "surprised_wide", tilt: -12 }] },
-    { who: "town_d", pos: [-3.3, 0, -0.6], pose: "idle_relaxed", expr: "worried_grimace", facing: 1, lookY: -0.5, beats: [{ f: 1401, expr: "surprised_wide", tilt: 12 }] },
+    { who: "town_a", pos: [-3.6, 0, 0.4], pose: "idle_relaxed", expr: "worried_grimace", facing: 1, lookY: -0.6, beats: [{ f: 1403, expr: "surprised_wide", tilt: 14, lean: -8 }] },
+    { who: "town_b", pos: [2.2, 0, 0.2], pose: "hand_on_hip", expr: "deadpan_half_lid", facing: -1, lookY: -0.6, beats: [{ f: 1404, expr: "surprised_wide", tilt: -12 }] },
+    { who: "town_d", pos: [-3.3, 0, -0.6], pose: "idle_relaxed", expr: "worried_grimace", facing: 1, lookY: -0.5, beats: [{ f: 1405, expr: "surprised_wide", tilt: 12 }] },
   ],
   24: [
     { who: "town_a", pos: [-1.6, 0, 2.6], pose: "idle_relaxed", expr: "worried_grimace", facing: 1 },

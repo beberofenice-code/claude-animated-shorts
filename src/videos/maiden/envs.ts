@@ -983,7 +983,7 @@ export function buildKirk(): MaidenEnv {
   const drape = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.02, 0.95), sheetMat);
   drape.position.y = 0.02;
   sheet.add(drape);
-  const slipper = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), S("#6a2a2a", 0.8));
+  const slipper = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), S("#3a3550", 0.8));
   slipper.scale.set(1.6, 0.7, 0.9);
   slipper.position.set(1.0, 0.07, 0.12);
   sheet.add(slipper);

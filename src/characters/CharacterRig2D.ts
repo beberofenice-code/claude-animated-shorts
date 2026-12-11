@@ -98,7 +98,11 @@ export class CharacterRig2D {
 
     // Light-aligned invisible shadow proxy: writes nothing to main color/depth buffers,
     // but casts a full-width anatomically accurate 3D shadow in Three.js shadow passes!
+    // Shadow proxy needs the card texture + alphaTest too: three.js takes the alpha cutout for the
+    // shadow depth pass from the mesh's own material, so without them the shadow is a solid rectangle.
     const proxyMat = new THREE.MeshBasicMaterial({
+      map: this.texture,
+      alphaTest: 0.42,
       colorWrite: false,
       depthWrite: false,
       side: THREE.DoubleSide,
