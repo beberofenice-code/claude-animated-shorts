@@ -16,12 +16,12 @@
     "width": 720,
     "height": 1280,
     "aspect_ratio": "9:16",
-    "duration_s": 50.0,
-    "duration_range_s": [47.0, 53.0],
-    "spoken_words_range": [125, 145],
+    "duration_s": 70.0,
+    "duration_range_s": [67.0, 73.0],
+    "spoken_words_range": [175, 205],
     "fps": 30,
     "cfr": true,
-    "total_frames": 1500,
+    "total_frames": 2100,
     "codec": "libx264",
     "crf": 16,
     "pixel_format": "yuv420p"
@@ -46,7 +46,7 @@
   },
   "camera_director": {
     "cut_duration_s": [1.5, 3.5],
-    "shots_per_50s": [15, 22],
+    "shots_per_70s": [22, 32],
     "dutch_angle_deg": [3, 8],
     "forbid_consecutive_identical_angles": true,
     "canonical_angles": [

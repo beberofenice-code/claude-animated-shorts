@@ -3,11 +3,11 @@
   "width": 720,
   "height": 1280,
   "fps": 30,
-  "duration_s": 50.0,
-  "total_frames": 1500,
+  "duration_s": 70.0,
+  "total_frames": 2100,
   "cfr": true,
   "target_lufs": -14.0,
   "true_peak_dbtp": -1.2,
-  "shots_per_50s": [15, 22],
+  "shots_per_70s": [22, 32],
   "cut_duration_s": [1.5, 3.5]
 }

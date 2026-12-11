@@ -1,16 +1,16 @@
 ---
 name: cartoon-3d-short
-description: Make a 50s (1,500 frames @ 30fps CFR) vertical 720x1280 animated story short in Three.js + Remotion with 100% visual accuracy to the "2D minimalist outlined characters inside detailed, realistically lit 3D worlds" style (high-DPI 2D canvas character rigs with 1.12:1 white oval heads, thick #141418 outlines, zero-neck pill torsos, 2-bone IK/FK articulated stick limbs, small round black ball hands, L-bend feet, rapid expression & A/E/O/M phoneme swaps, detailed PBR 3D rooms/vehicles/mines with ZERO world outlines, real 3D character shadows, Thin-Lens Bokeh DOF, selective HDR Bloom, ACES Filmic tone mapping, fast 1.5-3.5s camera cuts, -14 LUFS audio + SFX, and centered 1-2 word bold outlined captions). Use when the user asks for a cartoon 3D short, history/science/folklore animated short, or says "use the cartoon short skill".
+description: Make a 70s (1:10, 2,100 frames @ 30fps CFR) vertical 720x1280 animated story short in Three.js + Remotion with 100% visual accuracy to the "2D minimalist outlined characters inside detailed, realistically lit 3D worlds" style (high-DPI 2D canvas character rigs with 1.12:1 white oval heads, thick #141418 outlines, zero-neck pill torsos, 2-bone IK/FK articulated stick limbs, small round black ball hands, L-bend feet, rapid expression & A/E/O/M phoneme swaps, detailed PBR 3D rooms/vehicles/mines with ZERO world outlines, real 3D character shadows, Thin-Lens Bokeh DOF, selective HDR Bloom, ACES Filmic tone mapping, fast 1.5-3.5s camera cuts, -14 LUFS audio + SFX, and centered 1-2 word bold outlined captions). Use when the user asks for a cartoon 3D short, history/science/folklore animated short, or says "use the cartoon short skill".
 ---
 
 # Cartoon 3D Story Short — Three.js + Remotion 2D-in-3D Pipeline
 
-Fast **Three.js + Remotion** rendering pipeline built for the viral **2D Minimalist Outlined Characters inside Detailed, Realistically Lit 3D Worlds** aesthetic (`720×1280`, `50s` / `1,500` frames, `30fps` CFR), paired with **ElevenLabs `eleven_v4`** narration and **BS.1770-4 (`-14.0 LUFS`)** procedural music & frame-synced SFX.
+Fast **Three.js + Remotion** rendering pipeline built for the viral **2D Minimalist Outlined Characters inside Detailed, Realistically Lit 3D Worlds** aesthetic (`720×1280`, `70s` / `1:10` / `2,100` frames, `30fps` CFR), paired with **ElevenLabs `eleven_v4`** narration and **BS.1770-4 (`-14.0 LUFS`)** procedural music & frame-synced SFX.
 
 ## Locked Default Output Spec (`pipeline.config.json`)
 - **Renderer:** **Three.js + Remotion** (`@remotion/three`, `@react-three/fiber`, `@react-three/postprocessing`, `postprocessing`)
 - **Resolution:** **`720×1280`** (9:16 vertical 720p)
-- **Duration:** **`50 seconds`** (`1,500` frames; target band `47–53 s`, `~125–145` spoken words)
+- **Duration:** **`70 seconds (1:10)`** (`2,100` frames; target band `67–73 s`, `~175–205` spoken words)
 - **Frame Rate:** **`30 FPS`** constant frame rate (`CFR`, enforced via FFmpeg `-fps_mode cfr`, `r_frame_rate == avg_frame_rate == 30/1`)
 - **Post-Processing:** Two-pass **Thin-Lens Bokeh Depth of Field** (crisp foreground characters, softly blurred 3D backgrounds & near foreground props) + **Selective HDR Bloom** (`threshold >= 1.15`, glowing lights/gold piles, white faces never bloom) + **ACES Filmic** tone mapping
 - **Audio:** **`-14.0 LUFS`** integrated / **`-1.2 dBTP`** true peak (`48 kHz` stereo -> `256 kbps` AAC), mixing voiceover + music bed + frame-synced SFX (cut whooshes, footsteps, prop clinks, room tone)
@@ -32,13 +32,13 @@ Fast **Three.js + Remotion** rendering pipeline built for the viral **2D Minimal
 - **Detailed PBR 3D Worlds & Lighting (`pbrTextures.ts`, `environments/`, `postfx.tsx`):** Use procedural PBR albedo + roughness + normal maps, PMREM reflections, shadow-casting directional key lights (`2048×2048` PCFSoftShadowMap), hemisphere fill, and warm practical point lights (hex garage ceiling LEDs, floor/hanging lanterns, volumetric window sunbeams, torches).
 
 ## Fast-Paced Camera Director Grammar (`src/scenes/cameraDirector.ts`)
-- **Cut Cadence:** Cut every **`1.5–3.5 seconds`** (`45–105` frames), producing **`15–22` shots per 50s Short** (`validateShotSchedule` enforces this).
+- **Cut Cadence:** Cut every **`1.5–3.5 seconds`** (`45–105` frames), producing **`22–32` shots per 70s Short** (`validateShotSchedule` enforces this).
 - **Shot Rotation:** Never repeat identical consecutive angles in the same scene. Rotate across `low_dutch` (`3°–8°` Dutch roll), `foreground_ots` (framing past blurred foreground 3D props), `two_shot`, `closeup_reaction`, `medium_action`, and `wide_establish`.
 - **Continuous Motion:** Every shot must keep continuous camera push-in/glide, subtle organic handheld drift, and SFX-synced impact shakes on punch beats (zero frozen frames).
 
 ## Production Pipeline
 1. **Bootstrap environment:** `bash env-setup.sh` (verifies Node 18+, installs npm deps, verifies Chrome/Chromium, FFmpeg, Python 3.10+ with `numpy`/`scipy`/`pillow`).
-2. **Script (`SCRIPT.md`):** Target `~125–145` spoken words (`~50 s`, voice starts at frame `1–4`, zero intro/outro).
+2. **Script (`SCRIPT.md`):** Target `~175–205` spoken words (`~70 s` / `1:10`, voice starts at frame `1–4`, zero intro/outro).
 3. **Voiceover (`voice/`):** `python3 templates/scripts/gen_voice_v4.py --script SCRIPT.md --out-dir voice --model eleven_v4 --speed 1.15` (never log API keys).
 4. **Timeline export:** `node templates/scripts/export_timeline.mjs --story src/scenes/starterStory.ts --out out/starter/timeline.json`
 5. **Visual Gate (Stills):** `node templates/scripts/render.mjs stills --comp StarterShort --timeline out/starter/timeline.json` -> inspect contact sheet (`python3 templates/scripts/make_review_grid.py`).

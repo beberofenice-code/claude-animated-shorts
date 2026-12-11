@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Export timeline.json + shots_qa.json directly from a TypeScript story module (e.g. src/scenes/starterStory.ts).
-// Validates fast-paced 50s shot cadence (15-22 shots, 1.5-3.5s per cut, varied camera angles).
+// Validates fast-paced 70s (1:10) shot cadence (22-32 shots, 1.5-3.5s per cut, varied camera angles).
 // Usage: node templates/scripts/export_timeline.mjs --story src/scenes/starterStory.ts --out out/starter/timeline.json
 import fs from "node:fs";
 import path from "node:path";
@@ -24,7 +24,7 @@ function extractNum(name, def) {
 }
 
 const fps = extractNum("FPS", 30);
-const durationS = extractNum("DURATION_S", 50);
+const durationS = extractNum("DURATION_S", 70);
 const totalFrames = extractNum("TOTAL_FRAMES", fps * durationS);
 
 // Parse STARTER_SHOTS or SHOTS array entries

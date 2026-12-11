@@ -1,5 +1,5 @@
-// Fast-paced Camera Director for 50s (1,500-frame @ 30fps) vertical 720x1280 animated shorts.
-// Enforces 1.5–3.5s cuts (~15–22 shots per 50s Short), low Dutch angles (3–8 deg), foreground-prop OTS,
+// Fast-paced Camera Director for 70s (1:10, 2,100-frame @ 30fps) vertical 720x1280 animated shorts.
+// Enforces 1.5–3.5s cuts (~22–32 shots per 70s Short), low Dutch angles (3–8 deg), foreground-prop OTS,
 // two-shots, close-up reactions, continuous push-in + subtle handheld drift + SFX-synced camera shake.
 import * as THREE from "three";
 
@@ -149,7 +149,7 @@ export interface ShotValidationReport {
   distinctAngleTypes: number;
 }
 
-/** Validate 50s Short shot cadence (15–22 shots, 1.5–3.5s per cut, varied angles, continuous motion). */
+/** Validate 70s (1:10) Short shot cadence (22–32 shots, 1.5–3.5s per cut, varied angles, continuous motion). */
 export function validateShotSchedule(shots: DirectorShot[], totalFrames: number, fps = 30): ShotValidationReport {
   const warnings: string[] = [];
   const distinct = new Set<ShotAngleType>();
@@ -175,8 +175,10 @@ export function validateShotSchedule(shots: DirectorShot[], totalFrames: number,
   }
 
   const totalDur = totalFrames / fps;
-  if (totalDur >= 45 && (shots.length < 15 || shots.length > 24)) {
-    warnings.push(`50s Short has ${shots.length} shots; target is 15–22 shots (1.5–3.5s cuts).`);
+  const minShots = Math.max(15, Math.round(totalDur / 3.5));
+  const maxShots = Math.max(24, Math.round(totalDur / 2.1));
+  if (totalDur >= 45 && (shots.length < minShots || shots.length > maxShots)) {
+    warnings.push(`${Math.round(totalDur)}s Short has ${shots.length} shots; target is ${minShots}–${maxShots} shots (1.5–3.5s cuts).`);
   }
 
   return {

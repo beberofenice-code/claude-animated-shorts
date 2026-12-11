@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fast single-bundle, per-shot resumable Three.js + Remotion renderer (720x1280, 50s / 1500f, 30fps CFR).
+// Fast single-bundle, per-shot resumable Three.js + Remotion renderer (720x1280, 70s / 1:10 / 2100f, 30fps CFR).
 // Modes:
 //   bundle         --entry src/index.ts [--rebundle]
 //   verify-stills  (renders the 3 canonical 720x1280 verification stills into test_renders/)

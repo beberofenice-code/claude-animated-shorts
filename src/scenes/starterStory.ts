@@ -1,5 +1,5 @@
-// Locked 50-second (1,500 frames @ 30fps) starter story schedule demonstrating:
-// - 18 rapid cuts (1.5–3.5s per shot, avg ~2.78s)
+// Locked 70-second (1:10, 2,100 frames @ 30fps) starter story schedule demonstrating:
+// - 25 rapid cuts (1.5–3.5s per shot, avg ~2.80s)
 // - Rotated camera grammar (low_dutch, two_shot, closeup_reaction, foreground_ots, medium_action, wide_establish)
 // - Continuous push-ins, handheld drift, SFX-synced impact shakes, dialogue beats & 1–2 word captions
 import { DialogueBeat, WordTiming } from "../characters/types";
@@ -8,8 +8,8 @@ import { DirectorShot } from "./cameraDirector";
 export const FPS = 30;
 export const WIDTH = 720;
 export const HEIGHT = 1280;
-export const DURATION_S = 50;
-export const TOTAL_FRAMES = FPS * DURATION_S; // 1,500 frames
+export const DURATION_S = 70;
+export const TOTAL_FRAMES = FPS * DURATION_S; // 2,100 frames
 
 export const STARTER_SHOTS: DirectorShot[] = [
   // ACT 1: NIGHT GARAGE (0–18s, 7 rapid shots)
@@ -309,6 +309,121 @@ export const STARTER_SHOTS: DirectorShot[] = [
     dutchDeg: -2.0,
     bokehStrength: 12.0,
     focusPoint: [0.1, 1.15, -0.45],
+    label: "dusk_gold_reveal_wide",
+  },
+  // ACT 4: CANYON RECKONING & TWIST PAYOFF (50–70s, 7 rapid shots)
+  {
+    id: 19,
+    a: 1500,
+    b: 1584,
+    scene: "dusk_mine",
+    angleType: "foreground_ots",
+    posFrom: [-0.95, 1.32, 2.35],
+    posTo: [-0.82, 1.35, 2.04],
+    lookFrom: [0.18, 1.24, -0.62],
+    lookTo: [0.22, 1.28, -0.68],
+    fov: 37,
+    dutchDeg: 3.6,
+    bokehStrength: 13.0,
+    focusPoint: [0.18, 1.25, -0.65],
+    label: "lock_still_warm_ots",
+  },
+  {
+    id: 20,
+    a: 1584,
+    b: 1668,
+    scene: "dusk_mine",
+    angleType: "closeup_reaction",
+    posFrom: [-0.82, 1.44, 1.92],
+    posTo: [-0.88, 1.46, 1.62],
+    lookFrom: [-0.92, 1.4, -0.26],
+    lookTo: [-0.92, 1.42, -0.26],
+    fov: 34,
+    dutchDeg: -4.4,
+    shakeFrames: [1620],
+    bokehStrength: 14.2,
+    focusPoint: [-0.92, 1.4, -0.26],
+    label: "explorer_realizes_trap_cu",
+  },
+  {
+    id: 21,
+    a: 1668,
+    b: 1752,
+    scene: "dusk_mine",
+    angleType: "low_dutch",
+    posFrom: [0.34, 0.88, 2.45],
+    posTo: [0.22, 0.96, 2.08],
+    lookFrom: [0.1, 1.34, -0.65],
+    lookTo: [0.1, 1.38, -0.65],
+    fov: 38,
+    dutchDeg: 6.0,
+    bokehStrength: 12.4,
+    focusPoint: [0.1, 1.35, -0.65],
+    label: "boss_freezes_low_dutch",
+  },
+  {
+    id: 22,
+    a: 1752,
+    b: 1836,
+    scene: "dusk_mine",
+    angleType: "medium_action",
+    posFrom: [0.88, 1.3, 2.68],
+    posTo: [0.72, 1.34, 2.34],
+    lookFrom: [0.42, 1.22, -0.45],
+    lookTo: [0.32, 1.24, -0.45],
+    fov: 38,
+    dutchDeg: -3.2,
+    bokehStrength: 11.8,
+    focusPoint: [0.42, 1.24, -0.45],
+    label: "lantern_swing_canyon_shadow",
+  },
+  {
+    id: 23,
+    a: 1836,
+    b: 1920,
+    scene: "dusk_mine",
+    angleType: "two_shot",
+    posFrom: [-0.32, 1.22, 3.12],
+    posTo: [-0.16, 1.25, 2.76],
+    lookFrom: [-0.24, 1.24, -0.52],
+    lookTo: [-0.18, 1.26, -0.52],
+    fov: 37,
+    dutchDeg: 3.4,
+    shakeFrames: [1875],
+    bokehStrength: 12.0,
+    focusPoint: [-0.22, 1.25, -0.52],
+    label: "shaft_rumble_two_shot",
+  },
+  {
+    id: 24,
+    a: 1920,
+    b: 2004,
+    scene: "dusk_mine",
+    angleType: "closeup_reaction",
+    posFrom: [0.92, 1.4, 1.88],
+    posTo: [0.98, 1.42, 1.56],
+    lookFrom: [1.04, 1.38, -0.22],
+    lookTo: [1.04, 1.4, -0.22],
+    fov: 34,
+    dutchDeg: -5.2,
+    bokehStrength: 14.0,
+    focusPoint: [1.04, 1.38, -0.22],
+    label: "sidekick_drop_crates_cu",
+  },
+  {
+    id: 25,
+    a: 2004,
+    b: 2100,
+    scene: "dusk_mine",
+    angleType: "wide_establish",
+    posFrom: [0.14, 1.18, 4.18],
+    posTo: [0.3, 1.42, 5.12],
+    lookFrom: [0.06, 1.1, -0.55],
+    lookTo: [0.06, 1.2, -0.95],
+    fov: 40,
+    dutchDeg: -2.2,
+    bokehStrength: 12.0,
+    focusPoint: [0.1, 1.15, -0.45],
     label: "dusk_gold_payoff_pullback",
   },
 ];
@@ -329,7 +444,10 @@ export const SFX_EVENTS: Record<string, number> = {
   GOLD_SPARKLE_CLINK: 1095,
   LAUGH_IMPACT: 1202,
   LANTERN_CLINK: 1264,
-  PAYOFF_CHIME: 1435,
+  LOCK_RATTLE: 1536,
+  TRAP_REALIZATION_HIT: 1620,
+  SHAFT_RUMBLE_IMPACT: 1875,
+  PAYOFF_CHIME: 2025,
 };
 
 export const DIALOGUE_BEATS: Record<string, DialogueBeat[]> = {
@@ -352,18 +470,22 @@ export const DIALOGUE_BEATS: Record<string, DialogueBeat[]> = {
   explorer: [
     { frame: 1010, headTiltDeg: 14, torsoLeanDeg: 6, expression: "starry_excited_grin" },
     { frame: 1095, headTiltDeg: -12, torsoLeanDeg: 5, expression: "starry_excited_grin" },
+    { frame: 1610, headTiltDeg: 15, torsoLeanDeg: -6, expression: "worried_grimace" },
+    { frame: 1875, headTiltDeg: -14, torsoLeanDeg: 5, expression: "surprised_wide" },
   ],
   boss: [
     { frame: 1020, headTiltDeg: -10, torsoLeanDeg: -4, expression: "happy_mustache_laugh" },
     { frame: 1195, headTiltDeg: 15, torsoLeanDeg: -6, expression: "happy_mustache_laugh" },
+    { frame: 1690, headTiltDeg: -14, torsoLeanDeg: 6, expression: "angry_furrow" },
   ],
   sidekick: [
     { frame: 1030, headTiltDeg: -14, torsoLeanDeg: -6, expression: "worried_grimace" },
     { frame: 1265, headTiltDeg: 14, torsoLeanDeg: -7, expression: "worried_grimace" },
+    { frame: 1935, headTiltDeg: -16, torsoLeanDeg: -8, expression: "surprised_wide" },
   ],
 };
 
-// ~135 spoken words across 50s (~162 WPM energetic Short cadence, grouped 1–2 words per beat)
+// ~188 spoken words across 70s / 1:10 (~161 WPM energetic Short cadence, grouped 1–2 words per beat)
 const SCRIPT_LINES: Array<{ t: number; speaker: string; text: string }> = [
   { t: 0.15, speaker: "narrator", text: "He paid ten dollars for a muscle car nobody dared touch." },
   { t: 4.1, speaker: "sheriff", text: "No title. No plates. Zero chance." },
@@ -378,7 +500,12 @@ const SCRIPT_LINES: Array<{ t: number; speaker: string; text: string }> = [
   { t: 37.4, speaker: "explorer", text: "Pure gold! Every crate is packed to the rim!" },
   { t: 41.2, speaker: "boss", text: "Best ten bucks anyone ever spent!" },
   { t: 44.6, speaker: "sidekick", text: "Wait... whose rusty lock is still warm?" },
-  { t: 47.6, speaker: "narrator", text: "Turns out, the real owner never left." },
+  { t: 48.2, speaker: "narrator", text: "Fresh tire tracks curved straight into the dark tunnel." },
+  { t: 52.0, speaker: "explorer", text: "That car wasn't abandoned. It was bait." },
+  { t: 55.6, speaker: "boss", text: "Grab one bar and get back to the truck!" },
+  { t: 59.2, speaker: "narrator", text: "Deep inside the shaft, an engine roared to life." },
+  { t: 62.8, speaker: "sidekick", text: "Someone just welded the gate shut behind us!" },
+  { t: 66.4, speaker: "narrator", text: "Turns out, the real owner never left." },
 ];
 
 export const STARTER_WORDS: WordTiming[] = (() => {

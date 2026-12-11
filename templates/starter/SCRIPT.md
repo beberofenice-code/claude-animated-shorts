@@ -1,8 +1,8 @@
-# The Ten-Dollar Muscle Car (50s / 1,500-Frame Starter Script)
+# The Ten-Dollar Muscle Car (70s / 1:10 / 2,100-Frame Starter Script)
 
-- **Format:** `720×1280` vertical, `50 s` (`1,500` frames @ `30 fps` CFR), `18` fast-paced cuts (`1.5–3.5 s` each)
+- **Format:** `720×1280` vertical, `70 s (1:10)` (`2,100` frames @ `30 fps` CFR), `25` fast-paced cuts (`1.5–3.5 s` each)
 - **Visual Style:** High-DPI 2D outlined characters inside detailed PBR 3D worlds (zero world outlines, Bokeh DOF, selective HDR Bloom, ACES Filmic)
-- **Word count:** ~134 spoken words (`~160 WPM` via ElevenLabs `eleven_v4`)
+- **Word count:** ~188 spoken words (`~161 WPM` via ElevenLabs `eleven_v4`)
 
 ---
 
@@ -21,4 +21,9 @@ By dusk, three men stood outside an abandoned canyon shaft.
 Pure gold! Every crate is packed to the rim!
 Best ten bucks anyone ever spent!
 Wait... whose rusty lock is still warm?
+Fresh tire tracks curved straight into the dark tunnel.
+That car wasn't abandoned. It was bait.
+Grab one bar and get back to the truck!
+Deep inside the shaft, an engine roared to life.
+Someone just welded the gate shut behind us!
 Turns out, the real owner never left.

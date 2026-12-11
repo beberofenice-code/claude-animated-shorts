@@ -3,7 +3,7 @@
 ## Locked Output Specifications
 - **Renderer:** Fast **Three.js + Remotion** (`@remotion/three`, `@react-three/fiber`, `@react-three/postprocessing`, `postprocessing`)
 - **Resolution:** **`720×1280`** (9:16 vertical 720p)
-- **Duration:** **`50 seconds`** (`1,500` frames; acceptable band `47–53 s`, `~125–145` spoken words)
+- **Duration:** **`70 seconds (1:10)`** (`2,100` frames; acceptable band `67–73 s`, `~175–205` spoken words)
 - **Frame Rate:** **`30 FPS`** constant frame rate (`CFR`, enforced via FFmpeg `-fps_mode cfr`)
 - **Post-Processing:** Two-pass **Thin-Lens Bokeh Depth of Field** + **Selective HDR Bloom** (`luminanceThreshold >= 1.15`) + **ACES Filmic** tone mapping (`src/scenes/postfx.tsx`)
 - **Audio Mix:** **`-14.0 LUFS`** integrated / **`-1.2 dBTP`** true peak, `48 kHz` stereo -> `256 kbps` AAC (`templates/audio/mix.py`, `templates/audio/sfx.py`)
@@ -19,7 +19,7 @@
   - **Expressions & Micro-Animation (`expressions.ts`, `poseSolver.ts`):** `deadpan_half_lid`, `angry_furrow`, `happy_mustache_laugh`, `starry_excited_grin`, `worried_grimace`, phonemes `A/E/O/M/rest`, idle breathing bob, snappy `10°–20°` head tilts, spring-eased torso leans, eyebrow bounces, and blinks.
 
 ## Fast-Paced Camera Director (`src/scenes/cameraDirector.ts`)
-- Cut every **`1.5–3.5 seconds`** (`45–105` frames) -> **`15–22` shots per 50s Short**.
+- Cut every **`1.5–3.5 seconds`** (`45–105` frames) -> **`22–32` shots per 70s Short**.
 - Rotate `low_dutch` (`3°–8°`), `foreground_ots`, `two_shot`, `closeup_reaction`, `medium_action`, and `wide_establish` with continuous push-ins, subtle handheld drift, and SFX-synced shakes.
 
 ## Repo & Security Rules
