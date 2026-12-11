@@ -1,9 +1,9 @@
 // HermitShort: "The Man Who Lived Alone in the Forest for 27 Years" (50 s, 720x1280, 30 fps).
 // 2D outlined character cards inside detailed PBR 3D forest / lake / kitchen / jail worlds,
 // Thin-Lens Bokeh DOF + selective HDR bloom + ACES Filmic, 1-2 word captions.
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { CharacterRig2D } from "../../characters/CharacterRig2D";
@@ -51,7 +51,7 @@ function castMembers(scene: string): string[] {
 }
 
 const SceneAct: React.FC<{ scene: HermitScene; shot: DirectorShot; frame: number }> = ({ scene, shot, frame }) => {
-  const { camera, scene: three, gl } = useThree();
+  const { camera, scene: three, gl, advance } = useThree();
 
   const bundle = useMemo(() => {
     const env = buildHermitEnvironment(scene);
@@ -65,18 +65,42 @@ const SceneAct: React.FC<{ scene: HermitScene; shot: DirectorShot; frame: number
     return { env, rigs, root };
   }, [scene]);
 
-  useEffect(() => {
-    const bg = BACKGROUND[scene];
-    const envMap = createProceduralEnvMap(gl, bg.env);
+  // Environment, background and fog are applied synchronously (not in an effect) so the very first
+  // frame a fresh render tab captures is already fully lit.
+  const envMap = useMemo(() => createProceduralEnvMap(gl, BACKGROUND[scene].env), [gl, scene]);
+  const bg = BACKGROUND[scene];
+  if (three.environment !== envMap) {
     three.environment = envMap;
     three.background = new THREE.Color(bg.bg);
     three.fog = new THREE.Fog(bg.fog, bg.near, bg.far);
+  }
+
+  // A freshly mounted scene (new tab or scene change) must not be captured before the EffectComposer
+  // has sized its targets: hold the frame until two full renders have happened after mount.
+  useLayoutEffect(() => {
+    const h = delayRender(`hermit scene ${scene} warm-up`);
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      advance(performance.now());
+      raf2 = requestAnimationFrame(() => {
+        advance(performance.now());
+        continueRender(h);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      continueRender(h);
+    };
+  }, [scene, advance]);
+
+  useEffect(() => {
     return () => {
       envMap.dispose();
       bundle.env.dispose();
       Object.values(bundle.rigs).forEach((r) => r.dispose());
     };
-  }, [gl, three, bundle, scene]);
+  }, [bundle, envMap]);
 
   const cam = camera as THREE.PerspectiveCamera;
   cam.far = 260;
