@@ -299,11 +299,11 @@ const FOREST: ActSpec = {
     if (shot.id === 11) {
       const walkEnd = 750;
       const u = Math.min(1, (frame - 678) / (walkEnd - 678));
-      const x = 4.6 - u * 2.6;
+      const x = 4.5 - u * 2.2;
       const ma = anim(frame, 17, [{ frame: 752, headTiltDeg: -14, torsoLeanDeg: -8, expression: "surprised_wide" }], 0, -3);
       out.push({
         rig: rigs.medic,
-        pos: new THREE.Vector3(x, 0.02, 1.7),
+        pos: new THREE.Vector3(x, 0.02, 2.5),
         state: {
           ...baseState(ma, L_FOREST),
           pose: frame < walkEnd ? "walk_stride" : "point_or_present",

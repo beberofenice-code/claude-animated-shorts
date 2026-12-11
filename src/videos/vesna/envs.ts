@@ -908,7 +908,7 @@ export function buildForestEnv(): VesnaEnv {
     group.add(s);
   }
   const vesnaSeat = new THREE.Object3D();
-  vesnaSeat.position.set(0.62, 0.45, 0.62);
+  vesnaSeat.position.set(0.62, 0.46, 1.39);
   wreck.g.add(vesnaSeat);
 
   // sliding / falling copy of the chunk

@@ -1,0 +1,268 @@
+{
+  "fps": 30,
+  "width": 720,
+  "height": 1280,
+  "total_frames": 1500,
+  "duration_s": 50,
+  "shots": [
+    {
+      "id": 1,
+      "a": 0,
+      "b": 75,
+      "scene": "sky",
+      "angleType": "low_dutch",
+      "xfade": 0,
+      "label": "fall_cu_hook"
+    },
+    {
+      "id": 2,
+      "a": 75,
+      "b": 172,
+      "scene": "sky",
+      "angleType": "wide_establish",
+      "xfade": 0,
+      "label": "fall_wide_33000ft"
+    },
+    {
+      "id": 3,
+      "a": 172,
+      "b": 220,
+      "scene": "hospital",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "and_lived_cu"
+    },
+    {
+      "id": 4,
+      "a": 220,
+      "b": 290,
+      "scene": "cabin",
+      "angleType": "medium_action",
+      "xfade": 0,
+      "label": "cabin_vesna_aisle"
+    },
+    {
+      "id": 5,
+      "a": 290,
+      "b": 360,
+      "scene": "cabin",
+      "angleType": "two_shot",
+      "xfade": 0,
+      "label": "two_vesnas_galley"
+    },
+    {
+      "id": 6,
+      "a": 360,
+      "b": 414,
+      "scene": "sky",
+      "angleType": "wide_establish",
+      "xfade": 0,
+      "label": "dc9_cruise"
+    },
+    {
+      "id": 7,
+      "a": 414,
+      "b": 466,
+      "scene": "sky",
+      "angleType": "medium_action",
+      "xfade": 0,
+      "label": "bomb_breakup"
+    },
+    {
+      "id": 8,
+      "a": 466,
+      "b": 528,
+      "scene": "sky",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "inside_chunk_cu"
+    },
+    {
+      "id": 9,
+      "a": 528,
+      "b": 575,
+      "scene": "sky",
+      "angleType": "foreground_ots",
+      "xfade": 0,
+      "label": "pinned_by_cart"
+    },
+    {
+      "id": 10,
+      "a": 575,
+      "b": 678,
+      "scene": "forest",
+      "angleType": "low_dutch",
+      "xfade": 0,
+      "label": "crash_into_forest"
+    },
+    {
+      "id": 11,
+      "a": 678,
+      "b": 778,
+      "scene": "forest",
+      "angleType": "medium_action",
+      "xfade": 0,
+      "label": "medic_finds_her"
+    },
+    {
+      "id": 12,
+      "a": 778,
+      "b": 836,
+      "scene": "hospital",
+      "angleType": "medium_action",
+      "xfade": 0,
+      "label": "luckily_no_memory"
+    },
+    {
+      "id": 13,
+      "a": 836,
+      "b": 895,
+      "scene": "hospital",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "unluckily_skull"
+    },
+    {
+      "id": 14,
+      "a": 895,
+      "b": 950,
+      "scene": "hospital",
+      "angleType": "low_dutch",
+      "xfade": 0,
+      "label": "spine_and_legs"
+    },
+    {
+      "id": 15,
+      "a": 950,
+      "b": 1010,
+      "scene": "cabin",
+      "angleType": "foreground_ots",
+      "xfade": 0,
+      "label": "galley_egg_intro"
+    },
+    {
+      "id": 16,
+      "a": 1010,
+      "b": 1060,
+      "scene": "cabin",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "stiff_hand_breaks"
+    },
+    {
+      "id": 17,
+      "a": 1060,
+      "b": 1118,
+      "scene": "cabin",
+      "angleType": "low_dutch",
+      "xfade": 0,
+      "label": "soft_hand_survives"
+    },
+    {
+      "id": 18,
+      "a": 1118,
+      "b": 1180,
+      "scene": "forest",
+      "angleType": "wide_establish",
+      "xfade": 0,
+      "label": "trees_and_snow_slide"
+    },
+    {
+      "id": 19,
+      "a": 1180,
+      "b": 1275,
+      "scene": "office",
+      "angleType": "two_shot",
+      "xfade": 0,
+      "label": "record_certificate"
+    },
+    {
+      "id": 20,
+      "a": 1275,
+      "b": 1322,
+      "scene": "office",
+      "angleType": "medium_action",
+      "xfade": 0,
+      "label": "asks_to_fly"
+    },
+    {
+      "id": 21,
+      "a": 1322,
+      "b": 1395,
+      "scene": "office",
+      "angleType": "closeup_reaction",
+      "xfade": 0,
+      "label": "desk_job_fair_enough"
+    },
+    {
+      "id": 22,
+      "a": 1395,
+      "b": 1500,
+      "scene": "office",
+      "angleType": "wide_establish",
+      "xfade": 0,
+      "label": "jet_passes_window"
+    }
+  ],
+  "events": {
+    "WIND_FALL": 0,
+    "CABIN_CHIME": 222,
+    "BOMB_BLAST": 415,
+    "METAL_TEAR": 428,
+    "WIND_FALL_2": 466,
+    "CART_CLANK": 540,
+    "SNOW_IMPACT": 586,
+    "FOOTSTEP_1": 690,
+    "FOOTSTEP_2": 708,
+    "FOOTSTEP_3": 726,
+    "FOOTSTEP_4": 744,
+    "HEART_MONITOR": 790,
+    "BONE_HIT_1": 869,
+    "BONE_HIT_2": 888,
+    "BONE_HIT_3": 920,
+    "EGG_CRACK": 1037,
+    "EGG_SAFE": 1096,
+    "SNOW_SLIDE": 1120,
+    "RECORD_FANFARE": 1186,
+    "CAMERA_FLASH": 1250,
+    "TYPEWRITER": 1330,
+    "STAMP": 1352,
+    "JET_FLYBY": 1405
+  },
+  "flashes": [
+    {
+      "f": 220,
+      "dur": 4
+    },
+    {
+      "f": 415,
+      "dur": 4
+    }
+  ],
+  "kicks": [
+    [
+      415,
+      7
+    ],
+    [
+      424,
+      7
+    ],
+    [
+      586,
+      7
+    ],
+    [
+      869,
+      7
+    ],
+    [
+      920,
+      7
+    ],
+    [
+      1037,
+      7
+    ]
+  ]
+}
