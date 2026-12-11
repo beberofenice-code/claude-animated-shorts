@@ -976,6 +976,107 @@ export function drawHeldProp2D(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "propane_tank") {
+    // Classic 20 lb grey-white propane cylinder with collar ring and brass valve
+    const g = ctx.createLinearGradient(-30, 0, 30, 0);
+    g.addColorStop(0, "#C9CDD3");
+    g.addColorStop(0.45, "#F4F5F7");
+    g.addColorStop(1, "#A9AEB6");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(-30, -34, 60, 82, 24);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#D9DCE1";
+    ctx.beginPath();
+    ctx.roundRect(-20, -58, 40, 26, [8, 8, 2, 2]);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#C9A04A";
+    ctx.beginPath();
+    ctx.roundRect(-7, -70, 14, 14, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(20,20,24,0.45)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-28, 6);
+    ctx.lineTo(28, 6);
+    ctx.stroke();
+  } else if (prop === "grocery_bag") {
+    // Brown paper grocery bag with bread and a green bottle peeking out
+    ctx.fillStyle = "#E8C77A";
+    ctx.beginPath();
+    ctx.ellipse(-10, -46, 14, 24, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#3E8A4E";
+    ctx.beginPath();
+    ctx.roundRect(8, -66, 14, 34, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#B98A55";
+    ctx.beginPath();
+    ctx.moveTo(-36, -32);
+    ctx.lineTo(36, -32);
+    ctx.lineTo(32, 48);
+    ctx.lineTo(-32, 48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(20,20,24,0.35)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-36, -22);
+    ctx.lineTo(36, -22);
+    ctx.stroke();
+  } else if (prop === "flashlight") {
+    // Black metal flashlight with a warm lit lens
+    ctx.fillStyle = "#2B2E36";
+    ctx.beginPath();
+    ctx.roundRect(-9, -40, 18, 80, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-14, -58, 28, 22, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#FFF4C8";
+    ctx.beginPath();
+    ctx.ellipse(0, -58, 12, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "trail_map") {
+    // Unfolded trail map with folds, a green forest patch and a red dashed route
+    ctx.fillStyle = "#F3ECD6";
+    ctx.beginPath();
+    ctx.roundRect(-52, -36, 104, 70, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#9CC48A";
+    ctx.beginPath();
+    ctx.ellipse(-14, -4, 26, 18, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#86B6D8";
+    ctx.beginPath();
+    ctx.ellipse(26, 12, 14, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#D2463A";
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.moveTo(-44, 24);
+    ctx.quadraticCurveTo(-10, -30, 38, -20);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(20,20,24,0.3)";
+    ctx.lineWidth = 2.5;
+    for (const fx of [-17, 17]) {
+      ctx.beginPath();
+      ctx.moveTo(fx, -36);
+      ctx.lineTo(fx, 34);
+      ctx.stroke();
+    }
   }
 
   ctx.restore();
