@@ -976,6 +976,144 @@ export function drawHeldProp2D(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (prop === "envelope") {
+    // Iconic old brown/manila sealed envelope (Ang Lihim ni Lola Ising)
+    ctx.fillStyle = "#C89B63";
+    ctx.beginPath();
+    ctx.roundRect(-42, -28, 84, 56, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Flap V fold
+    ctx.fillStyle = "#B4834A";
+    ctx.beginPath();
+    ctx.moveTo(-40, -26);
+    ctx.lineTo(0, 6);
+    ctx.lineTo(40, -26);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Red wax / aged string seal dot
+    ctx.fillStyle = "#B8342E";
+    ctx.lineWidth = OW * 0.45;
+    ctx.beginPath();
+    ctx.arc(0, 6, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "suitcase") {
+    // Small vintage brown leather maleta
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = OW * 0.65;
+    ctx.beginPath();
+    ctx.roundRect(-18, -50, 36, 18, 6);
+    ctx.stroke();
+    ctx.fillStyle = "#8C5230";
+    ctx.lineWidth = OW * 0.72;
+    ctx.beginPath();
+    ctx.roundRect(-48, -36, 96, 70, 10);
+    ctx.fill();
+    ctx.stroke();
+    // Leather straps & brass latches
+    ctx.fillStyle = "#5A321C";
+    ctx.lineWidth = OW * 0.42;
+    ctx.fillRect(-30, -36, 12, 70);
+    ctx.strokeRect(-30, -36, 12, 70);
+    ctx.fillRect(18, -36, 12, 70);
+    ctx.strokeRect(18, -36, 12, 70);
+    ctx.fillStyle = "#E8BE48";
+    ctx.fillRect(-32, -8, 16, 14);
+    ctx.strokeRect(-32, -8, 16, 14);
+    ctx.fillRect(16, -8, 16, 14);
+    ctx.strokeRect(16, -8, 16, 14);
+  } else if (prop === "atm_card") {
+    // Bank ATM card with gold EMV chip & stripe
+    ctx.fillStyle = "#265EA8";
+    ctx.beginPath();
+    ctx.roundRect(-36, -23, 72, 46, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#F0C848";
+    ctx.lineWidth = OW * 0.4;
+    ctx.beginPath();
+    ctx.roundRect(-24, -8, 16, 12, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#E8F0FA";
+    ctx.fillRect(-24, 10, 48, 5);
+  } else if (prop === "handbag") {
+    // Glossy luxury red handbag for Tita Bing
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = OW * 0.65;
+    ctx.beginPath();
+    ctx.arc(0, -32, 20, Math.PI, 0);
+    ctx.stroke();
+    ctx.fillStyle = "#C42838";
+    ctx.lineWidth = OW * 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-42, -26);
+    ctx.lineTo(42, -26);
+    ctx.lineTo(48, 36);
+    ctx.lineTo(-48, 36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Gold clasp
+    ctx.fillStyle = "#F2CA4E";
+    ctx.lineWidth = OW * 0.42;
+    ctx.beginPath();
+    ctx.roundRect(-10, -14, 20, 14, 4);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "pandesal_bag") {
+    // Warm brown paper bag of hot pandesal with rising steam wisps
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 248, 232, 0.65)";
+    ctx.lineWidth = 4.5;
+    for (const dx of [-12, 8]) {
+      ctx.beginPath();
+      ctx.moveTo(dx, -44);
+      ctx.bezierCurveTo(dx - 8, -62, dx + 10, -76, dx - 2, -92);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = "#C68F56";
+    ctx.beginPath();
+    ctx.moveTo(-30, -36);
+    ctx.lineTo(30, -36);
+    ctx.lineTo(36, 40);
+    ctx.lineTo(-36, 40);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Folded top cuff
+    ctx.fillStyle = "#AD7840";
+    ctx.lineWidth = OW * 0.45;
+    ctx.beginPath();
+    ctx.roundRect(-32, -38, 64, 16, 4);
+    ctx.fill();
+    ctx.stroke();
+  } else if (prop === "contract_paper") {
+    // Official paper / deed with red seal & signature line
+    ctx.fillStyle = "#FAF6EC";
+    ctx.beginPath();
+    ctx.roundRect(-34, -46, 68, 92, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#7D8594";
+    ctx.lineWidth = 3.2;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-22, -26 + i * 14);
+      ctx.lineTo(22, -26 + i * 14);
+      ctx.stroke();
+    }
+    // Signature squiggle & red stamp
+    ctx.strokeStyle = "#1B3A7A";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-20, 30);
+    ctx.quadraticCurveTo(-8, 22, 4, 30);
+    ctx.quadraticCurveTo(14, 36, 22, 26);
+    ctx.stroke();
   }
 
   ctx.restore();
