@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { bundle } from "@remotion/bundler";
-import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
+import { openBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 
 const args = process.argv.slice(2);
 const mode = args[0] || "help";
@@ -119,6 +119,15 @@ async function ensureBundle(force = false) {
   });
 }
 
+let browser = null;
+
+async function closeBrowser() {
+  if (!browser) return;
+  const b = browser;
+  browser = null;
+  await b.close({ silent: true }).catch(() => {});
+}
+
 async function run() {
   if (mode === "help") {
     console.log(
@@ -140,12 +149,22 @@ async function run() {
   if (mode === "bundle") return;
 
   const chromiumOptions = { gl: env.gl };
+  // One Chrome for the whole run: every still/shot opens tabs in it instead of relaunching the browser.
+  const t0Browser = Date.now();
+  browser = await openBrowser("chrome", {
+    browserExecutable: env.browserExecutable,
+    chromiumOptions,
+    chromeMode: env.chromeMode,
+  });
+  console.log(`[render] Chrome started once in ${((Date.now() - t0Browser) / 1000).toFixed(1)}s (reused for all shots)`);
+  const puppeteerInstance = browser;
   const composition = await selectComposition({
     serveUrl,
     id: compId,
     browserExecutable: env.browserExecutable,
     chromiumOptions,
     chromeMode: env.chromeMode,
+    puppeteerInstance,
     timeoutInMilliseconds: 180000,
   });
 
@@ -171,6 +190,7 @@ async function run() {
         browserExecutable: env.browserExecutable,
         chromiumOptions,
         chromeMode: env.chromeMode,
+        puppeteerInstance,
         timeoutInMilliseconds: 180000,
       });
       console.log(`[verify-stills] f=${item.frame} -> ${dest} (${((Date.now() - t0) / 1000).toFixed(2)}s)`);
@@ -215,6 +235,7 @@ async function run() {
         browserExecutable: env.browserExecutable,
         chromiumOptions,
         chromeMode: env.chromeMode,
+        puppeteerInstance,
         timeoutInMilliseconds: 180000,
       });
       console.log(`[stills] ${item.hasShot ? `Shot ${item.id} ` : ""}f=${item.f} -> ${file}`);
@@ -263,6 +284,7 @@ async function run() {
         browserExecutable: env.browserExecutable,
         chromiumOptions,
         chromeMode: env.chromeMode,
+        puppeteerInstance,
         timeoutInMilliseconds: 180000,
         onProgress: ({ renderedFrames }) => {
           if (renderedFrames - lastLog >= 20 || renderedFrames === totalF) {
@@ -366,7 +388,10 @@ function stitchChunksFfmpeg(chunks, fps, audioFile, finalOut, totalFrames) {
   execFileSync("ffmpeg", ["-v", "warning", ...ffArgs], { stdio: "inherit" });
 }
 
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run()
+  .then(closeBrowser)
+  .catch(async (err) => {
+    console.error(err);
+    await closeBrowser();
+    process.exit(1);
+  });
