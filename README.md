@@ -48,5 +48,18 @@ node templates/scripts/render.mjs render-shots --comp StarterShort --timeline ou
 python3 templates/scripts/short_qa.py out/starter/starter-720p.mp4 out/starter/qa out/starter/shots_qa.json
 ```
 
+## Render on a Colab GPU (L4 / T4 / A100)
+Open [`colab/render_colab.ipynb`](colab/render_colab.ipynb) in Google Colab (**File → Upload notebook**, or **GitHub** tab), set **Runtime → Change runtime type → L4 GPU**, and run the cells from top to bottom.
+
+- Chrome's WebGL runs on the NVIDIA GPU (`--gl angle-egl` or `vulkan`, with Chrome for Testing) instead of CPU `swangle`. The notebook tests which mode is really hardware accelerated and falls back to CPU if neither is.
+- Shot chunks are cached in Google Drive, so after a disconnect you run everything again and it resumes.
+- Private repo: add a read-only `GITHUB_TOKEN` in Colab's 🔑 **Secrets** panel. Never paste keys into cells.
+
+The same flags work on any NVIDIA Linux machine:
+```bash
+node templates/scripts/render.mjs render-shots --gl auto ...   # auto = angle-egl if nvidia-smi finds a GPU, else swangle
+REMOTION_GL=angle-egl npx remotion gpu --chrome-mode=chrome-for-testing   # check "WebGL: Hardware accelerated"
+```
+
 ## License
 Code and docs are MIT (`LICENSE`). Reference frames/sheets are included for private style study only.

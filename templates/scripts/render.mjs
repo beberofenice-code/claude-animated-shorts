@@ -72,11 +72,38 @@ function detectEnv() {
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   ].filter(Boolean);
   const browserExecutable = candidates.find((p) => fs.existsSync(p)) || undefined;
-  const gl = getArg("--gl", process.env.REMOTION_GL || (process.platform === "linux" ? "swangle" : "angle"));
-  const concurrency = Number(
-    getArg("--concurrency", gl === "swangle" ? "2" : String(Math.max(1, Math.min(4, os.cpus().length >> 1))))
+  const platformDefault = process.platform === "linux" ? "swangle" : "angle";
+  let gl = getArg("--gl", process.env.REMOTION_GL || platformDefault);
+  // "auto": use the NVIDIA GPU (Colab L4/T4/A100, cloud GPU VMs) when nvidia-smi sees one, else the CPU default.
+  if (gl === "auto") gl = process.platform === "linux" && hasNvidiaGpu() ? "angle-egl" : platformDefault;
+  if (!GL_MODES.includes(gl)) throw new Error(`Unknown --gl "${gl}". Use one of: auto, ${GL_MODES.join(", ")}`);
+  const linuxGpu = process.platform === "linux" && LINUX_GPU_GL.has(gl);
+  // Chrome Headless Shell cannot use GPU drivers on Linux; GPU GL modes need Chrome for Testing.
+  const chromeMode = getArg(
+    "--chrome-mode",
+    process.env.REMOTION_CHROME_MODE || (linuxGpu ? "chrome-for-testing" : "headless-shell")
   );
-  return { browserExecutable, gl, concurrency };
+  const cpus = os.cpus().length;
+  const defaultConcurrency =
+    gl === "swangle" || gl === "swiftshader"
+      ? 2
+      : linuxGpu
+      ? Math.max(2, Math.min(6, cpus >> 1)) // GPU draws frames; CPU still captures + encodes them
+      : Math.max(1, Math.min(4, cpus >> 1));
+  const concurrency = Number(getArg("--concurrency", String(defaultConcurrency)));
+  return { browserExecutable, gl, chromeMode, concurrency };
+}
+
+const GL_MODES = ["swangle", "angle", "egl", "swiftshader", "vulkan", "angle-egl"];
+const LINUX_GPU_GL = new Set(["angle-egl", "vulkan", "egl"]);
+
+function hasNvidiaGpu() {
+  try {
+    execFileSync("nvidia-smi", ["-L"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function ensureBundle(force = false) {
@@ -99,14 +126,15 @@ async function run() {
         "  node templates/scripts/render.mjs bundle [--rebundle]\n" +
         "  node templates/scripts/render.mjs verify-stills [--rebundle]\n" +
         "  node templates/scripts/render.mjs stills --comp <Comp> --timeline out/<slug>/timeline.json --out out/<slug>/stills [--frames 10,200]\n" +
-        "  node templates/scripts/render.mjs render-shots --comp <Comp> --timeline out/<slug>/timeline.json --audio audio/mix.wav --out out/<slug>/<slug>-720p.mp4"
+        "  node templates/scripts/render.mjs render-shots --comp <Comp> --timeline out/<slug>/timeline.json --audio audio/mix.wav --out out/<slug>/<slug>-720p.mp4\n" +
+        "Options: --gl auto|swangle|angle-egl|vulkan|... (or REMOTION_GL)  --chrome-mode headless-shell|chrome-for-testing  --concurrency N"
     );
     return;
   }
 
   const env = detectEnv();
   console.log(
-    `[render] mode=${mode} | comp=${compId} | GL=${env.gl} | concurrency=${env.concurrency} | scale=${scale} | chrome=${env.browserExecutable}`
+    `[render] mode=${mode} | comp=${compId} | GL=${env.gl} | chromeMode=${env.chromeMode} | concurrency=${env.concurrency} | scale=${scale} | chrome=${env.browserExecutable}`
   );
   const serveUrl = await ensureBundle(mode === "bundle" || args.includes("--rebundle"));
   if (mode === "bundle") return;
@@ -117,6 +145,7 @@ async function run() {
     id: compId,
     browserExecutable: env.browserExecutable,
     chromiumOptions,
+    chromeMode: env.chromeMode,
     timeoutInMilliseconds: 180000,
   });
 
@@ -141,6 +170,7 @@ async function run() {
         output: dest,
         browserExecutable: env.browserExecutable,
         chromiumOptions,
+        chromeMode: env.chromeMode,
         timeoutInMilliseconds: 180000,
       });
       console.log(`[verify-stills] f=${item.frame} -> ${dest} (${((Date.now() - t0) / 1000).toFixed(2)}s)`);
@@ -184,6 +214,7 @@ async function run() {
         inputProps: item.hasShot ? { shotId: item.id } : {},
         browserExecutable: env.browserExecutable,
         chromiumOptions,
+        chromeMode: env.chromeMode,
         timeoutInMilliseconds: 180000,
       });
       console.log(`[stills] ${item.hasShot ? `Shot ${item.id} ` : ""}f=${item.f} -> ${file}`);
@@ -231,6 +262,7 @@ async function run() {
         inputProps: { shotId: s.id },
         browserExecutable: env.browserExecutable,
         chromiumOptions,
+        chromeMode: env.chromeMode,
         timeoutInMilliseconds: 180000,
         onProgress: ({ renderedFrames }) => {
           if (renderedFrames - lastLog >= 20 || renderedFrames === totalF) {
